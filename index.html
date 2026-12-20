@@ -139,7 +139,7 @@ body:has(#perfil.activa) #acc-ancla{display:none} /* en el perfil no van las acc
 #perfil .pe-banner .fila-b{display:flex;gap:10px;flex-wrap:wrap}
 #perfil .pe-banner .fila-b button,#perfil .pe-banner .fila-b label{height:40px;padding:0 18px;border-radius:12px;border:0;background:var(--l12);color:var(--blanco);font:inherit;font-weight:700;font-size:14px;cursor:pointer;display:inline-flex;align-items:center}
 #perfil .pe-banner .fila-b label:hover,#perfil .pe-banner .fila-b button:hover{background:var(--l18)}
-@media(max-width:700px){#perfil>.ig-banner{height:150px;border-radius:18px;margin-top:14px}#perfil.con-banner .ig-cab{margin-top:-48px;padding-left:14px;padding-right:10px}#perfil.con-banner .ig-info{margin-top:56px}}
+@media(max-width:700px){#perfil>.ig-banner{height:112px;border-radius:16px;margin-top:12px}#perfil.con-banner .ig-cab{margin-top:-18px;align-items:center;padding-left:12px;padding-right:6px}#perfil.con-banner .ig-info{margin-top:0;align-self:center}#perfil.con-banner .ig-av{align-self:center}#perfil.con-banner .ig-info{padding-top:18px}}
 #perfil .ig-edit{margin-top:18px;padding:22px;border-radius:20px;background:var(--panel);border:1px solid var(--l12);display:grid;gap:18px;max-width:640px}
 #perfil .ig-edit[hidden]{display:none}
 #perfil .ig-edit>b{font-size:19px}
@@ -1408,7 +1408,15 @@ nav a.yo .yo-flecha{display:none}
 #perfil .ig-nota .nt-c b{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #perfil .ig-nota .nt-c small{font-size:11px;color:var(--gris);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #perfil .ig-nota.con-cancion{cursor:pointer;max-width:190px;min-width:150px}
-@media(max-width:700px){#perfil .ig-nota.con-cancion{max-width:165px;min-width:140px}}
+@media(max-width:700px){
+#perfil .ig-nota.con-cancion{width:116px;max-width:116px;min-width:0;padding:7px 10px;top:-22px;left:-6px}
+#perfil .ig-nota.con-cancion .nt-c i{display:none}
+#perfil .ig-nota.con-cancion .nt-c{gap:5px;margin-top:0}
+#perfil .ig-nota.con-cancion .nt-c::before{content:"";flex:none;align-self:flex-start;width:9px;height:9px;margin-top:3px;background:repeating-linear-gradient(90deg,currentColor 0 2px,transparent 2px 3.5px);animation:ntBarras 1s ease-in-out infinite alternate}
+#perfil .ig-nota.con-cancion .nt-c b{font-size:12px}
+#perfil .ig-nota.con-cancion .nt-c small{font-size:11px;margin-left:-14px}
+}
+@keyframes ntBarras{from{clip-path:inset(30% 0 0 0)}to{clip-path:inset(0)}}
 
 /* perfil: 3 cartas por fila en todos los tamaños, como IG */
 #perfil .ig-grilla,#perfil #recientes{grid-template-columns:repeat(3,minmax(0,1fr))!important}
@@ -2910,8 +2918,20 @@ async function cargarSeg(tipo) {
   sgTipo = tipo;
   for (const b of document.querySelectorAll(".sg-tabs button")) b.setAttribute("aria-pressed", b.dataset.t === tipo);
   const yo = ++sgPedido;
-  campo("sg-lista").replaceChildren(); campo("sg-msg").textContent = ntx("Cargando…", "Loading…");
+  const clave = sgDe.id + "|" + tipo, ya = sgMemo.get(clave);
+  if (ya) { sgGente = ya; pintarSeg(); } else { campo("sg-lista").replaceChildren(); campo("sg-msg").textContent = ntx("Cargando…", "Loading…"); }
   try {
+    const gente = await pedirSeg(sgDe.id, tipo);
+    if (yo !== sgPedido) return;
+    sgGente = gente; pintarSeg();
+    // de paso trae la otra pestaña, así al tocarla ya está
+    const otra = tipo === "seguidores" ? "seguidos" : "seguidores";
+    if (!sgMemo.has(sgDe.id + "|" + otra)) pedirSeg(sgDe.id, otra).catch(() => {});
+  } catch (e) { if (yo === sgPedido && !ya) campo("sg-msg").textContent = e.message; }
+}
+const sgMemo = new Map(); // "id|tipo" → lista (se ve al toque y después se actualiza)
+async function pedirSeg(id, tipo) {
+  {
     let gente;
     if (enPrueba()) {
       let sigo = []; try { sigo = JSON.parse(localStorage.getItem("sigo_prueba") || "[]"); } catch {}
@@ -2919,14 +2939,14 @@ async function cargarSeg(tipo) {
       gente = GENTE_PRUEBA.slice(desde, desde + n).map((u, i) => ({ id: "p" + (desde + i), usuario: u, avatar: null, loSigo: sigo.includes(u) || (tipo === "seguidos" && !otroPerfil) }));
     } else {
       const s = sesionDiscord();
-      const r = await fetch(API + "/api/seguidores/" + encodeURIComponent(sgDe.id) + "?tipo=" + tipo, { headers: s && s.tok ? { Authorization: "Bearer " + s.tok } : {} });
+      const r = await fetch(API + "/api/seguidores/" + encodeURIComponent(id) + "?tipo=" + tipo, { headers: s && s.tok ? { Authorization: "Bearer " + s.tok } : {} });
       let j = null; try { j = await r.json(); } catch {}
       if (!r.ok) throw new Error((j && j.error) || (r.status === 404 ? ntx("Falta actualizar el bot para ver esta lista.", "The bot needs an update for this list.") : "HTTP " + r.status));
       gente = j.gente || [];
     }
-    if (yo !== sgPedido) return;
-    sgGente = gente; pintarSeg();
-  } catch (e) { if (yo === sgPedido) campo("sg-msg").textContent = e.message; }
+    sgMemo.set(id + "|" + tipo, gente);
+    return gente;
+  }
 }
 function pintarSeg() {
   const f = campo("sg-filtro").value.trim().toLowerCase();
@@ -3106,15 +3126,23 @@ function pintarJugadores() {
     return c;
   }));
 }
-async function cargarJugadores() {
-  pintarJugadores();
-  if (jugadores) return;
-  try {
-    if (enPrueba()) jugadores = DUENOS.map((u, k) => ({ id: "p" + k, usuario: u, avatar: null, cartas: 40 + ((k * 389) % 1900) }));
-    else jugadores = await api("/api/jugadores");
-  } catch (e) { console.warn("API /api/jugadores:", e); jugadores = []; }
-  pintarJugadores();
+let jugPidiendo = null;
+function cargarJugadores() {
+  if (!jugadores && !enPrueba()) { try { const g = JSON.parse(localStorage.getItem("jugadores_guardados") || "null"); if (g && Array.isArray(g.d)) { jugadores = g.d; if (Date.now() - g.t < 10 * 60e3) jugPidiendo = Promise.resolve(); } } catch {} }
+  if (!campo("perfil-desc").hidden) pintarJugadores();
+  if (jugPidiendo) return jugPidiendo;
+  jugPidiendo = (async () => {
+    try {
+      if (enPrueba()) jugadores = DUENOS.map((u, k) => ({ id: "p" + k, usuario: u, avatar: null, cartas: 40 + ((k * 389) % 1900) }));
+      else { jugadores = await api("/api/jugadores"); try { localStorage.setItem("jugadores_guardados", JSON.stringify({ t: Date.now(), d: jugadores })); } catch {} }
+    } catch (e) { console.warn("API /api/jugadores:", e); if (!jugadores) jugadores = []; jugPidiendo = null; }
+    if (!campo("perfil-desc").hidden) pintarJugadores();
+  })();
+  return jugPidiendo;
 }
+// se precarga apenas entras al perfil, así "Descubrir personas" abre al toque
+addEventListener("hashchange", () => { if (location.hash === "#perfil") setTimeout(cargarJugadores, 300); });
+if (location.hash === "#perfil") setTimeout(cargarJugadores, 800);
 campo("perfil-buscar-b").addEventListener("click", () => {
   const f = campo("perfil-desc"), abrir = f.hidden;
   f.hidden = !abrir;
@@ -3146,7 +3174,12 @@ async function verOtroPerfil(q) {
     pintarRecientes();
   } catch (e) { msg.textContent = tr("idx_no"); }
 }
-campo("perfil-buscar").addEventListener("submit", e => { e.preventDefault(); verOtroPerfil(campo("perfil-quien").value); });
+campo("perfil-buscar").addEventListener("submit", e => {
+  e.preventDefault();
+  const q = campo("perfil-quien").value.trim().replace(/^@/, ""), bajo = q.toLowerCase();
+  const j = !enPrueba() && (jugadores || []).find(x => String(x.usuario || "").toLowerCase() === bajo);
+  verOtroPerfil(j ? j.id : q);
+});
 // un link compartido (…?perfil=usuario#perfil) abre directo ese perfil
 { const q = new URLSearchParams(location.search).get("perfil"); if (q) setTimeout(() => verOtroPerfil(q), 600); }
 // botón seguir (solo maqueta)
