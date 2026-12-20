@@ -238,6 +238,10 @@ body:has(#perfil.activa) #acc-ancla{display:none} /* en el perfil no van las acc
 #perfil.otro .ig-cab .avatar{border-color:var(--gris2)}
 #perfil.otro .ig-fila1 h3{font-size:19px}
 #perfil.otro .handle #perfil-handle{display:none}
+/* el perfil de otra persona se ve igual que el tuyo (también con banner) */
+#perfil.otro.con-banner .ig-cab{margin-top:-84px}
+#perfil.otro>.ig-banner{margin-top:22px}
+@media(max-width:700px){#perfil.otro.con-banner .ig-cab{margin-top:-18px}#perfil.otro>.ig-banner{margin-top:12px}}
 #perfil .ig-vacio{text-align:center;color:var(--gris);margin:10px 0 24px}
 @media(max-width:1100px){#perfil .ig-grilla{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:700px){#perfil .ig-nota{font-size:12px;max-width:130px;min-width:80px;padding:7px 11px;top:-18px;left:-8px}#perfil .ig-top h2{font-size:20px}#perfil.otro .ig-fila1 h3{font-size:16px}#perfil .ig-cab{gap:14px 20px;margin-top:14px}#perfil .ig-cab .avatar{width:96px;height:96px;border-width:3px}#perfil .ig-fila1 h3{font-size:22px}#perfil .ig-nums{gap:18px;margin-top:8px}#perfil .ig-nums b{font-size:19px}#perfil .ig-nums span{font-size:13px}#perfil .ig-botones button{font-size:14px}#perfil .ig-grilla{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}#perfil .ig-tabs{gap:24px}}
@@ -1416,6 +1420,11 @@ nav a.yo .yo-flecha{display:none}
 #perfil .ig-nota.con-cancion .nt-c b{font-size:12px}
 #perfil .ig-nota.con-cancion .nt-c small{font-size:11px;margin-left:-14px}
 }
+/* la burbuja crece hacia arriba: queda encima de la foto y solo la toca un poquito (como IG) */
+#perfil .ig-nota{top:auto;bottom:calc(100% - 26px)}
+#perfil .ig-cab:has(.ig-nota:not([hidden])){margin-top:44px}
+#perfil.con-banner .ig-cab:has(.ig-nota:not([hidden])){margin-top:-84px}
+@media(max-width:700px){#perfil .ig-nota,#perfil .ig-nota.con-cancion{top:auto;bottom:calc(100% - 20px)}#perfil .ig-cab:has(.ig-nota:not([hidden])){margin-top:46px}#perfil.con-banner .ig-cab:has(.ig-nota:not([hidden])){margin-top:-18px}}
 @keyframes ntBarras{from{clip-path:inset(30% 0 0 0)}to{clip-path:inset(0)}}
 
 /* perfil: 3 cartas por fila en todos los tamaños, como IG */
@@ -1584,7 +1593,7 @@ html.claro #nd-paleta{border-color:#e2e4ea;background:#ffffff}
       <div id="nd-res" class="nd-res"></div>
     </div>
     <small id="nd-msg" role="status"></small>
-    <p id="nd-p">Dura 24 horas y solo la ven las personas que se siguen contigo.</p>
+    <p id="nd-p">Dura 24 horas y la puede ver todo el mundo.</p>
     <div class="fila"><button type="button" id="nd-borrar">Borrar nota</button><button type="button" class="ir" id="nd-ok">Listo</button></div>
   </div>
 </div>
@@ -2697,7 +2706,14 @@ try { pintarRecientes(); } catch {} // al cargar todavía faltan datos (se vuelv
 // botones: ver inventario (o volver a tu perfil), compartir el link y buscar el perfil de otra persona
 const quienOtro = () => /^\d{15,21}$/.test(String(otroPerfil.id)) ? String(otroPerfil.id) : otroPerfil.usuario;
 campo("perfil-b1").addEventListener("click", () => {
-  if (otroPerfil) { const q = quienOtro(); location.hash = "inventario"; return setTimeout(() => verOtroInv(q), 80); } // su inventario
+  if (otroPerfil) { // su inventario: se muestra al toque con las cartas que ya vinieron con el perfil, y los packs llegan después
+    const q = quienOtro(), o = otroPerfil;
+    location.hash = "inventario";
+    if (o.cartas && o.cartas.length && !enPrueba()) {
+      return setTimeout(() => { otroInv = { id: o.id, nombre: o.nombre || o.usuario, avatar: o.avatar, cartas: o.cartas, items: { packs: [], otros: [] } }; tituloInv(); pintar(1); verOtroInv(q, true); }, 30);
+    }
+    return setTimeout(() => verOtroInv(q), 80);
+  }
   abrirEditar(campo("perfil-edit").hidden);
 });
 campo("perfil-atras").addEventListener("click", () => { otroPerfil = null; perfilTab = "cartas"; campo("perfil-msg").textContent = ""; history.replaceState(null, "", location.pathname + "#perfil"); pintarRecientes(); scrollTo({ top: 0 }); });
@@ -2720,7 +2736,7 @@ campo("perfil-b2").addEventListener("click", () => {
   const listo = () => { campo("perfil-msg").textContent = pt("copiado"); };
   (navigator.clipboard ? navigator.clipboard.writeText(link) : Promise.reject()).then(listo, () => { campo("perfil-msg").textContent = link; });
 });
-// LA NOTA (la burbujita arriba de la foto, como en IG): dura 24 h y solo la ven las personas que se siguen entre sí
+// LA NOTA (la burbujita arriba de la foto, como en IG): dura 24 h y la ve todo el mundo
 function pintarNota(otro, datos) {
   const b = campo("perfil-nota");
   if (b.querySelector("input")) return; // la estás escribiendo
@@ -2796,7 +2812,7 @@ const CANCIONES_PRUEBA = [
 function textosNotaDlg() {
   campo("nd-t").textContent = ntx("Tu nota", "Your note");
   campo("nd-p").innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 19c.5-3.2 3-5 6-5s5.5 1.8 6 5"/><circle cx="17" cy="9" r="2.4"/><path d="M16.5 14c2.4.2 4.1 1.8 4.5 4.5"/></svg>' + apEsc(ntx("Compartir con amigos", "Share with friends"));
-  campo("nd-p").title = ntx("Solo la ven las personas que se siguen contigo, durante 24 horas.", "Only people who follow you back can see it, for 24 hours.");
+  campo("nd-p").title = ntx("La puede ver todo el mundo, durante 24 horas.", "Everyone can see it, for 24 hours.");
   campo("nd-txt").placeholder = pt("nota_ph");
   campo("nd-bus").placeholder = ntx("Busca en Spotify una canción o artista", "Search Spotify for a song or artist");
   campo("nd-paleta").ariaLabel = ntx("Color de la burbuja", "Bubble color");
@@ -2958,6 +2974,7 @@ function pintarSeg() {
     const foto = g.avatar && /^https:\/\//.test(g.avatar) ? ` style="background-image:url('${String(g.avatar).replace(/'/g, "%27")}')"` : "";
     d.innerHTML = `<button type="button" class="sg-quien"><i aria-hidden="true"${foto}></i><b>${apEsc(g.usuario || g.id)}</b></button>` +
       (g.soyYo ? "" : `<button type="button" class="sg-b${g.loSigo ? " si" : ""}">${g.loSigo ? ntx("Siguiendo", "Following") : ntx("Seguir", "Follow")}</button>`);
+    if (!g.soyYo) precargarPerfil(d.querySelector(".sg-quien"), g.id);
     d.querySelector(".sg-quien").addEventListener("click", () => {
       cerrarSeg();
       if (g.soyYo) { if (otroPerfil) campo("perfil-atras").click(); return; }
@@ -3122,6 +3139,7 @@ function pintarJugadores() {
     c.innerHTML = `<button type="button" class="x" aria-label="✕">✕</button><i${x.avatar ? ` style="background-image:url('${String(x.avatar).replace(/'/g, "%27")}')"` : ""}></i>` +
       `<b>${apEsc(x.usuario)}</b><small>${pt("cartas_n").replace("{n}", fmtNum(x.cartas))}</small><button type="button" class="ver">${pt("ver_perfil")}</button>`;
     c.querySelector(".ver").addEventListener("click", () => verOtroPerfil(enPrueba() ? x.usuario : x.id));
+    precargarPerfil(c, x.id);
     c.querySelector(".x").addEventListener("click", () => { const f = ocultosJug(); f.add(x.id); try { localStorage.setItem("jug_ocultos", JSON.stringify([...f].slice(-200))); } catch {} pintarJugadores(); });
     return c;
   }));
@@ -3150,19 +3168,40 @@ campo("perfil-buscar-b").addEventListener("click", () => {
   campo("perfil-buscar-b").setAttribute("aria-expanded", abrir);
   if (abrir) cargarJugadores();
 });
+// perfiles de otros: se guardan 2 minutos y se piden una sola vez, así abrirlos es al toque
+const perfilMemo = new Map(); // q → { t, p (promesa), d }
+function pedirPerfil(q) {
+  q = String(q || "").trim().replace(/^@/, "");
+  if (!q || enPrueba() || !(sesionDiscord() && sesionDiscord().tok)) return null;
+  const k = q.toLowerCase(), m = perfilMemo.get(k);
+  if (m && Date.now() - m.t < 120e3) return m.p;
+  const p = api("/api/perfil/" + encodeURIComponent(q), true).then(d => { const e = perfilMemo.get(k); if (e) e.d = d; if (d && d.id) perfilMemo.set(String(d.id), { t: Date.now(), p, d }); return d; });
+  perfilMemo.set(k, { t: Date.now(), p });
+  p.catch(() => perfilMemo.delete(k));
+  return p;
+}
+// al pasar el mouse o apoyar el dedo, ya se empieza a pedir (cuando haces click ya llegó)
+function precargarPerfil(el, q) {
+  if (!el) return;
+  const ir = () => { const v = typeof q === "function" ? q() : q; if (v) pedirPerfil(v); };
+  el.addEventListener("pointerenter", ir, { passive: true });
+  el.addEventListener("touchstart", ir, { passive: true });
+  el.addEventListener("focus", ir);
+}
 async function verOtroPerfil(q) {
   q = String(q || "").trim();
   const msg = campo("perfil-msg");
   if (!q) return;
   if (!enPrueba() && !(sesionDiscord() && sesionDiscord().tok)) { msg.textContent = tr("idx_login"); return; }
-  msg.textContent = tr("idx_buscando");
+  const ya = perfilMemo.get(q.replace(/^@/, "").toLowerCase());
+  msg.textContent = ya && ya.d ? "" : tr("idx_buscando");
   try {
     let d;
     if (enPrueba()) { const p = datosPrueba(), sigo = (() => { try { return JSON.parse(localStorage.getItem("sigo_prueba") || "[]"); } catch { return []; } })(), qq = q.replace(/^@/, "");
       const notaP = ["escuchando ateez 🎧", "busco a martin GO! 🙏", "cambio duplicados ✿", "sueño 😴"][qq.length % 4], loSigo = sigo.includes(qq);
       d = { ...p, id: "0", seguidores: 40 + (qq.length * 37) % 400 + (loSigo ? 1 : 0), seguidos: 30 + (qq.length * 53) % 300, loSigo, meSigue: true, notaPrueba: notaP, web: { nota: loSigo ? notaP : "" }, usuario: q.replace(/^@/, ""), nombre: q.replace(/^@/, ""), avatar: null, racha: 9, bio: "", coins: 120500, tinkets: 340,
       cartas: p.cartas.slice(0, 35), ccs: ccsTodas.filter(() => Math.random() < .3).map(c => c.id) }; }
-    else d = await api("/api/perfil/" + encodeURIComponent(q), true);
+    else d = await pedirPerfil(q);
     const cartas = (d.cartas || []).map(c => { const [a, b] = coloresDe(c.id); return [c.idol, c.grupo, c.era, c.rareza, c.copia, a, b, imgApi(c.img), c.evento, c.nft, c]; });
     otroPerfil = { id: d.id, usuario: d.usuario || d.nombre, nombre: d.nombre || d.usuario, avatar: d.avatar, coins: d.coins || 0, tinkets: d.tinkets || 0, racha: d.racha || 0, bio: d.bio || "",
       favorita: d.favorita || null, ccFavorita: d.ccFavorita || null, ccs: new Set((d.ccs || []).map(String)), cartas, web: d.web || {},
@@ -3704,6 +3743,7 @@ document.addEventListener("click", e => {
   irAlDueno(a.dataset.quien);
 }, true);
 // "Hecha por": tocando al creador vas a su perfil
+for (const ev of ["pointerover", "touchstart"]) document.addEventListener(ev, e => { const a = e.target.closest && e.target.closest("a.creador[data-perfil]"); if (a) pedirPerfil(a.dataset.perfil); }, { passive: true });
 document.addEventListener("click", e => {
   const a = e.target.closest && e.target.closest("a.creador[data-perfil]");
   if (!a) return;
@@ -4040,20 +4080,21 @@ function tituloInv() {
   }
   campo("inv-mia").hidden = !otroInv;
 }
-async function verOtroInv(q) {
+async function verOtroInv(q, callado) {
   q = q.trim();
   const msg = campo("inv-msg");
   if (!q) return;
   if (!enPrueba() && !(sesionDiscord() && sesionDiscord().tok)) { msg.textContent = tr("idx_login"); return; }
-  msg.textContent = tr("idx_buscando");
+  if (!callado) msg.textContent = tr("idx_buscando");
   try {
     let d;
     if (enPrueba()) d = { id: "0", nombre: q.replace(/^@/, ""), avatar: null, cartas: inventario.filter(() => Math.random() < .6).map(c => c[10] || null).filter(Boolean), items: { packs: [], otros: [] }, prueba: inventario.filter(() => Math.random() < .6) };
     else d = await api("/api/inv/" + encodeURIComponent(q), true);
     const cartas = d.prueba ? d.prueba : (d.cartas || []).map(c => { const [a, b] = coloresDe(c.id); return [c.idol, c.grupo, c.era, c.rareza, c.copia, a, b, imgApi(c.img), c.evento, c.nft, c]; });
+    if (callado && (!otroInv || String(otroInv.id) !== String(d.id))) return; // ya te fuiste a otro lado
     otroInv = { id: d.id, nombre: d.nombre || d.usuario, avatar: d.avatar, cartas, items: d.items || { packs: [], otros: [] } };
-    tituloInv(); pintar(1);
-  } catch (e) { msg.textContent = tr("idx_no"); }
+    tituloInv(); pintar(callado ? (pintar.pag || 1) : 1);
+  } catch (e) { if (!callado) msg.textContent = tr("idx_no"); }
 }
 campo("inv-otro").addEventListener("submit", e => { e.preventDefault(); verOtroInv(campo("inv-quien").value); });
 campo("inv-mia").addEventListener("click", () => { otroInv = null; campo("inv-quien").value = ""; campo("inv-msg").textContent = ""; pintarSesion(); pintar(1); });
