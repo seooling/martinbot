@@ -298,7 +298,7 @@ function arteCarta(r, a, b, img) {
 // ¿es una foto que viene con la página? (metida adentro, o un archivo al lado del index.html)
 function esLocal(u) { return /^(data:|img\/|[0-9a-f]{12}\.(webp|png|jpe?g|gif|svg)$)/.test(u || ""); }
 const rutaEntera = u => typeof u === "string" && esLocal(u) && !u.startsWith("data:") ? new URL(u, document.baseURI).href : u;
-const mini = u => typeof API === "string" && u && u.startsWith(API + "/img/") ? u + "?w=320" : u;
+const mini = u => typeof API === "string" && u && u.startsWith(API + "/img/") && !u.includes("?") ? u + "?w=320" : u;
 // baja de antes las fotos de la página siguiente, así al pasar de página ya están (cada una una sola vez)
 const yaPrecargadas = new Set();
 function precargar(cartas) {
@@ -606,11 +606,11 @@ var ICONOS_TAB = {
   ccs: '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="3"/><circle cx="12" cy="10" r="3"/><path d="M7.5 17.5c1-2 2.6-3 4.5-3s3.5 1 4.5 3"/></svg>'
 };
 const PERFIL_TXT = {
-  es: { cartas: "cartas", desde: " · Empezó a jugar el {f}", bio: "Todavía no escribió nada sobre sí.", fav: "FAVORITA", cc: "CC", agregar: "Agregar", t_cartas: "CARTAS", t_favs: "FAVORITAS", t_ccs: "CCS",
+  es: { cartas: "cartas", desde: " · Empezó a jugar el {f}", bio: "Todavía no escribió nada sobre sí.", fav: "FAVORITA", cc: "CC", agregar: "Agregar", t_cartas: "FAVORITAS", t_favs: "VITRINA", t_ccs: "CCS",
     v_cartas: "Todavía no tienes cartas.", v_favs: "Elige tus favoritas en Editar perfil → Favoritas.", v_ccs: "Todavía no tienes CCs.", ir_inv: "Toca una de tus cartas aquí abajo y después ★ Agregar a favoritas.",
     poner: "★ Agregar a favoritas", sacar: "★ Sacar de favoritas", racha: "Racha de {n} días",
     ver_inv: "Ver inventario", compartir: "Compartir perfil", volver: "Volver a mi perfil", copiado: "¡Link copiado! Pégalo donde quieras.", buscar_ph: "Usuario o ID de Discord", ver: "Ver", buscar_t: "Descubrir personas", cartas_n: "{n} cartas", ver_perfil: "Ver perfil", sin_gente: "Todavía no hay jugadores para mostrar.", cargando: "Cargando…", viendo: "Estás viendo el perfil de {q}.", v_favs_otro: "Todavía no eligió una favorita.", seguidores: "seguidores", seguidos: "seguidos", seguir: "Seguir", siguiendo: "Siguiendo", seguir_tb: "Seguir también", nota_ph: "Hoy me siento…", banner_chip: "Agregar banner", mas: "Más opciones", editar_c: "Editar", no_seguir: "No pude guardar eso en el bot. Prueba de nuevo.", nft_list: "NFT list", atras: "Volver a mi perfil", copiar: "Copiar link del perfil", editar: "Editar perfil", pe_bio: "Bio", pe_ph: "Cuéntanos algo sobre ti…", pe_color: "Color del borde de tu foto", pe_nota: "Tus cartas favoritas se eligen en la pestaña Favoritas.", cancelar: "Cancelar", guardar: "Guardar", guardado: "¡Listo! Guardé tu perfil.", no_guardo: "No pude guardar en el bot. Prueba de nuevo en un rato.", banner: "Banner", sin_banner: "Sin banner", subir: "Subir foto", sacar_b: "Sacar", foto_mal: "No pude leer esa foto. Prueba con otra." },
-  en: { cartas: "cards", desde: " · Started playing on {f}", bio: "Nothing written here yet.", fav: "FAVORITE", cc: "CC", agregar: "Add", t_cartas: "CARDS", t_favs: "FAVORITES", t_ccs: "CCS",
+  en: { cartas: "cards", desde: " · Started playing on {f}", bio: "Nothing written here yet.", fav: "FAVORITE", cc: "CC", agregar: "Add", t_cartas: "FAVORITES", t_favs: "SHOWCASE", t_ccs: "CCS",
     v_cartas: "You don't have any cards yet.", v_favs: "Pick your favorites in Edit profile → Favorites.", v_ccs: "You don't have any CCs yet.", ir_inv: "Tap one of your cards below, then ★ Add to favorites.",
     poner: "★ Add to favorites", sacar: "★ Remove from favorites", racha: "{n}-day streak",
     ver_inv: "See inventory", compartir: "Share profile", volver: "Back to my profile", copiado: "Link copied! Paste it anywhere.", buscar_ph: "Discord username or ID", ver: "View", buscar_t: "Discover people", cartas_n: "{n} cards", ver_perfil: "View profile", sin_gente: "No players to show yet.", cargando: "Loading…", viendo: "You're viewing {q}'s profile.", v_favs_otro: "No favorite chosen yet.", seguidores: "followers", seguidos: "following", seguir: "Follow", siguiendo: "Following", seguir_tb: "Follow back", nota_ph: "Today I feel…", banner_chip: "Add banner", mas: "More options", editar_c: "Edit", no_seguir: "Couldn't save that to the bot. Try again.", nft_list: "NFT list", atras: "Back to my profile", copiar: "Copy profile link", editar: "Edit profile", pe_bio: "Bio", pe_ph: "Tell people about you…", pe_color: "Your photo border color", pe_nota: "Pick your favorite cards in the Favorites tab.", cancelar: "Cancel", guardar: "Save", guardado: "Done! Profile saved.", no_guardo: "Couldn't save to the bot. Try again later.", banner: "Banner", sin_banner: "No banner", subir: "Upload photo", sacar_b: "Remove", foto_mal: "Couldn't read that photo. Try another one." }
@@ -671,7 +671,7 @@ function pintarRecientes() {
   const web = (datos && datos.web) || {};
   const editando = !otro && !campo("perfil-edit").hidden;
   pintarBorde(av, editando && colorElegido !== undefined ? colorElegido : web.color);
-  aplicarAcento(editando && acentoElegido !== undefined ? acentoElegido : web.acento);
+  aplicarAcento(null); // ya no hay "color de perfil": la página usa siempre tu color de la página
   const bUrl = !otro && bannerNuevo !== undefined && !campo("perfil-edit").hidden ? bannerNuevo : bannerDe(otro);
   campo("perfil-banner").hidden = !bUrl;
   campo("perfil-banner").style.backgroundImage = bUrl ? `url("${bUrl}")` : "";
@@ -706,7 +706,7 @@ function pintarRecientes() {
   campo("perfil-bio").classList.toggle("vacia", !bio);
   // destacadas (circulitos): cowons, tinkets, racha, cartas y tus favoritas; al final "+" para agregar
   const iFav = favPrincipal(), cc = ccFavorita();
-  const extras = otro ? ((otro.web && otro.web.favs) || []).map(k => inv.findIndex(c => claveFavInv(c) === k)).filter(k => k >= 0 && k !== iFav).slice(0, 30) : favsPerfil().map(k => inventario.findIndex(c => claveFavInv(c) === k)).filter(k => k >= 0 && k !== iFav);
+  const extras = otro ? ((otro.web && otro.web.favs) || []).map(k => inv.findIndex(c => claveFavInv(c) === k)).filter(k => k >= 0 && k !== iFav).slice(0, FAVS_EXTRA) : favsPerfil().map(k => inventario.findIndex(c => claveFavInv(c) === k)).filter(k => k >= 0 && k !== iFav).slice(0, FAVS_EXTRA);
   const circulo = (clase, img, titulo, sub, alClick) => {
     const b = document.createElement("button");
     b.type = "button"; b.className = "ig-d " + clase;
@@ -714,7 +714,7 @@ function pintarRecientes() {
     b.addEventListener("click", alClick);
     return b;
   };
-  const abrirInv = k => () => { pintarRecientes.tab("favs"); const t = campo("recientes").querySelector(`[data-ref="${pre}${k}"]`); if (t) abrirDetalle(t); };
+  const abrirInv = k => () => { pintarRecientes.tab("cartas"); const t = campo("recientes").querySelector(`[data-ref="${pre}${k}"]`); if (t) abrirDetalle(t); };
   const dest = [];
   // cowons, tinkets, racha y cartas: una fila propia arriba de las destacadas
   const corto = n => { n = Number(n) || 0; const f = (v, u) => (v >= 100 ? Math.round(v) : Math.round(v * 10) / 10).toLocaleString(idioma === "en" ? "en" : "es") + u; return n >= 1e6 ? f(n / 1e6, "M") : n >= 1e4 ? f(n / 1e3, "K") : fmtNum(n); };
@@ -738,17 +738,69 @@ function pintarRecientes() {
   // pestañas
   for (const k of ["cartas", "favs", "ccs"]) { const b = campo("pt-" + k); if (!b.firstChild) b.innerHTML = ICONOS_TAB[k]; b.title = b.ariaLabel = pt("t_" + k); b.setAttribute("aria-pressed", perfilTab === k); }
   const tile = k => { const c = inv[k]; const [nombre, grupo, , r, n, a, b, img] = c;
-    return crearCarta({ nombre, r, a, b, img, evento: c[8], lineas: `<small>${apEsc(grupo)} · #${n}</small>`, ref: pre + k, nft: !!c[9] }); };
+    return crearCarta({ nombre, r, a, b, img, evento: c[8], lineas: `<small>${apEsc(grupo)} · #${n}</small>`, ref: pre + k }); }; // en el perfil sin la crucecita de NFT
+  // vitrina: tu carta favorita (vertical) y tu CC favorita (horizontal), al lado de las tarjetas
+  {
+    const vf = campo("vt-fav"), vc = campo("vt-cc");
+    campo("vt-fav-t").textContent = ntx("Carta favorita", "Favorite card"); campo("vt-cc-t").textContent = ntx("CC favorita", "Favorite CC");
+    if (iFav >= 0) {
+      const t = tile(iFav); t.classList.add("vt-carta");
+      t.addEventListener("click", e => { e.stopPropagation(); abrirInv(iFav)(); });
+      t.addEventListener("keydown", e => { if (e.key === "Enter") { e.stopPropagation(); abrirInv(iFav)(); } });
+      vf.replaceChildren(t); vf.classList.remove("vacio");
+    } else {
+      vf.classList.add("vacio");
+      vf.innerHTML = `<button type="button" class="vt-hueco"><b>★</b><span>${otro ? ntx("Sin carta favorita", "No favorite card") : ntx("Elige tu carta favorita", "Pick your favorite card")}</span></button>`;
+      if (!otro) vf.querySelector("button").addEventListener("click", () => { abrirEditar(true); tabEditar("favs"); }); else vf.querySelector("button").disabled = true;
+    }
+    if (cc) {
+      vc.classList.remove("vacio");
+      vc.innerHTML = `<button type="button" class="vt-ccb" title="${apEsc(cc.era || cc.grupo || "CC")}"><i style="background-image:url('${String(grandeApi(cc.img) || cc.img).replace(/'/g, "%27")}')"></i><span><small>CC</small><b>${apEsc(cc.era || cc.grupo || "")}</b>${cc.idol || cc.grupo ? `<em>${apEsc([cc.idol, cc.grupo].filter(Boolean).join(" · "))}</em>` : ""}</span></button>`;
+      vc.querySelector("button").addEventListener("click", () => verCcGrande(cc));
+    } else {
+      vc.classList.add("vacio");
+      vc.innerHTML = `<div class="vt-hueco"><b>CC</b><span>${otro ? ntx("Sin CC favorita", "No favorite CC") : ntx("Todavía no tienes una CC favorita", "No favorite CC yet")}</span></div>`;
+    }
+  }
   const suyas = otro ? otro.ccs : misCcs;
   let tiles = [], vacio = "";
-  if (perfilTab === "cartas") { tiles = inv.slice(0, 24).map((c, k) => tile(k)); vacio = pt("v_cartas"); }
-  else if (perfilTab === "favs") { tiles = [...(iFav >= 0 ? [iFav] : []), ...extras].map(tile); vacio = otro ? pt("v_favs_otro") : pt("v_favs"); }
-  else { tiles = (typeof ccsTodas === "undefined" ? [] : ccsTodas).filter(c => suyas.has(c.id)).slice(0, 48).map(c => { const [a, b] = coloresDe(c.id);
-    return crearCarta({ nombre: c.era, r: 0, a, b, img: c.img, lineas: `<small>${c.idol ? apEsc(c.idol) + " · " : ""}${apEsc(c.grupo)}</small>` }); }); vacio = pt("v_ccs"); }
+  // 1.ª pestaña: tus favoritas · ⭐: la vitrina (carta y CC favoritas) · 3.ª: algunas de tus CCs
+  campo("vt-cajas").hidden = perfilTab !== "favs";
+  campo("recientes").classList.toggle("es-ccs", perfilTab === "ccs");
+  campo("recientes").classList.toggle("es-favs", perfilTab === "cartas");
+  if (perfilTab === "cartas") {
+    // tus favoritas: 8 (dos filas de 4) y un botón para ver el resto
+    const todas = [...(iFav >= 0 ? [iFav] : []), ...extras];
+    const lim = matchMedia("(max-width:700px)").matches ? 9 : 8;
+    tiles = todas.slice(0, lim).map(tile);
+    if (iFav >= 0 && tiles[0]) { const m = document.createElement("span"); m.className = "fav-bot"; m.textContent = ntx("★ Bot", "★ Bot"); m.title = ntx("Tu favorita del bot", "Your bot favorite"); tiles[0].classList.add("es-fav-bot"); tiles[0].append(m); }
+    vacio = otro ? pt("v_favs_otro") : pt("v_favs");
+  }
+  else if (perfilTab === "favs") { tiles = []; vacio = ""; }
+  else {
+    const todas = (typeof ccsTodas === "undefined" || !ccsTodas ? [] : ccsTodas).filter(c => suyas.has(c.id));
+    const limC = 9; // 3 filas de 3
+    tiles = todas.slice(0, limC).map(c => {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "cc-mini";
+      b.innerHTML = `<i style="background-image:url('${String(grandeApi(c.img) || c.img || "").replace(/'/g, "%27")}')"></i><span><b>${apEsc(c.era || c.grupo || "")}</b><small>${apEsc([c.idol, c.grupo].filter(Boolean).join(" · "))}</small></span>`;
+      b.addEventListener("click", () => verCcGrande(c));
+      return b;
+    });
+    vacio = pt("v_ccs");
+  }
   campo("recientes").replaceChildren(...tiles);
-  if (!campo("perfil-vacio").dataset.fijo) { campo("perfil-vacio").hidden = tiles.length > 0; campo("perfil-vacio").textContent = vacio; }
+  if (!campo("perfil-vacio").dataset.fijo) { campo("perfil-vacio").hidden = tiles.length > 0 || !vacio; campo("perfil-vacio").textContent = vacio; }
 }
-pintarRecientes.tab = k => { perfilTab = k; campo("perfil-vacio").hidden = true; pintarRecientes(); };
+pintarRecientes.tab = k => {
+  const orden = ["cartas", "favs", "ccs"], antes = orden.indexOf(perfilTab), despues = orden.indexOf(k);
+  if (antes !== despues && antes >= 0) requestAnimationFrame(() => {
+    for (const el of [campo("recientes"), campo("vt-cajas"), campo("perfil-vacio")]) {
+      el.classList.remove("tab-der", "tab-izq"); void el.offsetWidth;
+      el.classList.add(despues > antes ? "tab-der" : "tab-izq");
+    }
+  });
+  perfilTab = k; pintarRecientes.verTodas = false; campo("perfil-vacio").hidden = true; pintarRecientes(); };
 for (const b of document.querySelectorAll("#perfil .ig-tabs button")) b.addEventListener("click", () => pintarRecientes.tab(b.dataset.tab));
 try { pintarRecientes(); } catch {} // al cargar todavía faltan datos (se vuelve a pintar cuando llegan)
 // botones: ver inventario (o volver a tu perfil), compartir el link y buscar el perfil de otra persona
@@ -839,6 +891,16 @@ function cerrarDlg(el, despues) {
 function cerrarOir() { cerrarDlg(campo("nota-oir"), () => campo("no-emb").replaceChildren()); }
 campo("no-x").addEventListener("click", cerrarOir);
 campo("nota-oir").addEventListener("click", e => { if (e.target === campo("nota-oir")) cerrarOir(); });
+// vista previa de una CC (desde el perfil): imagen grande y datos, sin salir del perfil
+function verCcGrande(c) {
+  const d = campo("cc-ver"); if (!d || !c) return;
+  d.querySelector("img").src = grandeApi(c.img) || c.img || "";
+  d.querySelector("b").textContent = c.era || c.grupo || "CC";
+  d.querySelector("span").textContent = [c.idol, c.grupo].filter(Boolean).join(" · ");
+  d.querySelector("small").textContent = c.id ? "ID: " + c.id : "";
+  if (!d.open) d.showModal();
+}
+campo("cc-ver").addEventListener("click", e => { if (e.target === campo("cc-ver") || e.target.closest(".cv-x")) campo("cc-ver").close(); });
 // EDITOR DE LA NOTA: texto y/o una canción de Spotify
 let ndCancion = null, ndTimer = 0, ndPedido = 0, ndColor = "";
 const COLORES_NOTA = ["", "#d8f23c", "#ff6b8b", "#5ac8fa", "#a78bfa", "#ffb340", "#34d399", "#ffffff", "#1c3fb8"];
@@ -1088,9 +1150,9 @@ var acentoElegido;
 // mientras miras un perfil, TODA la página (logo, barra, botones) toma el color de ese perfil; al salir vuelve tu color
 var acentoVista = null;
 function aplicarAcento(hex) {
-  if (!/^#[0-9a-f]{6}$/i.test(hex || "")) hex = ACENTOS[0]; // sin elegir: el de Martin (nunca el tema de quien mira)
-  if (acentoVista === hex.toLowerCase()) return;
-  acentoVista = hex.toLowerCase();
+  hex = /^#[0-9a-f]{6}$/i.test(hex || "") ? hex.toLowerCase() : null; // null: el color que elegiste para la página
+  if (acentoVista === hex) return;
+  acentoVista = hex;
   try { aplicarTema(); } catch {} // al cargar la página todavía no existe: se aplica después solo
 }
 let colorElegido = "";
@@ -1204,38 +1266,48 @@ function abrirEditar(abrir) {
   campo("pe-descartar").hidden = true;
   campo("pe-x").ariaLabel = ntx("Cerrar", "Close");
   tabEditar("perfil");
-  favsEditar = favsPerfil().slice(0, 30); campo("pe-fav-q").value = "";
+  favsEditar = favsPerfil().filter(f => { const k = favPrincipal(); return k < 0 || claveFavInv(inventario[k]) !== f; }).slice(0, FAVS_EXTRA); campo("pe-fav-q").value = "";
   campo("pe-fav-q").placeholder = ntx("Buscar idol o grupo", "Search idol or group");
-  campo("pe-fav-ayuda").textContent = ntx("Toca tus cartas para elegirlas (hasta 30). Se muestran en tu perfil en el orden en que las eliges.", "Tap your cards to pick them (up to 30). They show on your profile in the order you pick them.");
+  campo("pe-fav-ayuda").textContent = ntx("La primera es tu favorita del bot. Toca tus cartas para sumar hasta 7 más; se muestran en el orden en que las eliges.", "The first one is your bot favorite. Tap your cards to add up to 7 more; they show in the order you pick them.");
   editarAntes = { bio: campo("pe-bio").value, color: colorElegido, acento: acentoElegido || "", favs: favsEditar.join("|") };
   if (matchMedia("(hover:hover)").matches) setTimeout(() => campo("pe-bio").focus({ preventScroll: true }), 280);
 }
 // Favoritas: se eligen desde "Editar perfil" (antes era desde el botón de cada carta)
 var favsEditar = [];
+const FAVS_EXTRA = 7; // la 1.ª es la favorita del bot; estas son las extra de la página (8 en total)
 function pintarFavsEditar() {
   const q = campo("pe-fav-q").value.trim().toLowerCase(), elegidas = new Set(favsEditar);
-  const fuente = inventario.map((c, k) => k);
+  const kBot = favPrincipal(), claveBot = kBot >= 0 ? claveFavInv(inventario[kBot]) : null;
+  const fuente = inventario.map((c, k) => k).filter(k => k !== kBot);
   const sel = favsEditar.map(f => inventario.findIndex(c => claveFavInv(c) === f)).filter(k => k >= 0);
   const resto = fuente.filter(k => !elegidas.has(claveFavInv(inventario[k])) && (!q || (inventario[k][0] + " " + inventario[k][1]).toLowerCase().includes(q)));
   const MAX = 160, lista = [...sel.filter(k => !q || (inventario[k][0] + " " + inventario[k][1]).toLowerCase().includes(q)), ...resto.slice(0, MAX)];
-  campo("pe-fav-n").textContent = favsEditar.length + "/30";
+  campo("pe-fav-n").textContent = favsEditar.length + "/" + FAVS_EXTRA;
   const items = lista.map(k => {
     const c = inventario[k], clave = claveFavInv(c), n = favsEditar.indexOf(clave);
     const b = document.createElement("button");
     b.type = "button"; b.className = "pe-fv"; b.setAttribute("aria-pressed", n >= 0);
     b.style.setProperty("--a", c[5]); b.style.setProperty("--b", c[6]);
     const u = mini(c[7]); if (u) b.style.backgroundImage = `url("${u}")`;
-    b.innerHTML = `<i>${n >= 0 ? n + 1 : ""}</i><small>${apEsc(c[0])} · #${apEsc(c[4])}</small>`;
+    b.innerHTML = `<i>${n >= 0 ? n + (favPrincipal() >= 0 ? 2 : 1) : ""}</i><small>${apEsc(c[0])} · #${apEsc(c[4])}</small>`;
     b.title = c[0] + " · " + c[1];
     b.addEventListener("click", () => {
       const i = favsEditar.indexOf(clave);
       if (i >= 0) favsEditar.splice(i, 1);
-      else if (favsEditar.length < 30) favsEditar.push(clave);
-      else { campo("pe-fav-n").textContent = ntx("Máximo 30", "Max 30"); return; }
+      else if (favsEditar.length < FAVS_EXTRA) favsEditar.push(clave);
+      else { campo("pe-fav-n").textContent = ntx("Máximo " + FAVS_EXTRA, "Max " + FAVS_EXTRA); return; }
       pintarFavsEditar();
     });
     return b;
   });
+  if (kBot >= 0 && !q) { // la del bot va primera y fija: se cambia desde el bot
+    const c = inventario[kBot], b = document.createElement("div");
+    b.className = "pe-fv pe-fv-bot"; b.style.setProperty("--a", c[5]); b.style.setProperty("--b", c[6]);
+    const u = mini(c[7]); if (u) b.style.backgroundImage = `url("${u}")`;
+    b.innerHTML = `<i>★ Bot</i><small>${apEsc(c[0])} · #${apEsc(c[4])}</small>`;
+    b.title = ntx("Tu favorita del bot (se cambia desde el bot)", "Your bot favorite (change it from the bot)");
+    items.unshift(b);
+  }
   if (resto.length > MAX) { const m = document.createElement("p"); m.className = "pe-favs-mas"; m.textContent = ntx(`Y ${fmtNum(resto.length - MAX)} más: busca por idol o grupo para encontrarlas.`, `And ${fmtNum(resto.length - MAX)} more: search by idol or group.`); items.push(m); }
   if (!lista.length) { const m = document.createElement("p"); m.className = "pe-favs-mas"; m.textContent = inventario.length ? ntx("No encontré cartas con ese nombre.", "No cards with that name.") : ntx("Todavía no tienes cartas.", "You don't have any cards yet."); items.push(m); }
   campo("pe-favs").replaceChildren(...items);
@@ -1273,8 +1345,7 @@ function pintarColores() {
   };
   const elegirBorde = c => () => { colorElegido = c; pintarColores(); pintarBorde(av(), c); };
   campo("pe-colores").replaceChildren(
-    ...COLORES_PERFIL.map(c => boton(c, "", c, elegirBorde(c), c === colorElegido)),
-    boton("sin", "sin", ntx("Sin borde", "No border"), elegirBorde("sin"), colorElegido === "sin"));
+    ...COLORES_PERFIL.map(c => boton(c, "", c, elegirBorde(c), c === colorElegido)));
   const elegirAcento = c => () => { acentoElegido = c; pintarColores(); aplicarAcento(c); };
   const propio = acentoElegido && !ACENTOS.includes(acentoElegido) ? acentoElegido : "";
   const lbl = document.createElement("label"); lbl.className = "elegir"; lbl.title = ntx("Otro color", "Other color");
@@ -1317,7 +1388,7 @@ function guardarPerfilWeb(cambios, callado) {
   if ("bio" in cambios) perfilYo.bio = cambios.bio;
   try { localStorage.setItem("perfil_web_" + (enPrueba() ? "prueba" : s ? s.id : "anon"), JSON.stringify({ bio: perfilYo.bio || "", color: web.color || "", acento: web.acento || "" })); } catch {}
   if ("foto" in cambios && enPrueba()) { try { cambios.foto ? localStorage.setItem("perfil_foto_prueba", cambios.foto) : localStorage.removeItem("perfil_foto_prueba"); } catch {} }
-  if ("foto" in cambios && !enPrueba() && !cambios.foto) { web.fotoV = null; perfilYo.web = web; }
+  if ("foto" in cambios && !enPrueba()) { fotoRecienSubida = cambios.foto || ""; if (!cambios.foto) { web.fotoV = null; perfilYo.web = web; } }
   if ("foto" in cambios && typeof pintarSesion === "function") pintarSesion();
   if ("banner" in cambios && enPrueba()) { try { cambios.banner ? localStorage.setItem("perfil_banner_prueba", cambios.banner) : localStorage.removeItem("perfil_banner_prueba"); } catch {} }
   pintarRecientes();
@@ -1328,7 +1399,8 @@ function guardarPerfilWeb(cambios, callado) {
     if ("banner" in cambios) { cuerpo.banner = cambios.banner; if (cambios.banner) { campo("perfil-banner").hidden = false; campo("perfil-banner").style.backgroundImage = `url("${cambios.banner}")`; campo("perfil").classList.add("con-banner"); } }
     apPost("/api/perfil", cuerpo)
       .then(j => { if (j && j.web && "bannerV" in j.web) { perfilYo.web.bannerV = j.web.bannerV; pintarRecientes(); }
-        if (j && j.web && "fotoV" in j.web) { perfilYo.web.fotoV = j.web.fotoV; pintarSesion(); pintarRecientes(); } if (!callado) msg.textContent = pt("guardado"); })
+        if (j && j.web && "fotoV" in j.web) { perfilYo.web.fotoV = j.web.fotoV; fotoRecienSubida = ""; pintarSesion(); pintarRecientes(); }
+        else if ("foto" in cuerpo && !callado) { msg.textContent = ntx("La foto no se guardó: el bot todavía no tiene la versión nueva (falta actualizar webapi.js).", "Photo not saved: the bot needs the new webapi.js."); return; } if (!callado) msg.textContent = pt("guardado"); })
       .catch(e => { console.warn("API /api/perfil:", e); msg.textContent = pt("no_guardo"); });
   } else if (!callado) msg.textContent = pt("guardado");
 }
@@ -1898,7 +1970,9 @@ function pintarDetalle() {
     `<span class="chip">${tr("d_rareza", { r: d.rareza })}</span>` +
     (d.nft && /^(cop|srv):/.test(vista[pos].dataset.ref) ? `<span class="chip nft-chip">✕ ${tr("d_nft")}</span>` : "");
   const filas = [[tr("d_id"), idCarta(d)]];
-  if (d.tuya || d.dueno) {
+  const desdePerfil = !!vista[pos].closest("#perfil"); // abierta desde un perfil: sin botones, sin "en venta" ni dueño
+  if ((d.tuya || d.dueno) && desdePerfil) filas.push([tr("d_obt"), datosCopia(d).obtenida]);
+  else if (d.tuya || d.dueno) {
     const x = datosCopia(d);
     filas.push([tr("d_obt"), x.obtenida],
       [tr("d_dueno"), `<a ${!d.tuya && idDueno(d, vista[pos].dataset.ref) ? `href="#inventario" data-quien="${idDueno(d, vista[pos].dataset.ref)}"` : `href="#perfil"`} class="dueno">${d.tuya && sesionDiscord() ? `<i style="--c:${colorDe(x.dueno)};background:${avatarDiscord(sesionDiscord()).replace(/"/g, "'")};background-size:cover;color:transparent" aria-hidden="true">${x.dueno[0].toUpperCase()}</i>` : iconoDueno(x.dueno, (d.meta && d.meta.duenoAvatar) || (vista[pos].dataset.ref.startsWith("oinv:") && otroInv && otroInv.avatar))}<span>${x.dueno}</span></a>`],
@@ -1916,7 +1990,7 @@ function pintarDetalle() {
   const ajena = !!d.dueno && !d.tuya, oferta = ajena && !d.nft;
   for (const b of detalle.querySelectorAll(".det-acciones button"))
     b.hidden = b.id === "det-oferta" ? !oferta : ajena || (!!d.dueno && b.dataset.i18n === "d_vender");
-  campo("det-pie").hidden = !d.tuya && !oferta;
+  campo("det-pie").hidden = desdePerfil || (!d.tuya && !oferta);
   // ★ agregar / sacar de tus favoritas: solo desde tu propio perfil (en el resto de la página no aparece)
   const fb = campo("det-fav");
   const enMiPerfil = location.hash === "#perfil" && !otroPerfil;
@@ -2259,7 +2333,9 @@ function sesionDiscord() {
   } catch {}
   return null;
 }
+var fotoRecienSubida = ""; // la foto que acabas de guardar: se ve al toque, sin esperar al bot
 function miFotoPropia() {
+  if (fotoRecienSubida && !enPrueba()) return fotoRecienSubida;
   if (enPrueba()) { try { return localStorage.getItem("perfil_foto_prueba") || ""; } catch { return ""; } }
   const s = sesionDiscord(), w = perfilYo && perfilYo.web;
   return s && w && w.fotoV ? `${API}/api/foto/${s.id}?v=${w.fotoV}` : "";
@@ -2598,7 +2674,7 @@ function pintarCcs(irA) {
   campo("cartas-ccs").replaceChildren(...lista.slice((pag - 1) * POR, pag * POR).map(c => {
     const [a, b] = coloresDe(c.id);
     const tengo = misCcs.has(c.id);
-    return crearCarta({ nombre: c.era, r: 0, a, b, img: c.img, falta: !tengo,
+    return crearCarta({ nombre: c.era, r: 0, a, b, img: grandeApi(c.img), falta: !tengo, // las CCs en buena calidad (800 de ancho)
       lineas: `<small>${c.idol ? c.idol + " · " : ""}${c.grupo}</small><small class="cc-id" title="ID">ID: <b>${c.id}</b></small>` + (todas ? `<small class="estado${tengo ? " tengo" : ""}">${tengo ? t("tengo") : t("falta")}</small>` : "") });
   }));
   if (!lista.length) campo("cartas-ccs").textContent = !ccsTodas.length ? t("sin") : busco || todas ? t("nada") : t("ninguna");

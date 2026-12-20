@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Martin Bot</title>
 <meta name="claude:search" content="Sitio web en español del bot de Discord Martin, para coleccionar e intercambiar cartas. Tiene comandos, perfil, inventario, índice de cartas, búsqueda y membresías, con un menú de cuenta para iniciar sesión con Discord. Estilo oscuro con acentos lima y azul.">
-<link rel="stylesheet" href="css/martin.css?v=9b91b17a96">
+<link rel="stylesheet" href="css/martin.css?v=2ac0b87360">
 <script>
 // tema guardado (claro/oscuro y color) antes de dibujar la página, así no parpadea
 (function () {
@@ -18,6 +18,7 @@
 </script>
 </head>
 <body>
+<dialog id="cc-ver" class="cc-ver" aria-label="CC"><button type="button" class="cv-x" aria-label="Cerrar">✕</button><img alt=""><div class="cv-info"><b></b><span></span><small></small></div></dialog>
 <dialog id="abrir-pack" class="abrir-pack"><button type="button" class="ap-cerrar" aria-label="Cerrar">✕</button><div class="ap-cuerpo"></div></dialog>
 
 <div id="cajon-fondo" hidden></div>
@@ -129,22 +130,22 @@
       <div class="pe-fondo" id="pe-fondo" hidden></div>
       <form class="ig-edit" id="perfil-edit" hidden autocomplete="off">
         <div class="pe-cab"><b id="pe-t">Editar perfil</b><button type="button" id="pe-x" aria-label="Cerrar"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-        <div class="pe-tabs" id="pe-tabs" role="tablist"><button type="button" data-pe="perfil" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c.8-4 4-6 8-6s7.2 2 8 6"/></svg><span>Perfil</span></button><button type="button" data-pe="colores" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3s6 6.4 6 10.5A6 6 0 0 1 6 13.5C6 9.4 12 3 12 3z"/></svg><span>Colores</span></button><button type="button" data-pe="favs" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.8-5.2 2.8 1-5.8-4.3-4.1 5.9-.9z"/></svg><span>Favoritas</span></button><button type="button" data-pe="banner" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><circle cx="9" cy="10" r="1.6"/><path d="M21 16l-5-5-8 8"/></svg><span>Banner</span></button></div>
+        <div class="pe-tabs" id="pe-tabs" role="tablist"><button type="button" data-pe="perfil" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c.8-4 4-6 8-6s7.2 2 8 6"/></svg><span>Perfil</span></button><button type="button" data-pe="favs" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.8-5.2 2.8 1-5.8-4.3-4.1 5.9-.9z"/></svg><span>Favoritas</span></button></div>
         <div class="pe-cuerpo">
         <div class="pe-foto" data-pe-sec="perfil"><i id="pe-foto-v" aria-hidden="true"></i><div class="pe-foto-d"><b id="pe-foto-t">Foto de perfil</b><small id="pe-foto-p">Usa la de Discord o sube otra.</small><div class="fila-b"><label for="pe-foto-f" id="pe-foto-subir">Cambiar foto</label><input type="file" id="pe-foto-f" accept="image/*" hidden><button type="button" id="pe-foto-dc">Usar la de Discord</button></div></div></div>
         <label data-pe-sec="perfil"><span id="pe-bio-t">Bio</span><textarea id="pe-bio" maxlength="190" rows="3"></textarea></label>
         <small class="cuenta" id="pe-cuenta" data-pe-sec="perfil">0/190</small>
-        <div class="pe-banner" data-pe-sec="banner" hidden><span id="pe-banner-t" style="font-size:14px;font-weight:700;color:var(--gris3)">Banner</span>
+        <div class="pe-banner" data-pe-sec="perfil"><span id="pe-banner-t" style="font-size:14px;font-weight:700;color:var(--gris3)">Banner</span>
           <div class="vista-b" id="pe-banner-v">Sin banner</div>
           <div class="fila-b"><label for="pe-banner-f" id="pe-banner-subir">Subir foto</label><input type="file" id="pe-banner-f" accept="image/*" hidden><button type="button" id="pe-banner-sacar">Sacar</button></div>
         </div>
-        <div class="pe-colsec" data-pe-sec="colores" hidden>
+        <div class="pe-colsec" data-pe-sec="perfil">
           <div><b class="pe-sub" id="pe-color-t">Borde de tu foto</b><div class="ig-colores" id="pe-colores"></div></div>
-          <div><b class="pe-sub" id="pe-acento-t">Color de tu perfil</b><small class="pe-colayuda" id="pe-acento-p">Cambia los botones y detalles de tu perfil. Lo ven todos.</small><div class="ig-colores" id="pe-acentos"></div></div>
+          <div hidden style="display:none"><b class="pe-sub" id="pe-acento-t">Color de tu perfil</b><small class="pe-colayuda" id="pe-acento-p">Cambia los botones y detalles de tu perfil. Lo ven todos.</small><div class="ig-colores" id="pe-acentos"></div></div>
         </div>
         <div class="pe-favs" data-pe-sec="favs" hidden>
-          <div class="pe-favs-cab"><input id="pe-fav-q" maxlength="40" autocomplete="off" placeholder="Buscar idol o grupo"><small id="pe-fav-n">0/30</small></div>
-          <small class="pe-favs-ayuda" id="pe-fav-ayuda">Toca tus cartas para elegirlas (hasta 30). Se muestran en tu perfil en el orden en que las eliges.</small>
+          <div class="pe-favs-cab"><input id="pe-fav-q" maxlength="40" autocomplete="off" placeholder="Buscar idol o grupo"><small id="pe-fav-n">0/7</small></div>
+          <small class="pe-favs-ayuda" id="pe-fav-ayuda">La primera es tu favorita del bot. Toca tus cartas para sumar hasta 7 más; se muestran en el orden en que las eliges.</small>
           <div class="pe-favs-grid" id="pe-favs"></div>
         </div>
         <div class="pe-descartar" id="pe-descartar" hidden><b id="pe-desc-t">¿Descartar los cambios?</b><span id="pe-desc-p">Tienes cambios sin guardar. Si sales ahora, se pierden.</span><div class="fila"><button type="button" id="pe-seguir">Seguir editando</button><button type="button" class="mal" id="pe-descartar-b">Descartar</button></div></div>
@@ -167,13 +168,14 @@
     </div>
     <button class="btn lleno" id="seguir" type="button" aria-pressed="false" hidden></button>
   </div>
-  <div class="ig-stats v1" id="perfil-stats"></div>
+  <div class="ig-vitrina" id="perfil-vitrina"><div class="ig-stats v1" id="perfil-stats"></div></div>
   <div class="ig-dest" id="perfil-dest"></div>
   <div class="ig-tabs" role="tablist">
     <button type="button" data-tab="cartas" aria-pressed="true" id="pt-cartas"></button>
     <button type="button" data-tab="favs" aria-pressed="false" id="pt-favs"></button>
     <button type="button" data-tab="ccs" aria-pressed="false" id="pt-ccs"></button>
   </div>
+  <div class="vt-cajas" id="vt-cajas"><section class="vt-caja"><h4 class="vt-t" id="vt-fav-t">Carta favorita</h4><div class="vt-fav" id="vt-fav"></div></section><section class="vt-caja"><h4 class="vt-t" id="vt-cc-t">CC favorita</h4><div class="vt-cc" id="vt-cc"></div></section></div>
   <p class="ig-vacio" id="perfil-vacio" hidden></p>
   <div class="ig-grilla lista-cartas" id="recientes"></div>
 </main>
@@ -448,6 +450,6 @@
   <div class="pie-bajo"><span>© 2026 Martin Bot</span></div>
 </footer>
 
-<script src="js/martin.js?v=9cc3de1e4e"></script>
+<script src="js/martin.js?v=0f497340d9"></script>
 </body>
 </html>

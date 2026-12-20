@@ -139,6 +139,7 @@ body:has(#perfil.activa) #acc-ancla{display:none} /* en el perfil no van las acc
 #pe-capa .pe-foto .fila-b button:hover{background:var(--l18)}
 #pe-capa .pe-foto .fila-b button[hidden]{display:none}
 #pe-capa .pe-banner{display:grid;gap:10px}
+#pe-capa .pe-banner .fila-b button[hidden]{display:none}
 #pe-capa .pe-banner .vista-b{aspect-ratio:3/1;border-radius:14px;border:1px dashed var(--l18);background:center/cover no-repeat var(--noche);display:grid;place-items:center;color:var(--gris2);font-size:13px;font-weight:400}
 #pe-capa .pe-banner .fila-b{display:flex;gap:10px;flex-wrap:wrap}
 #pe-capa .pe-banner .fila-b button,#pe-capa .pe-banner .fila-b label{height:40px;padding:0 18px;border-radius:12px;border:0;background:var(--l12);color:var(--blanco);font:inherit;font-weight:700;font-size:14px;cursor:pointer;display:inline-flex;align-items:center}
@@ -175,6 +176,7 @@ body:has(#perfil.activa) #acc-ancla{display:none} /* en el perfil no van las acc
 #pe-capa .pe-fv[aria-pressed="true"]{border-color:var(--lima)}
 #pe-capa .pe-fv>i{position:absolute;top:5px;right:5px;display:none;place-items:center;min-width:22px;height:22px;padding:0 5px;border-radius:99px;background:var(--lima);color:var(--sobre);font-style:normal;font-size:12px;font-weight:800}
 #pe-capa .pe-fv[aria-pressed="true"]>i{display:grid}
+#pe-capa .pe-fv-bot{border-color:var(--lima);cursor:default}#pe-capa .pe-fv-bot>i{display:grid;left:5px;right:auto}
 #pe-capa .pe-favs-mas{grid-column:1/-1;color:var(--gris);font-size:12.5px;text-align:center}
 #pe-capa .pe-cuerpo{flex:1;overflow-y:auto;overscroll-behavior:contain;display:grid;align-content:start;gap:16px;padding:18px 20px 24px}
 #pe-capa .ig-edit>.fila{flex:none;padding:14px 20px calc(14px + env(safe-area-inset-bottom));border-top:1px solid var(--l12);background:var(--panel)}
@@ -253,7 +255,40 @@ html.pe-abierto{overflow:hidden}
 #perfil .ig-bio{margin:14px 0 0;max-width:560px;white-space:pre-line;font-size:15px;line-height:1.45}
 #perfil .ig-bio.vacia{color:var(--gris2);font-style:italic}
 /* fila de cowons, tinkets, racha y cartas */
-#perfil .ig-stats{max-width:980px;margin:0 auto;padding:22px 10px;--st-gap:12px;border-bottom:1px solid var(--l12)}
+#perfil .ig-vitrina{max-width:980px;margin:0 auto;padding:22px 10px;border-bottom:1px solid var(--l12);display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+/* la pestaña de CCs del perfil: pocas, prolijas, en tarjetitas */
+#perfil #recientes.es-ccs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:14px;max-width:760px;margin:16px auto 0;padding:0 10px}
+#perfil .cc-mini{position:relative;aspect-ratio:4/5;border:0;padding:0;border-radius:16px;overflow:hidden;background:var(--panel);box-shadow:0 0 0 1px var(--l12);cursor:pointer;text-align:left;color:#fff;font:inherit}
+#perfil .cc-mini i{position:absolute;inset:0;background:center/cover no-repeat;transition:transform .35s ease}
+#perfil .cc-mini:hover i{transform:scale(1.05)}
+#perfil .cc-mini span{position:absolute;left:0;right:0;bottom:0;display:flex;flex-direction:column;gap:1px;padding:26px 12px 10px;background:linear-gradient(transparent,rgba(0,0,0,.8))}
+#perfil .cc-mini b{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#perfil .cc-mini small{font-size:11.5px;opacity:.8;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#perfil .cc-mas{grid-column:1/-1;height:46px;display:flex;flex-direction:row;align-items:center;justify-content:center;gap:8px;border-radius:14px;border:2px dashed var(--l18);background:none;color:var(--gris);font:inherit}
+#perfil button.cc-mas{cursor:pointer}#perfil button.cc-mas:hover{border-color:var(--lima);color:var(--blanco)}
+#perfil .es-fav-bot{position:relative}#perfil .fav-bot{position:absolute;top:8px;left:50%;transform:translateX(-50%);white-space:nowrap;z-index:3;padding:2px 8px;border-radius:99px;background:var(--lima);color:var(--sobre);font-size:11px;font-weight:800;pointer-events:none}
+#perfil .cc-mas b{font-size:15px;color:var(--blanco)}
+@media(max-width:700px){#perfil #recientes.es-ccs{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:5px;padding:0 2px;margin-top:10px}#perfil .cc-mini{border-radius:10px}#perfil .cc-mini span{padding:18px 6px 6px}#perfil .cc-mini b{font-size:11px}#perfil .cc-mini small{display:none}}
+#perfil .vt-cajas{max-width:980px;margin:0 auto;padding:18px 10px 8px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:stretch}
+#perfil .vt-cajas[hidden]{display:none}
+#perfil .ig-stats{--st-gap:12px;align-content:stretch}
+#perfil .ig-vitrina .ig-stats{grid-column:1/-1}
+#perfil .vt-caja{min-width:0;display:flex;flex-direction:column;gap:14px;padding:16px 18px 20px;border-radius:20px;background:radial-gradient(120% 90% at 50% 0%,color-mix(in srgb,var(--lima) 7%,var(--panel)),var(--panel));border:1px solid var(--l12)}
+#perfil .vt-t{margin:0;display:flex;align-items:center;gap:8px;font-size:11.5px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--gris3)}
+#perfil .vt-t::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--lima);box-shadow:0 0 10px var(--lima)}
+#perfil .vt-fav,#perfil .vt-cc{flex:1;min-width:0;display:flex;align-items:center;justify-content:center}
+#perfil .vt-fav>.tile{width:100%;max-width:230px;margin:0 auto}
+#perfil .vt-cc>*{max-width:230px}
+#perfil .vt-ccb{position:relative;width:100%;aspect-ratio:3/4;min-height:150px;border:0;padding:0;border-radius:18px;overflow:hidden;cursor:pointer;background:var(--panel);box-shadow:0 0 0 1px var(--l12)}
+#perfil .vt-ccb i{position:absolute;inset:0;background:center/cover no-repeat;transition:transform .35s ease}
+#perfil .vt-ccb:hover i{transform:scale(1.04)}
+#perfil .vt-ccb span{position:absolute;left:0;right:0;bottom:0;display:flex;flex-direction:column;align-items:flex-start;gap:1px;padding:28px 14px 12px;background:linear-gradient(transparent,rgba(0,0,0,.78));color:#fff;text-align:left}
+#perfil .vt-ccb small{font-size:10.5px;font-weight:800;letter-spacing:.12em;padding:2px 7px;border-radius:99px;background:var(--lima);color:var(--sobre);margin-bottom:4px}
+#perfil .vt-ccb b{font-size:17px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#perfil .vt-ccb em{font-style:normal;font-size:12.5px;opacity:.8}
+#perfil .vt-hueco{width:100%;min-height:150px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;border-radius:18px;border:2px dashed var(--l18);background:none;color:var(--gris);font:inherit;font-size:13px;text-align:center;padding:12px}
+#perfil button.vt-hueco{cursor:pointer}#perfil button.vt-hueco:hover:not(:disabled){border-color:var(--lima);color:var(--blanco)}
+#perfil .vt-hueco b{font-size:22px;color:var(--gris3)}
 #perfil .ig-stats .st{--c:#8f8ff7;position:relative;display:flex;align-items:center;gap:12px;min-width:0}
 #perfil .ig-stats .st.tinkets{--c:#8fe38f}#perfil .ig-stats .st.racha{--c:#ff8a3d}#perfil .ig-stats .st.cartas{--c:#ff6fc4}
 #perfil .ig-stats .ic{flex:none;width:40px;height:40px;display:grid;place-items:center}
@@ -279,7 +314,14 @@ html.pe-abierto{overflow:hidden}
 #perfil .ig-stats.v3 .tx{align-items:center;text-align:center}
 #perfil .ig-stats.v3 strong{font-size:18px}#perfil .ig-stats.v3 small{font-size:10.5px}
 @media(max-width:700px){
-  #perfil .ig-stats{padding:14px 2px;--st-gap:8px;border-bottom:0}
+  #perfil .ig-stats{--st-gap:8px}
+  #perfil .ig-vitrina{padding:14px 2px;border-bottom:0}
+  #perfil .vt-cajas{padding:10px 2px 4px;gap:8px}
+  #perfil .vt-caja{padding:12px 10px 14px;gap:10px;border-radius:16px}
+  #perfil .vt-t{font-size:9.5px;letter-spacing:.12em}
+  #perfil .ig-vitrina .ig-stats{grid-column:1/-1}
+  #perfil .vt-ccb,#perfil .vt-hueco{min-height:110px;border-radius:14px}
+  #perfil .vt-ccb b{font-size:15px}
   #perfil .ig-stats.v1{grid-template-columns:repeat(2,1fr)}
   #perfil .ig-stats.v1 .st{padding:10px 12px;border-radius:15px;gap:10px}
   #perfil .ig-stats .ic{width:32px;height:32px}
@@ -1090,6 +1132,16 @@ html.claro .rareza i{filter:brightness(.5)}
 .pack-abrir:hover{transform:translateY(-1px)}
 .abrir-pack{position:fixed;inset:0;margin:auto;height:max-content;max-height:90vh;border:0;border-radius:20px;padding:26px 24px 22px;width:min(380px,92vw);background:var(--panel);color:var(--blanco);text-align:center;box-shadow:0 20px 60px #0008}
 .abrir-pack::backdrop{background:#000a}
+.cc-ver{position:fixed;inset:0;margin:auto;height:max-content;max-height:92vh;border:0;border-radius:22px;padding:0;width:min(360px,88vw);background:var(--panel);color:var(--blanco);overflow:hidden;box-shadow:0 20px 60px #0009}
+.cc-ver::backdrop{background:#000c}
+.cc-ver[open]{animation:ccVerIn .22s ease}
+@keyframes ccVerIn{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:none}}
+.cc-ver img{display:block;width:100%;aspect-ratio:3/4;object-fit:cover;background:#000}
+.cc-ver .cv-info{padding:14px 18px 18px;display:flex;flex-direction:column;gap:3px;text-align:left}
+.cc-ver .cv-info b{font-size:18px}
+.cc-ver .cv-info span{font-size:13.5px;color:var(--gris)}
+.cc-ver .cv-info small{font-size:12px;color:var(--gris)}
+.cc-ver .cv-x{position:absolute;top:10px;right:10px;width:34px;height:34px;border-radius:50%;border:0;background:#0009;color:#fff;font-size:16px;cursor:pointer}
 .abrir-pack[open]{animation:ajBaja .25s ease}
 .ap-cerrar{position:absolute;top:12px;right:12px;border:0;background:none;color:var(--gris);font-size:16px;cursor:pointer}
 .ap-foto{width:130px;aspect-ratio:1;margin:0 auto 10px;background:center/contain no-repeat}
@@ -1542,6 +1594,17 @@ nav a.yo .yo-flecha{display:none}
 /* perfil: 3 cartas por fila en todos los tamaños, como IG */
 #perfil .ig-grilla,#perfil #recientes{grid-template-columns:repeat(3,minmax(0,1fr))!important}
 #perfil #recientes{max-width:760px;margin-left:auto;margin-right:auto}
+#perfil #recientes.es-favs{grid-template-columns:repeat(4,minmax(0,1fr))!important;max-width:980px}
+/* al tocar una pestaña, lo de abajo entra deslizándose desde ese lado (como IG) */
+@keyframes tabDer{from{opacity:0;transform:translateX(36px)}to{opacity:1;transform:none}}
+@keyframes tabIzq{from{opacity:0;transform:translateX(-36px)}to{opacity:1;transform:none}}
+#perfil .tab-der{animation:tabDer .32s cubic-bezier(.2,.8,.2,1)}
+#perfil .tab-izq{animation:tabIzq .32s cubic-bezier(.2,.8,.2,1)}
+#perfil .ig-tabs button{transition:color .2s ease,border-color .25s ease,transform .2s ease}
+#perfil .ig-tabs button:active{transform:scale(.88)}
+@media(max-width:700px){#perfil #recientes.es-favs,#perfil #recientes.es-ccs{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
+@media(prefers-reduced-motion:reduce){#perfil .tab-der,#perfil .tab-izq{animation:none}}
+#perfil #recientes>.cc-mas{grid-column:1/-1}
 
 /* título que va pasando en la burbuja de la nota */
 #perfil .ig-nota .nt-c b.mq{display:block;overflow:hidden;text-overflow:clip;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 8px,#000 calc(100% - 10px),transparent);mask-image:linear-gradient(90deg,transparent 0,#000 8px,#000 calc(100% - 10px),transparent)}
