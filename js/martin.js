@@ -175,6 +175,25 @@ function limpiarSeccion(id) {
 for (const t of document.querySelectorAll(".filtros .toggle[aria-pressed]")) t.dataset.def = t.getAttribute("aria-pressed");
 addEventListener("hashchange", mostrar);
 mostrar();
+// historial del perfil: cada perfil que abres es un paso, así las flechas del navegador te llevan y te traen
+var perfilHashT = 0;
+addEventListener("hashchange", () => { perfilHashT = Date.now(); });
+function volverAMiPerfil() { otroPerfil = null; perfilTab = "cartas"; campo("perfil-msg").textContent = ""; pintarRecientes(); scrollTo({ top: 0 }); }
+addEventListener("popstate", () => setTimeout(() => {
+  if (location.hash !== "#perfil") return;
+  const q = history.state && history.state.perfil;
+  if (q && !(otroPerfil && otroPerfil.q === q)) verOtroPerfil(q, true);
+  else if (!q && otroPerfil) volverAMiPerfil();
+}, 0));
+// "Mi perfil" (arriba, en el menú…) mientras miras el de otra persona: te lleva al tuyo
+document.addEventListener("click", e => {
+  const a = e.target.closest && e.target.closest('a[href="#perfil"]');
+  if (!a || a.dataset.perfil || a.dataset.quien || location.hash !== "#perfil" || !otroPerfil) return;
+  e.preventDefault();
+  history.pushState(null, "", location.pathname + location.search + "#perfil");
+  dispatchEvent(new HashChangeEvent("hashchange"));
+  volverAMiPerfil();
+});
 // duplica cada columna para que el movimiento no se corte
 for (const col of muro.children) col.innerHTML += col.innerHTML + col.innerHTML + col.innerHTML;
 // ÍCONOS PROPIOS de Martin (dibujados para la página): trazo del color del texto + un detalle de tu color
@@ -690,8 +709,6 @@ function pintarRecientes() {
   campo("perfil-ver").textContent = pt("ver");
   campo("perfil-desc-t").textContent = pt("buscar_t");
   // arriba: números, racha, desde cuándo juega y la bio
-  campo("pn-cartas").textContent = fmtNum(inv.length);
-  campo("pn-cartas-t").textContent = pt("cartas");
   campo("pn-seg").textContent = fmtNum(datos && datos.seguidores);
   campo("pn-sdos").textContent = fmtNum(datos && datos.seguidos);
   campo("pn-seg-t").textContent = pt("seguidores"); campo("pn-sdos-t").textContent = pt("seguidos");
@@ -707,6 +724,9 @@ function pintarRecientes() {
   // destacadas (circulitos): cowons, tinkets, racha, cartas y tus favoritas; al final "+" para agregar
   const iFav = favPrincipal(), cc = ccFavorita();
   const extras = otro ? ((otro.web && otro.web.favs) || []).map(k => inv.findIndex(c => claveFavInv(c) === k)).filter(k => k >= 0 && k !== iFav).slice(0, FAVS_EXTRA) : favsPerfil().map(k => inventario.findIndex(c => claveFavInv(c) === k)).filter(k => k >= 0 && k !== iFav).slice(0, FAVS_EXTRA);
+  // arriba (al lado de seguidores): cuántas favoritas tiene; el total de cartas ya está en las tarjetas de abajo
+  campo("pn-cartas").textContent = fmtNum((iFav >= 0 ? 1 : 0) + extras.length);
+  campo("pn-cartas-t").textContent = ntx("favoritas", "favorites");
   const circulo = (clase, img, titulo, sub, alClick) => {
     const b = document.createElement("button");
     b.type = "button"; b.className = "ig-d " + clase;
@@ -728,7 +748,7 @@ function pintarRecientes() {
     stat("cowons", ICO_COWONS, datos.coins, ntx("Cowons", "Cowons")),
     stat("tinkets", ICO_TINKETS, datos.tinkets, ntx("Tinkets", "Tinkets")),
     stat("racha", ICO_RACHA, datos.racha != null ? datos.racha : enPrueba() ? 4 : 0, ntx("Días de racha", "Day streak")),
-    stat("cartas", ICO_CARTAS, inv.length, ntx("Cartas", "Cards")),
+    stat("cartas", ICO_CARTAS, otro && otro.nCartas != null ? otro.nCartas : inv.length, ntx("Cartas", "Cards")),
   ] : [];
   campo("perfil-stats").replaceChildren(...stats);
   campo("perfil-stats").hidden = !stats.length;
@@ -773,7 +793,7 @@ function pintarRecientes() {
     const todas = [...(iFav >= 0 ? [iFav] : []), ...extras];
     const lim = matchMedia("(max-width:700px)").matches ? 9 : 8;
     tiles = todas.slice(0, lim).map(tile);
-    if (iFav >= 0 && tiles[0]) { const m = document.createElement("span"); m.className = "fav-bot"; m.textContent = ntx("★ Bot", "★ Bot"); m.title = ntx("Tu favorita del bot", "Your bot favorite"); tiles[0].classList.add("es-fav-bot"); tiles[0].append(m); }
+    if (iFav >= 0 && tiles[0]) { const m = document.createElement("span"); m.className = "fav-bot"; m.textContent = "★ Fav"; m.title = ntx("Tu favorita del bot", "Your bot favorite"); tiles[0].classList.add("es-fav-bot"); tiles[0].append(m); }
     vacio = otro ? pt("v_favs_otro") : pt("v_favs");
   }
   else if (perfilTab === "favs") { tiles = []; vacio = ""; }
@@ -816,7 +836,7 @@ campo("perfil-b1").addEventListener("click", () => {
   }
   abrirEditar(campo("perfil-edit").hidden);
 });
-campo("perfil-atras").addEventListener("click", () => { otroPerfil = null; perfilTab = "cartas"; campo("perfil-msg").textContent = ""; history.replaceState(null, "", location.pathname + "#perfil"); pintarRecientes(); scrollTo({ top: 0 }); });
+campo("perfil-atras").addEventListener("click", () => { if (history.state && history.state.perfil) history.back(); else volverAMiPerfil(); });
 campo("perfil-mas").addEventListener("click", e => {
   e.stopPropagation();
   const m = campo("perfil-menu"); m.hidden = !m.hidden;
@@ -1304,7 +1324,7 @@ function pintarFavsEditar() {
     const c = inventario[kBot], b = document.createElement("div");
     b.className = "pe-fv pe-fv-bot"; b.style.setProperty("--a", c[5]); b.style.setProperty("--b", c[6]);
     const u = mini(c[7]); if (u) b.style.backgroundImage = `url("${u}")`;
-    b.innerHTML = `<i>★ Bot</i><small>${apEsc(c[0])} · #${apEsc(c[4])}</small>`;
+    b.innerHTML = `<i>★ Fav</i><small>${apEsc(c[0])} · #${apEsc(c[4])}</small>`;
     b.title = ntx("Tu favorita del bot (se cambia desde el bot)", "Your bot favorite (change it from the bot)");
     items.unshift(b);
   }
@@ -1468,12 +1488,13 @@ campo("perfil-buscar-b").addEventListener("click", () => {
 });
 // perfiles de otros: se guardan 2 minutos y se piden una sola vez, así abrirlos es al toque
 const perfilMemo = new Map(); // q → { t, p (promesa), d }
-function pedirPerfil(q) {
+// ligero: solo las cartas que se ven primero (abre al toque); el completo llega después y completa el resto
+function pedirPerfil(q, ligero) {
   q = String(q || "").trim().replace(/^@/, "");
   if (!q || enPrueba() || !(sesionDiscord() && sesionDiscord().tok)) return null;
-  const k = q.toLowerCase(), m = perfilMemo.get(k);
+  const pre = ligero ? "~" : "", k = pre + q.toLowerCase(), m = perfilMemo.get(k);
   if (m && Date.now() - m.t < 120e3) return m.p;
-  const p = api("/api/perfil/" + encodeURIComponent(q), true).then(d => { const e = perfilMemo.get(k); if (e) e.d = d; if (d && d.id) perfilMemo.set(String(d.id), { t: Date.now(), p, d }); return d; });
+  const p = api("/api/perfil/" + encodeURIComponent(q) + (ligero ? "?ligero=1" : ""), true).then(d => { const e = perfilMemo.get(k); if (e) e.d = d; if (d && d.id) perfilMemo.set(pre + String(d.id), { t: Date.now(), p, d }); return d; });
   perfilMemo.set(k, { t: Date.now(), p });
   p.catch(() => perfilMemo.delete(k));
   return p;
@@ -1481,35 +1502,57 @@ function pedirPerfil(q) {
 // al pasar el mouse o apoyar el dedo, ya se empieza a pedir (cuando haces click ya llegó)
 function precargarPerfil(el, q) {
   if (!el) return;
-  const ir = () => { const v = typeof q === "function" ? q() : q; if (v) pedirPerfil(v); };
+  const ir = () => { const v = typeof q === "function" ? q() : q; if (v) { pedirPerfil(v, true); pedirPerfil(v); } };
   el.addEventListener("pointerenter", ir, { passive: true });
   el.addEventListener("touchstart", ir, { passive: true });
   el.addEventListener("focus", ir);
 }
-async function verOtroPerfil(q) {
+async function verOtroPerfil(q, desdeHistoria) {
   q = String(q || "").trim();
   const msg = campo("perfil-msg");
   if (!q) return;
   if (!enPrueba() && !(sesionDiscord() && sesionDiscord().tok)) { msg.textContent = tr("idx_login"); return; }
-  const ya = perfilMemo.get(q.replace(/^@/, "").toLowerCase());
-  msg.textContent = ya && ya.d ? "" : tr("idx_buscando");
+  const qk = q.replace(/^@/, "").toLowerCase(), ya = perfilMemo.get(qk), yaL = perfilMemo.get("~" + qk);
+  msg.textContent = (ya && ya.d) || (yaL && yaL.d) ? "" : tr("idx_buscando");
+  verOtroPerfil.n = (verOtroPerfil.n || 0) + 1; const turno = verOtroPerfil.n;
   try {
     let d;
     if (enPrueba()) { const p = datosPrueba(), sigo = (() => { try { return JSON.parse(localStorage.getItem("sigo_prueba") || "[]"); } catch { return []; } })(), qq = q.replace(/^@/, "");
       const notaP = ["escuchando ateez 🎧", "busco a martin GO! 🙏", "cambio duplicados ✿", "sueño 😴"][qq.length % 4], loSigo = sigo.includes(qq);
       d = { ...p, id: "0", seguidores: 40 + (qq.length * 37) % 400 + (loSigo ? 1 : 0), seguidos: 30 + (qq.length * 53) % 300, loSigo, meSigue: true, notaPrueba: notaP, web: { nota: loSigo ? notaP : "" }, usuario: q.replace(/^@/, ""), nombre: q.replace(/^@/, ""), avatar: null, racha: 9, bio: "", coins: 120500, tinkets: 340,
       cartas: p.cartas.slice(0, 35), ccs: ccsTodas.filter(() => Math.random() < .3).map(c => c.id) }; }
-    else d = await pedirPerfil(q);
+    else {
+      // si el completo ya está guardado, ese; si no, se piden los dos y se muestra el que llegue primero
+      const completo = pedirPerfil(q);
+      if (ya && ya.d) d = ya.d;
+      else {
+        const rapido = pedirPerfil(q, true).catch(() => completo);
+        d = await Promise.race([completo, rapido]);
+        if (d && d.ligero) completo.then(full => { if (verOtroPerfil.n === turno && otroPerfil && otroPerfil.id === full.id) completarOtroPerfil(full); }).catch(() => {});
+      }
+    }
+    if (turno !== verOtroPerfil.n) return; // mientras tanto abriste otro perfil
     const cartas = (d.cartas || []).map(c => { const [a, b] = coloresDe(c.id); return [c.idol, c.grupo, c.era, c.rareza, c.copia, a, b, imgApi(c.img), c.evento, c.nft, c]; });
     otroPerfil = { id: d.id, usuario: d.usuario || d.nombre, nombre: d.nombre || d.usuario, avatar: d.avatar, coins: d.coins || 0, tinkets: d.tinkets || 0, racha: d.racha || 0, bio: d.bio || "",
       favorita: d.favorita || null, ccFavorita: d.ccFavorita || null, ccs: new Set((d.ccs || []).map(String)), cartas, web: d.web || {},
-      seguidores: d.seguidores || 0, seguidos: d.seguidos || 0, loSigo: !!d.loSigo, meSigue: !!d.meSigue, notaPrueba: d.notaPrueba };
+      seguidores: d.seguidores || 0, seguidos: d.seguidos || 0, loSigo: !!d.loSigo, meSigue: !!d.meSigue, notaPrueba: d.notaPrueba, nCartas: d.ligero ? d.nCartas : null, q };
+    if (!desdeHistoria && location.hash === "#perfil" && !(history.state && history.state.perfil === q)) {
+      // si recién entraste al perfil para abrir este (ej. desde "Hecha por"), se usa ese mismo paso
+      const url = location.pathname + location.search + "#perfil", st = { perfil: q };
+      if (!(history.state && history.state.perfil) && Date.now() - perfilHashT < 1500) history.replaceState(st, "", url); else history.pushState(st, "", url);
+    }
     perfilTab = "cartas";
     campo("perfil-desc").hidden = true; campo("perfil-buscar-b").setAttribute("aria-expanded", "false"); campo("perfil-quien").value = "";
     scrollTo({ top: 0, behavior: "smooth" });
     msg.textContent = "";
     pintarRecientes();
   } catch (e) { msg.textContent = tr("idx_no"); }
+}
+// llegó el perfil completo: se cambian las cartas sin mover nada más
+function completarOtroPerfil(d) {
+  otroPerfil.cartas = (d.cartas || []).map(c => { const [a, b] = coloresDe(c.id); return [c.idol, c.grupo, c.era, c.rareza, c.copia, a, b, imgApi(c.img), c.evento, c.nft, c]; });
+  otroPerfil.nCartas = null;
+  if (location.hash === "#perfil") pintarRecientes();
 }
 // mientras escribís aparecen las personas (primero las que ya están en la página, después las que manda el bot)
 const buscarMemo = new Map(); let buscarT = 0, buscarUlt = [];
