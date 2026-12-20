@@ -1029,7 +1029,8 @@ html.claro .rareza i{filter:brightness(.5)}
 @keyframes ajSube{from{transform:translateY(40px);opacity:.6}to{transform:none;opacity:1}}
 #menu-cuenta .aj-colores .late{animation:ajLate .45s cubic-bezier(.3,1.6,.5,1)}
 @keyframes ajLate{0%{transform:scale(1)}40%{transform:scale(1.35)}100%{transform:scale(1)}}
-html.cambiando *,html.cambiando *::before,html.cambiando *::after{transition:background-color .5s,color .5s,border-color .5s,box-shadow .5s,fill .5s,stroke .5s!important}
+html.sin-trans *,html.sin-trans *::before,html.sin-trans *::after{transition:none!important}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.35s;animation-timing-function:ease}
 @media (prefers-reduced-motion:reduce){#menu-cuenta *{animation:none!important}html.cambiando *{transition:none!important}}
 #menu-cuenta .aj-colores button,.aj-propio{width:32px;height:32px;flex:none;padding:0;border-radius:50%;border:2px solid transparent;background:var(--c);cursor:pointer;box-shadow:0 0 0 1px var(--l18);transition:transform .15s}
 #menu-cuenta .aj-colores button:hover,.aj-propio:hover{transform:scale(1.1)}
@@ -1239,7 +1240,6 @@ main h2{font:normal 700 36px/1.15 "Quicksand",system-ui,sans-serif;letter-spacin
 .otro-b{display:inline-flex;align-items:center;gap:8px;height:42px;padding:0 18px;border-radius:12px;border:1px solid var(--l18);background:var(--panel);color:var(--blanco);font:inherit;font-weight:700;font-size:14px;cursor:pointer}
 .otro-b:hover{border-color:var(--lima);color:var(--lima-txt)}
 .otro-b svg{width:18px;height:18px}
-.inv-avatar{cursor:pointer}
 .idx-otro small:empty{display:none}
 .idx-otro small{flex-basis:100%}
 #cambiar{position:fixed;inset:0;z-index:1200;display:grid;place-items:center;padding:18px;background:rgba(0,0,0,.6)}
@@ -1402,7 +1402,7 @@ nav a.yo .yo-flecha{display:none}
 #no-emb:empty{display:none}
 #perfil .ig-nota .nt-t{display:block}
 #perfil .ig-nota .nt-c{display:flex;align-items:center;gap:7px;text-align:left;margin-top:2px}
-#perfil .ig-nota .nt-t+.nt-c{margin-top:6px}
+#perfil .ig-nota .nt-c+.nt-t{margin-top:6px}
 #perfil .ig-nota .nt-c i{width:28px;height:28px;border-radius:6px}
 #perfil .ig-nota .nt-c span{display:grid;min-width:0}
 #perfil .ig-nota .nt-c b{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -1413,6 +1413,125 @@ nav a.yo .yo-flecha{display:none}
 /* perfil: 3 cartas por fila en todos los tamaños, como IG */
 #perfil .ig-grilla,#perfil #recientes{grid-template-columns:repeat(3,minmax(0,1fr))!important}
 #perfil #recientes{max-width:760px;margin-left:auto;margin-right:auto}
+
+/* título que va pasando en la burbuja de la nota */
+#perfil .ig-nota .nt-c b.mq{display:block;overflow:hidden;text-overflow:clip;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 8px,#000 calc(100% - 10px),transparent);mask-image:linear-gradient(90deg,transparent 0,#000 8px,#000 calc(100% - 10px),transparent)}
+#perfil .ig-nota .nt-c .mq-in{display:inline-flex;white-space:nowrap;animation:mqPasa var(--mq-dur,8s) linear infinite}
+#perfil .ig-nota .nt-c .mq-in>span{display:inline-block;padding-right:28px}
+@keyframes mqPasa{0%,12%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+@media(prefers-reduced-motion:reduce){#perfil .ig-nota .mq-in{animation:none}}
+
+/* editor de la nota estilo IG: burbuja grande arriba de tu foto, paleta para el color y botón de música */
+.nd-cj{justify-items:stretch}
+.nd-escena{display:flex;flex-direction:column;align-items:center;padding:8px 0 4px}
+.nd-burbuja{position:relative;z-index:2;display:grid;gap:8px;width:min(260px,100%);margin-bottom:-26px;padding:14px 18px;border-radius:28px;background:var(--nb,var(--nota-bg));color:var(--nt,var(--nota-txt));box-shadow:0 8px 22px rgba(0,0,0,.45);transition:background-color .25s,color .25s}
+.nd-burbuja::before,.nd-burbuja::after{content:"";position:absolute;border-radius:50%;background:var(--nb,var(--nota-bg));transition:background-color .25s}
+.nd-burbuja::before{width:16px;height:16px;left:34px;bottom:-9px}
+.nd-burbuja::after{width:8px;height:8px;left:28px;bottom:-20px}
+.nd-burbuja textarea{width:100%;min-height:24px;resize:none;border:0;background:none;color:inherit;font:inherit;font-size:20px;line-height:1.25;text-align:center;outline:none;overflow:hidden}
+.nd-burbuja textarea::placeholder{color:currentColor;opacity:.55}
+.nd-av{position:relative;width:150px;height:150px;border-radius:50%;background:linear-gradient(140deg,var(--lima),var(--azul)) center/cover}
+#nd-paleta{position:absolute;right:-4px;bottom:4px;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;border:3px solid var(--panel);background:#1c1d21;color:#ff6b8b;cursor:pointer;transition:transform .15s}
+#nd-paleta:active{transform:scale(.9)}
+#nd-paleta svg,#nd-musica svg{width:24px;height:24px}
+.nd-botones{display:flex;gap:14px;margin-top:18px}
+#nd-musica{display:grid;place-items:center;width:58px;height:48px;border-radius:18px;border:1px solid var(--l18);background:var(--noche);color:#ff4f7b;cursor:pointer}
+#nd-musica[aria-expanded="true"]{border-color:#ff4f7b}
+#nd-buscar{display:grid;gap:10px}
+#nd-buscar[hidden]{display:none}
+.nd-burbuja #nd-cancion .nd-c{padding:0;gap:10px;background:none;color:inherit}
+.nd-burbuja #nd-cancion .nd-c i{width:40px;height:40px}
+.nd-burbuja #nd-cancion .nd-c small{color:inherit;opacity:.7}
+.nd-burbuja #nd-cancion .nd-c .x{width:30px;height:30px;border-color:currentColor;color:inherit;opacity:.8}
+#perfil .ig-nota,#perfil .ig-nota::before,#perfil .ig-nota::after{background:var(--nb,var(--nota-bg))}
+#perfil .ig-nota{color:var(--nt,var(--nota-txt))}
+#perfil .ig-nota .nt-c small{color:inherit;opacity:.7}
+
+/* sin el chip "+ Agregar banner" (el banner se pone desde Editar perfil) */
+#perfil-chip{display:none!important}
+
+/* botón de música y paleta como los de IG */
+#nd-musica{width:54px;height:42px;border-radius:17px;border:1.5px solid rgba(255,255,255,.12);background:rgba(255,255,255,.02);box-shadow:inset 0 1px 0 rgba(255,255,255,.04);transition:transform .15s,border-color .2s,background .2s}
+#nd-musica:hover{background:rgba(255,255,255,.05)}
+#nd-musica:active{transform:scale(.94)}
+#nd-musica[aria-expanded="true"]{border-color:rgba(255,45,85,.6)}
+#nd-musica svg{width:26px;height:26px;stroke-width:2.1}
+#nd-paleta{width:40px;height:40px;border:2px solid #2a2d33;background:#16171b}
+#nd-paleta svg{width:23px;height:23px}
+html.claro #nd-musica{border-color:rgba(0,0,0,.12);background:rgba(0,0,0,.02)}
+
+#nd-p{justify-self:center;display:inline-flex;align-items:center;gap:8px;padding:8px 16px;border-radius:99px;background:var(--l10);color:var(--blanco);font-size:14px;font-weight:700}
+
+/* la burbuja de la nota sigue el tema: oscura en modo oscuro, blanca en modo claro (si no elegiste un color) */
+:root{--nota-bg:#2b2f36;--nota-txt:#f7f9ff}
+html.claro{--nota-bg:#ffffff;--nota-txt:#15161a}
+html.claro #perfil .ig-nota,html.claro .nd-burbuja{box-shadow:0 4px 16px rgba(0,0,0,.14)}
+html.claro #nd-paleta{border-color:#e2e4ea;background:#ffffff}
+
+/* la bio pegada a la foto, como en IG */
+#perfil .ig-cab{row-gap:10px}
+#perfil .ig-bio{margin-top:0}
+@media(max-width:700px){#perfil .ig-cab{row-gap:8px}}
+
+/* celu: perfil igualito a IG (encabezado compacto, círculos chicos, pestañas a lo ancho y grilla de borde a borde solo con las cartas) */
+@media(max-width:700px){
+  #perfil .ig-top{margin-top:12px;padding:0 2px}
+  #perfil .ig-top h2{font-size:22px}
+  #perfil .ig-cab{grid-template-columns:auto 1fr;gap:6px 22px;margin-top:10px;padding:6px 2px 4px;border-bottom:0;align-items:center}
+  #perfil .ig-cab .avatar{width:88px!important;height:88px!important;border-width:3px}
+  #perfil .ig-info{min-width:0}
+  #perfil .ig-fila1 h3{font-size:16px!important}
+  #perfil .ig-nums{display:grid;grid-template-columns:repeat(3,auto);justify-content:space-between;gap:0 10px;margin-top:6px}
+  #perfil .ig-nums b{font-size:18px}
+  #perfil .ig-nums span{font-size:14px;color:var(--blanco)}
+  #perfil .ig-bio{font-size:14px;line-height:1.35}
+  #perfil .ig-abajo>.ig-botones{margin-top:12px}
+  #perfil .ig-botones{gap:6px}
+  #perfil .ig-botones button{height:34px;border-radius:9px;font-size:14px!important}
+  #perfil .ig-botones .ig-ico{flex:0 0 40px}
+  #perfil .ig-dest{gap:16px;padding:16px 2px 6px;border-bottom:0}
+  #perfil .ig-d{width:68px;gap:6px}
+  #perfil .ig-d .c{width:64px;height:64px;padding:2px;border-width:2px}
+  #perfil .ig-d small{font-size:12px}
+  #perfil .ig-tabs{gap:0;margin:8px -16px 2px;border-top:0}
+  #perfil .ig-tabs button{flex:1;display:grid;place-items:center;border-top:0;border-bottom:1.5px solid transparent;margin:0;padding:10px 0}
+  #perfil .ig-tabs button[aria-pressed=true]{border-color:var(--blanco)}
+  #perfil .ig-tabs button svg{width:24px;height:24px}
+  #perfil #recientes{gap:2px!important;margin:0 -16px;max-width:none}
+  #perfil #recientes>.tile{padding:0;border-radius:0;background:none;box-shadow:none;transform:none}
+  #perfil #recientes>.tile .pie{display:none}
+  #perfil #recientes>.tile .carta{border-radius:0}
+}
+
+/* listas de seguidores y seguidos (como en IG) */
+#perfil .ig-nums div:has(#pn-seg),#perfil .ig-nums div:has(#pn-sdos){cursor:pointer}
+#perfil .ig-nums div:has(#pn-seg):hover span,#perfil .ig-nums div:has(#pn-sdos):hover span{text-decoration:underline}
+.sg-cj{height:min(620px,calc(100dvh - 36px));grid-template-rows:auto auto auto 1fr auto;align-content:start}
+.sg-cj .cj-t h3{font-size:18px;flex:1;text-align:center}
+.sg-tabs{display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid var(--l13)}
+.sg-tabs button{padding:10px 0;border:0;border-bottom:1.5px solid transparent;margin-bottom:-1px;background:none;color:var(--gris2);font:inherit;font-weight:700;font-size:14px;cursor:pointer}
+.sg-tabs button[aria-pressed=true]{color:var(--blanco);border-color:var(--blanco)}
+#sg-filtro{height:38px!important;border-radius:10px!important;font-size:14px!important;background:var(--l10)!important;border:0!important}
+.sg-lista{overflow:auto;display:grid;align-content:start;gap:2px;min-height:0}
+.sg-fila{display:flex;align-items:center;gap:12px;padding:8px 2px}
+.sg-fila .sg-quien{display:flex;align-items:center;gap:12px;flex:1;min-width:0;border:0;background:none;color:var(--blanco);font:inherit;text-align:left;cursor:pointer;padding:0}
+.sg-fila i{flex:none;width:44px;height:44px;border-radius:50%;background:linear-gradient(140deg,var(--lima),var(--azul)) center/cover}
+.sg-fila b{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sg-fila .sg-b{flex:none;height:32px;padding:0 16px;border-radius:9px;border:0;background:var(--lima);color:var(--sobre);font:inherit;font-weight:700;font-size:13px;cursor:pointer}
+.sg-fila .sg-b.si{background:var(--l13);color:var(--blanco)}
+#sg-msg{color:var(--gris);font-size:13px;text-align:center}
+#sg-msg:empty{display:none}
+
+/* ventanitas (seguidores, nota): entran y salen con animación */
+@keyframes dlgFondoEntra{from{background:rgba(0,0,0,0)}}
+@keyframes dlgFondoSale{to{background:rgba(0,0,0,0)}}
+@keyframes dlgEntra{from{opacity:0;transform:translateY(24px) scale(.94)}}
+@keyframes dlgSale{to{opacity:0;transform:translateY(18px) scale(.95)}}
+.dlg-m:not([hidden]){animation:dlgFondoEntra .25s ease both}
+.dlg-m:not([hidden])>.cj{animation:dlgEntra .32s cubic-bezier(.2,.9,.3,1.15) both}
+.dlg-m.saliendo{animation:dlgFondoSale .22s ease both;pointer-events:none}
+.dlg-m.saliendo>.cj{animation:dlgSale .22s ease both}
+@media(prefers-reduced-motion:reduce){.dlg-m,.dlg-m>.cj{animation:none!important}}
 </style>
 <script>
 // tema guardado (claro/oscuro y color) antes de dibujar la página, así no parpadea
@@ -1442,15 +1561,32 @@ nav a.yo .yo-flecha{display:none}
   </form>
 </div>
 <div id="nota-dlg" class="dlg-m" hidden role="dialog" aria-modal="true" aria-labelledby="nd-t">
-  <div class="cj">
+  <div class="cj nd-cj">
     <div class="cj-t"><h3 id="nd-t">Tu nota</h3><button type="button" class="cerrar" id="nd-x" aria-label="Cerrar">✕</button></div>
-    <p id="nd-p">Dura 24 horas y solo la ven las personas que se siguen contigo.</p>
-    <label><span id="nd-txt-l">Texto</span><input id="nd-txt" maxlength="60" autocomplete="off"></label>
-    <div id="nd-cancion"></div>
-    <label><span id="nd-bus-l">🎵 Canción de Spotify</span><input id="nd-bus" type="search" autocomplete="off" maxlength="80"></label>
-    <div id="nd-res" class="nd-res"></div>
+    <div class="nd-escena">
+      <div class="nd-burbuja" id="nd-burbuja">
+        <div id="nd-cancion"></div>
+        <textarea id="nd-txt" maxlength="60" rows="2" autocomplete="off"></textarea>
+      </div>
+      <div class="nd-av" id="nd-av"><button type="button" id="nd-paleta" aria-label="Color de la burbuja"><svg viewBox="0 0 24 24" fill="none" stroke="url(#nd-g-pal)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><defs><linearGradient id="nd-g-pal" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#ff8a00"/><stop offset=".55" stop-color="#ff2d55"/><stop offset="1" stop-color="#c13584"/></linearGradient></defs><path d="M12 3a9 9 0 1 0 0 18c1.2 0 1.8-.8 1.8-1.7 0-1.2-1-1.6-1-2.6 0-1 .8-1.7 1.8-1.7h2.2A4.2 4.2 0 0 0 21 10.8C21 6.5 17 3 12 3z"/><circle cx="7.5" cy="11" r="1.2"/><circle cx="10" cy="7" r="1.2"/><circle cx="15" cy="7.5" r="1.2"/></svg></button></div>
+      <div class="nd-botones"><button type="button" id="nd-musica" aria-label="Agregar canción" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="url(#nd-g-mus)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><defs><linearGradient id="nd-g-mus" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#ff2d55"/><stop offset="1" stop-color="#ff4fa3"/></linearGradient></defs><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></button></div>
+    </div>
+    <div id="nd-buscar" hidden>
+      <input id="nd-bus" type="search" autocomplete="off" maxlength="80">
+      <div id="nd-res" class="nd-res"></div>
+    </div>
     <small id="nd-msg" role="status"></small>
+    <p id="nd-p">Dura 24 horas y solo la ven las personas que se siguen contigo.</p>
     <div class="fila"><button type="button" id="nd-borrar">Borrar nota</button><button type="button" class="ir" id="nd-ok">Listo</button></div>
+  </div>
+</div>
+<div id="seg-dlg" class="dlg-m" hidden role="dialog" aria-modal="true" aria-labelledby="sg-t">
+  <div class="cj sg-cj">
+    <div class="cj-t"><h3 id="sg-t">usuario</h3><button type="button" class="cerrar" id="sg-x" aria-label="Cerrar">✕</button></div>
+    <div class="sg-tabs" role="tablist"><button type="button" id="sg-tab-seguidores" data-t="seguidores"></button><button type="button" id="sg-tab-seguidos" data-t="seguidos"></button></div>
+    <input id="sg-filtro" type="search" autocomplete="off" maxlength="40">
+    <div class="sg-lista" id="sg-lista"></div>
+    <small id="sg-msg" role="status"></small>
   </div>
 </div>
 <div id="nota-oir" class="dlg-m" hidden role="dialog" aria-modal="true" aria-labelledby="no-t">
@@ -1735,7 +1871,6 @@ nav a.yo .yo-flecha{display:none}
 <div id="menu-cuenta" hidden>
   <div class="cu-quien" id="cu-quien" hidden><i id="cu-foto" aria-hidden="true"></i><div><b id="cu-nombre"></b><small id="cu-usuario"></small></div><a class="cu-memb" href="#membresias" data-i18n-title="u_nomem" title="Sin membresía"><svg class="ic i-memb" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 18.5h16l1-10-5 3.5L12 5l-4 7-5-3.5z"/><circle class="ac" cx="12" cy="14.5" r="1.6"/></svg><span data-i18n="u_nomem">Sin membresía</span></a></div>
   <a class="cu-fila" href="#perfil"><i class="cu-ico" aria-hidden="true"><svg class="ic i-perfil" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="10" r="3"/><path d="M6.5 18.3c1.2-2.2 3.2-3.3 5.5-3.3s4.3 1.1 5.5 3.3"/><circle class="ac" cx="12" cy="10" r="1"/></svg></i><span data-i18n="u_perfil">Mi perfil</span></a>
-  <a class="cu-fila" href="#nft"><i class="cu-ico" aria-hidden="true"><svg class="ic i-nft" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2.5"/><path class="ac-s" d="M9.5 9.5l5 5M14.5 9.5l-5 5"/></svg></i><span data-i18n="u_nft">NFT list</span></a>
   <button type="button" class="cu-fila" id="cu-saldo" aria-expanded="false" aria-controls="cu-saldo-det"><i class="cu-ico moneda" aria-hidden="true">$</i><span id="cu-saldo-num">0</span><i class="flecha" aria-hidden="true"></i></button>
   <div class="cu-det" id="cu-saldo-det" hidden>
     <div><span data-i18n="u_monedas">Monedas</span><b id="cu-monedas">0</b></div>
@@ -1855,7 +1990,7 @@ const TEXTOS = {
   d_title:["Detalles de la carta","Card details"], d_prev:["Carta anterior","Previous card"], d_next:["Carta siguiente","Next card"], d_cerrar:["Cerrar","Close"],
   d_transferir:["Transferir","Transfer"], d_vender:["Vender","Sell"], d_reembolsar:["Reembolsar","Refund"], d_ver:["Ver detalles de {n}","View details of {n}"], d_rareza_aria:["Rareza {r}","Rarity {r}"],
   d_evento:["Evento: {x}","Event: {x}"], d_era:["Era: {x}","Era: {x}"], d_copia:["✨ Copia #{n}","✨ Copy #{n}"], d_te_falta:["Te falta","Missing"], d_la_tenes:["La tienes","You have it"], d_primera:["La conseguiste el","First obtained"], d_rareza_t:["Rareza","Rarity"],
-  cb_b:["Ver a otra persona","See someone else"], cb_t:["Cambiar usuario","Change user"], cb_l:["Usuario:","User:"], cb_cerrar:["Cerrar","Close"], cb_ir:["Ir","Go"],
+  cb_b:["Buscar a alguien","Find someone"], cb_b_inv:["Buscar usuario","Search user"], cb_b_idx:["Buscar usuario","Search user"], cb_b_nft:["Buscar usuario","Search user"], cb_t:["Cambiar usuario","Change user"], cb_l:["Usuario:","User:"], cb_cerrar:["Cerrar","Close"], cb_ir:["Ir","Go"],
   cb_inv_p:["Escribe el usuario o el ID de Discord de la persona para ver su inventario.","Type someone's Discord username or ID to see their inventory."], cb_inv_mio:["Mi inventario","My inventory"],
   cb_idx_p:["Escribe el usuario o el ID de Discord de la persona para ver su Index.","Type someone's Discord username or ID to see their Index."], cb_idx_mio:["Mi Index","My Index"],
   cb_nft_p:["Escribe el usuario o el ID de Discord de la persona para ver su NFT list.","Type someone's Discord username or ID to see their NFT list."], cb_nft_mio:["Mi NFT list","My NFT list"], d_rareza:["Rareza {r}","Rarity {r}"],
@@ -2490,6 +2625,8 @@ function pintarRecientes() {
   campo("perfil-banner").hidden = !bUrl;
   campo("perfil-banner").style.backgroundImage = bUrl ? `url("${bUrl}")` : "";
   campo("perfil").classList.toggle("con-banner", !!bUrl);
+  // si la foto del banner no carga, mejor no mostrar el cuadro negro
+  if (bUrl && !bUrl.startsWith("data:")) { const im = new Image(); im.onerror = () => { if (campo("perfil-banner").style.backgroundImage.includes(bUrl)) { campo("perfil-banner").hidden = true; campo("perfil").classList.remove("con-banner"); } }; im.src = bUrl; }
   campo("perfil-chip").hidden = !!otro || !!bUrl;
   campo("perfil-chip-t").textContent = pt("banner_chip");
   campo("perfil-b2").textContent = otro ? pt("nft_list") : pt("compartir");
@@ -2584,10 +2721,22 @@ function pintarNota(otro, datos) {
   b.classList.toggle("mia", !otro);
   b.classList.toggle("vacia", !otro && !nota && !can);
   b.classList.toggle("con-cancion", !!can);
+  colorBurbuja(b, (nota || can) && datos && datos.web ? datos.web.notaColor : "");
   b.hidden = !!otro && !nota && !can;
-  if (can) b.innerHTML = (nota ? `<span class="nt-t">${apEsc(nota)}</span>` : "") + htmlCancion(can, "nt-c");
+  if (can) b.innerHTML = htmlCancion(can, "nt-c") + (nota ? `<span class="nt-t">${apEsc(nota)}</span>` : ""); // como en IG: la canción arriba y el texto abajo
   else b.textContent = nota || (otro ? "" : pt("nota_ph"));
   b.title = otro ? "" : pt("nota_ph");
+  if (can) requestAnimationFrame(() => marquesina(b.querySelector(".nt-c b")));
+}
+// el título de la canción va pasando (como en IG) si no entra; la foto queda quieta
+function marquesina(el) {
+  if (!el || el.classList.contains("mq")) return;
+  if (el.scrollWidth <= el.clientWidth + 1) return;
+  const t = el.textContent;
+  el.classList.add("mq");
+  el.innerHTML = `<span class="mq-in"><span>${apEsc(t)}</span><span aria-hidden="true">${apEsc(t)}</span></span>`;
+  const ancho = el.querySelector(".mq-in>span").offsetWidth;
+  el.style.setProperty("--mq-dur", Math.max(5, ancho / 28) + "s");
 }
 const ntx = (es, en) => idioma === "en" ? en : es;
 function htmlCancion(c, clase) {
@@ -2607,11 +2756,30 @@ campo("perfil-nota").addEventListener("click", () => {
   }
   abrirNotaDlg();
 });
-function cerrarOir() { campo("nota-oir").hidden = true; campo("no-emb").replaceChildren(); }
+// cerrar las ventanitas con animación de salida (y recién al terminar se esconden)
+function cerrarDlg(el, despues) {
+  if (el.hidden || el.classList.contains("saliendo")) return;
+  const fin = () => { el.classList.remove("saliendo"); el.hidden = true; if (despues) despues(); };
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return fin();
+  el.classList.add("saliendo");
+  setTimeout(fin, 220);
+}
+function cerrarOir() { cerrarDlg(campo("nota-oir"), () => campo("no-emb").replaceChildren()); }
 campo("no-x").addEventListener("click", cerrarOir);
 campo("nota-oir").addEventListener("click", e => { if (e.target === campo("nota-oir")) cerrarOir(); });
 // EDITOR DE LA NOTA: texto y/o una canción de Spotify
-let ndCancion = null, ndTimer = 0, ndPedido = 0;
+let ndCancion = null, ndTimer = 0, ndPedido = 0, ndColor = "";
+const COLORES_NOTA = ["", "#d8f23c", "#ff6b8b", "#5ac8fa", "#a78bfa", "#ffb340", "#34d399", "#ffffff", "#1c3fb8"];
+// color del texto según el fondo (claro → letra negra)
+function letraPara(hex) {
+  if (!/^#[0-9a-f]{6}$/i.test(hex || "")) return "";
+  const n = parseInt(hex.slice(1), 16), l = (0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) / 255;
+  return l > 0.6 ? "#111216" : "#f7f9ff";
+}
+function colorBurbuja(el, hex) {
+  if (hex && letraPara(hex)) { el.style.setProperty("--nb", hex); el.style.setProperty("--nt", letraPara(hex)); }
+  else { el.style.removeProperty("--nb"); el.style.removeProperty("--nt"); }
+}
 const CANCIONES_PRUEBA = [
   { id: "0VjIjW4GlUZAMYd2vXMi3b", n: "Blinding Lights", a: "The Weeknd" }, { id: "5sdQOyqq2IDhvmx2lHOpwd", n: "Super Shy", a: "NewJeans" },
   { id: "6VBhH7CyP56BXjp8VsDFPZ", n: "Supernova", a: "aespa" }, { id: "1Qrg8KqiBpW07V7PNxwwwL", n: "Kill Bill", a: "SZA" },
@@ -2619,18 +2787,19 @@ const CANCIONES_PRUEBA = [
   { id: "0V3wPSX9ygBnCm8psDIegu", n: "Anti-Hero", a: "Taylor Swift" }, { id: "6rdkCkjk6D12xRpdMXy0I2", n: "Smoke", a: "Dynamic Duo, Lee Young Ji" }];
 function textosNotaDlg() {
   campo("nd-t").textContent = ntx("Tu nota", "Your note");
-  campo("nd-p").textContent = ntx("Dura 24 horas y solo la ven las personas que se siguen contigo.", "It lasts 24 hours and only people who follow you back can see it.");
-  campo("nd-txt-l").textContent = ntx("Texto", "Text");
+  campo("nd-p").innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 19c.5-3.2 3-5 6-5s5.5 1.8 6 5"/><circle cx="17" cy="9" r="2.4"/><path d="M16.5 14c2.4.2 4.1 1.8 4.5 4.5"/></svg>' + apEsc(ntx("Compartir con amigos", "Share with friends"));
+  campo("nd-p").title = ntx("Solo la ven las personas que se siguen contigo, durante 24 horas.", "Only people who follow you back can see it, for 24 hours.");
   campo("nd-txt").placeholder = pt("nota_ph");
-  campo("nd-bus-l").textContent = ntx("🎵 Canción de Spotify", "🎵 Spotify song");
-  campo("nd-bus").placeholder = ntx("Busca una canción o artista", "Search a song or artist");
+  campo("nd-bus").placeholder = ntx("Busca en Spotify una canción o artista", "Search Spotify for a song or artist");
+  campo("nd-paleta").ariaLabel = ntx("Color de la burbuja", "Bubble color");
+  campo("nd-musica").ariaLabel = ntx("Agregar canción", "Add song");
   campo("nd-borrar").textContent = ntx("Borrar nota", "Delete note");
   campo("nd-ok").textContent = ntx("Listo", "Done");
 }
 function pintarNdCancion() {
   const c = campo("nd-cancion");
   if (!ndCancion) { c.replaceChildren(); return; }
-  c.innerHTML = htmlCancion(ndCancion, "nd-c").replace(/<\/span>$/, `<button type="button" class="x" id="nd-sacar" aria-label="${ntx("Sacar canción", "Remove song")}">✕</button></span>`) + embedSpotify(ndCancion.id);
+  c.innerHTML = htmlCancion(ndCancion, "nd-c").replace(/<\/span>$/, `<button type="button" class="x" id="nd-sacar" aria-label="${ntx("Sacar canción", "Remove song")}">✕</button></span>`);
   campo("nd-sacar").addEventListener("click", () => { ndCancion = null; pintarNdCancion(); });
 }
 function abrirNotaDlg() {
@@ -2638,12 +2807,18 @@ function abrirNotaDlg() {
   const w = (perfilYo && perfilYo.web) || {};
   campo("nd-txt").value = w.nota || "";
   ndCancion = w.cancion || null;
+  ndColor = w.notaColor || "";
+  colorBurbuja(campo("nd-burbuja"), ndColor);
+  const s = sesionDiscord(), f = s ? avatarDiscord(s) : "";
+  campo("nd-av").style.backgroundImage = f || "";
+  campo("nd-buscar").hidden = true; campo("nd-musica").setAttribute("aria-expanded", "false");
   campo("nd-bus").value = ""; campo("nd-res").replaceChildren(); campo("nd-msg").textContent = "";
   pintarNdCancion();
   campo("nota-dlg").hidden = false;
+  ndNormal();
   setTimeout(() => campo("nd-txt").focus(), 50);
 }
-function cerrarNotaDlg() { campo("nota-dlg").hidden = true; campo("nd-cancion").replaceChildren(); }
+function cerrarNotaDlg() { cerrarDlg(campo("nota-dlg"), () => campo("nd-cancion").replaceChildren()); }
 async function buscarCanciones(q) {
   if (enPrueba()) { const k = q.toLowerCase(); return CANCIONES_PRUEBA.filter(c => (c.n + " " + c.a).toLowerCase().includes(k)); }
   const s = sesionDiscord();
@@ -2667,33 +2842,126 @@ campo("nd-bus").addEventListener("input", () => {
         const b = document.createElement("button");
         b.type = "button"; b.innerHTML = htmlCancion(c, "nd-c"); const el = b.firstChild; el.setAttribute("role", "presentation");
         b.className = "nd-c"; b.innerHTML = el.innerHTML;
-        b.addEventListener("click", () => { ndCancion = c; campo("nd-res").replaceChildren(); campo("nd-bus").value = ""; pintarNdCancion(); });
+        b.addEventListener("click", () => { ndCancion = c; campo("nd-res").replaceChildren(); campo("nd-bus").value = ""; campo("nd-buscar").hidden = true; campo("nd-musica").setAttribute("aria-expanded", "false"); pintarNdCancion(); });
         return b;
       }));
     } catch (e) { if (yo === ndPedido) { campo("nd-res").replaceChildren(); campo("nd-msg").textContent = e.message; } }
   }, 350);
+});
+campo("nd-paleta").addEventListener("click", () => {
+  ndColor = COLORES_NOTA[(COLORES_NOTA.indexOf(ndColor) + 1) % COLORES_NOTA.length];
+  colorBurbuja(campo("nd-burbuja"), ndColor);
+});
+campo("nd-musica").addEventListener("click", () => {
+  const abrir = campo("nd-buscar").hidden;
+  campo("nd-buscar").hidden = !abrir; campo("nd-musica").setAttribute("aria-expanded", abrir);
+  if (abrir) campo("nd-bus").focus(); else { campo("nd-res").replaceChildren(); campo("nd-msg").textContent = ""; }
 });
 campo("nd-ok").addEventListener("click", () => {
   const t = campo("nd-txt").value.replace(/\s+/g, " ").trim();
   const w = (perfilYo && perfilYo.web) || {};
   const viejaC = w.cancion ? w.cancion.id : "", nuevaC = ndCancion ? ndCancion.id : "";
   cerrarNotaDlg();
-  if (t !== (w.nota || "") || viejaC !== nuevaC) guardarNota(t, ndCancion); else pintarRecientes();
+  if (t !== (w.nota || "") || viejaC !== nuevaC || ndColor !== (w.notaColor || "")) guardarNota(t, ndCancion, ndColor); else pintarRecientes();
 });
-campo("nd-borrar").addEventListener("click", () => { cerrarNotaDlg(); guardarNota("", null); });
+campo("nd-borrar").addEventListener("click", () => { cerrarNotaDlg(); guardarNota("", null, ""); });
 campo("nd-x").addEventListener("click", cerrarNotaDlg);
 campo("nota-dlg").addEventListener("click", e => { if (e.target === campo("nota-dlg")) cerrarNotaDlg(); });
 campo("nd-txt").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); campo("nd-ok").click(); } });
+// mientras escribes crece; al salir vuelve al tamaño normal (achica la letra si hace falta)
+function ndCrecer() { const t = campo("nd-txt"); t.style.fontSize = ""; t.style.height = "auto"; t.style.height = t.scrollHeight + "px"; }
+function ndNormal() {
+  const t = campo("nd-txt"); t.style.height = ""; t.style.fontSize = "";
+  t.style.height = t.clientHeight + "px";
+  let f = 20; while (t.scrollHeight > t.clientHeight + 1 && f > 12) { f -= 1; t.style.fontSize = f + "px"; }
+}
+campo("nd-txt").addEventListener("input", ndCrecer);
+campo("nd-txt").addEventListener("focus", ndCrecer);
+campo("nd-txt").addEventListener("blur", ndNormal);
 addEventListener("keydown", e => { if (e.key !== "Escape") return; if (!campo("nota-dlg").hidden) cerrarNotaDlg(); if (!campo("nota-oir").hidden) cerrarOir(); });
-function guardarNota(t, cancion) {
+function guardarNota(t, cancion, color) {
   if (!perfilYo) perfilYo = {};
   const c = cancion ? { id: cancion.id, n: cancion.n || "", a: cancion.a || "", t: cancion.t || "" } : null;
-  perfilYo.web = { ...(perfilYo.web || {}), nota: t, cancion: c };
+  color = color || "";
+  perfilYo.web = { ...(perfilYo.web || {}), nota: t, cancion: c, notaColor: color };
   pintarRecientes();
   const s = sesionDiscord();
-  if (enPrueba()) { try { localStorage.setItem("perfil_nota_prueba", t); localStorage.setItem("perfil_cancion_prueba", c ? JSON.stringify(c) : ""); } catch {} return; }
-  if (s && s.tok) apPost("/api/perfil", { nota: t, cancion: c }).catch(e => { console.warn("API /api/perfil:", e); campo("perfil-msg").textContent = pt("no_guardo"); });
+  if (enPrueba()) { try { localStorage.setItem("perfil_nota_prueba", t); localStorage.setItem("perfil_cancion_prueba", c ? JSON.stringify(c) : ""); localStorage.setItem("perfil_notacolor_prueba", color); } catch {} return; }
+  if (s && s.tok) apPost("/api/perfil", { nota: t, cancion: c, notaColor: color }).catch(e => { console.warn("API /api/perfil:", e); campo("perfil-msg").textContent = pt("no_guardo"); });
 }
+// SEGUIDORES Y SEGUIDOS: tocando los números se abre la lista (como en IG)
+let sgDe = null, sgTipo = "seguidores", sgGente = [], sgPedido = 0;
+const GENTE_PRUEBA = ["minji.cards", "hanni_pham", "sakura.m", "yuqi_love", "karina.aespa", "wonyoung", "danielle", "haerin.cat", "chaewon", "jake.sim", "sunghoon", "taehyun"];
+function textosSeg() {
+  campo("sg-tab-seguidores").textContent = ntx("Seguidores", "Followers");
+  campo("sg-tab-seguidos").textContent = ntx("Seguidos", "Following");
+  campo("sg-filtro").placeholder = ntx("Buscar", "Search");
+}
+function abrirSeg(tipo) {
+  const s = sesionDiscord();
+  if (!s && !enPrueba()) return;
+  sgDe = otroPerfil ? { id: otroPerfil.id, usuario: otroPerfil.usuario } : { id: s ? s.id : "0", usuario: s ? s.usuario : "modo_prueba" };
+  campo("sg-t").textContent = sgDe.usuario || "";
+  textosSeg(); campo("sg-filtro").value = "";
+  campo("seg-dlg").hidden = false;
+  cargarSeg(tipo);
+}
+async function cargarSeg(tipo) {
+  sgTipo = tipo;
+  for (const b of document.querySelectorAll(".sg-tabs button")) b.setAttribute("aria-pressed", b.dataset.t === tipo);
+  const yo = ++sgPedido;
+  campo("sg-lista").replaceChildren(); campo("sg-msg").textContent = ntx("Cargando…", "Loading…");
+  try {
+    let gente;
+    if (enPrueba()) {
+      let sigo = []; try { sigo = JSON.parse(localStorage.getItem("sigo_prueba") || "[]"); } catch {}
+      const n = tipo === "seguidores" ? 9 : 7, desde = tipo === "seguidores" ? 0 : 4;
+      gente = GENTE_PRUEBA.slice(desde, desde + n).map((u, i) => ({ id: "p" + (desde + i), usuario: u, avatar: null, loSigo: sigo.includes(u) || (tipo === "seguidos" && !otroPerfil) }));
+    } else {
+      const s = sesionDiscord();
+      const r = await fetch(API + "/api/seguidores/" + encodeURIComponent(sgDe.id) + "?tipo=" + tipo, { headers: s && s.tok ? { Authorization: "Bearer " + s.tok } : {} });
+      let j = null; try { j = await r.json(); } catch {}
+      if (!r.ok) throw new Error((j && j.error) || (r.status === 404 ? ntx("Falta actualizar el bot para ver esta lista.", "The bot needs an update for this list.") : "HTTP " + r.status));
+      gente = j.gente || [];
+    }
+    if (yo !== sgPedido) return;
+    sgGente = gente; pintarSeg();
+  } catch (e) { if (yo === sgPedido) campo("sg-msg").textContent = e.message; }
+}
+function pintarSeg() {
+  const f = campo("sg-filtro").value.trim().toLowerCase();
+  const l = sgGente.filter(g => !f || String(g.usuario || "").toLowerCase().includes(f));
+  campo("sg-msg").textContent = l.length ? "" : (sgGente.length ? ntx("Nadie con ese nombre.", "No one with that name.") : (sgTipo === "seguidores" ? ntx("Todavía no tiene seguidores.", "No followers yet.") : ntx("Todavía no sigue a nadie.", "Not following anyone yet.")));
+  campo("sg-lista").replaceChildren(...l.map(g => {
+    const d = document.createElement("div");
+    d.className = "sg-fila";
+    const foto = g.avatar && /^https:\/\//.test(g.avatar) ? ` style="background-image:url('${String(g.avatar).replace(/'/g, "%27")}')"` : "";
+    d.innerHTML = `<button type="button" class="sg-quien"><i aria-hidden="true"${foto}></i><b>${apEsc(g.usuario || g.id)}</b></button>` +
+      (g.soyYo ? "" : `<button type="button" class="sg-b${g.loSigo ? " si" : ""}">${g.loSigo ? ntx("Siguiendo", "Following") : ntx("Seguir", "Follow")}</button>`);
+    d.querySelector(".sg-quien").addEventListener("click", () => {
+      cerrarSeg();
+      if (g.soyYo) { if (otroPerfil) campo("perfil-atras").click(); return; }
+      if (enPrueba()) verOtroPerfil(g.usuario); else verOtroPerfil(g.id);
+    });
+    const b = d.querySelector(".sg-b");
+    if (b) b.addEventListener("click", async () => {
+      const quiere = !g.loSigo;
+      g.loSigo = quiere; pintarSeg();
+      if (!otroPerfil && perfilYo) { perfilYo.seguidos = Math.max(0, (perfilYo.seguidos || 0) + (quiere ? 1 : -1)); pintarRecientes(); }
+      if (enPrueba()) { try { const st = new Set(JSON.parse(localStorage.getItem("sigo_prueba") || "[]")); quiere ? st.add(g.usuario) : st.delete(g.usuario); localStorage.setItem("sigo_prueba", JSON.stringify([...st])); } catch {} return; }
+      try { await apPost("/api/seguir", { id: g.id, seguir: quiere }); }
+      catch (e) { g.loSigo = !quiere; pintarSeg(); campo("sg-msg").textContent = pt("no_seguir"); }
+    });
+    return d;
+  }));
+}
+function cerrarSeg() { cerrarDlg(campo("seg-dlg")); }
+for (const id of ["pn-seg", "pn-sdos"]) campo(id).parentElement.addEventListener("click", () => abrirSeg(id === "pn-seg" ? "seguidores" : "seguidos"));
+for (const b of document.querySelectorAll(".sg-tabs button")) b.addEventListener("click", () => cargarSeg(b.dataset.t));
+campo("sg-filtro").addEventListener("input", pintarSeg);
+campo("sg-x").addEventListener("click", cerrarSeg);
+campo("seg-dlg").addEventListener("click", e => { if (e.target === campo("seg-dlg")) cerrarSeg(); });
+addEventListener("keydown", e => { if (e.key === "Escape" && !campo("seg-dlg").hidden) cerrarSeg(); });
 // SEGUIR (como en IG): cambia los números al toque y lo guarda en el bot
 campo("perfil-seg").addEventListener("click", async () => {
   const o = otroPerfil;
@@ -2725,10 +2993,10 @@ var COLORES_PERFIL = ["#d8f23c", "#5ac8fa", "#ff5fa2", "#a78bfa", "#ff9f43", "#f
 let colorElegido = "";
 var bannerNuevo; // undefined: sin cambios; "": sacarlo; "data:…": la foto nueva
 function bannerDe(otro) {
-  if (otro) return otro.web && otro.web.bannerV && !enPrueba() ? `${API}/banner/${otro.id}?v=${otro.web.bannerV}` : "";
+  if (otro) return otro.web && otro.web.bannerV && !enPrueba() ? `${API}/api/banner/${otro.id}?v=${otro.web.bannerV}` : "";
   if (enPrueba()) { try { return localStorage.getItem("perfil_banner_prueba") || ""; } catch { return ""; } }
   const s = sesionDiscord(), w = perfilYo && perfilYo.web;
-  return s && w && w.bannerV ? `${API}/banner/${s.id}?v=${w.bannerV}` : "";
+  return s && w && w.bannerV ? `${API}/api/banner/${s.id}?v=${w.bannerV}` : "";
 }
 function pintarVistaBanner() {
   const u = bannerNuevo !== undefined ? bannerNuevo : bannerDe(null), v = campo("pe-banner-v");
@@ -3301,7 +3569,7 @@ function pintarDetalle() {
   const quien = idHecha && DISENADORES[idHecha];
   const credito = String((quien && quien.nombre) || (d.meta && d.meta.credito) || prueba).replace(/^@/, "");
   const creditoId = idHecha || prueba;
-  if (credito) filas.push([tr("d_hecha"), `<a href="#inventario" class="dueno" data-quien="${apEsc(creditoId)}">${iconoDueno(credito, (quien && quien.avatar) || (d.meta && d.meta.creditoAvatar))}<span>${apEsc(credito)}</span></a>`]);
+  if (credito) filas.push([tr("d_hecha"), `<a href="#perfil" class="dueno creador" data-perfil="${apEsc(creditoId)}">${iconoDueno(credito, (quien && quien.avatar) || (d.meta && d.meta.creditoAvatar))}<span>${apEsc(credito)}</span></a>`]);
   campo("det-datos").innerHTML = filas.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("");
   // en la Búsqueda no se vende; a las copias de otros (si no son NFT) se les puede enviar una oferta
   const ajena = !!d.dueno && !d.tuya, oferta = ajena && !d.nft;
@@ -3323,7 +3591,7 @@ function pintarDetalle() {
       const k = d.clave, fechas = inventario.filter(x => claveInv(x) === k).map(x => x[10] && Number(x[10].obtenida)).filter(Boolean);
       if (fechas.length) filas.push([tr("d_primera"), new Date(Math.min(...fechas)).toLocaleDateString(idioma === "en" ? "en" : "es-AR", { day: "numeric", month: "long", year: "numeric" })]);
     }
-    if (credito) filas.push([tr("d_hecha"), `<a href="#inventario" class="dueno" data-quien="${apEsc(creditoId)}">${iconoDueno(credito, (quien && quien.avatar) || (d.meta && d.meta.creditoAvatar))}<span>${apEsc(credito)}</span></a>`]);
+    if (credito) filas.push([tr("d_hecha"), `<a href="#perfil" class="dueno creador" data-perfil="${apEsc(creditoId)}">${iconoDueno(credito, (quien && quien.avatar) || (d.meta && d.meta.creditoAvatar))}<span>${apEsc(credito)}</span></a>`]);
     campo("det-datos").innerHTML = filas.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("");
     campo("det-pie").hidden = true; campo("det-fav").hidden = true;
     detalle.classList.add("mas"); pintarMas(); // los datos ya abiertos
@@ -3402,6 +3670,17 @@ document.addEventListener("click", e => {
   e.preventDefault(); e.stopPropagation();
   irAlDueno(a.dataset.quien);
 }, true);
+// "Hecha por": tocando al creador vas a su perfil
+document.addEventListener("click", e => {
+  const a = e.target.closest && e.target.closest("a.creador[data-perfil]");
+  if (!a) return;
+  e.preventDefault(); e.stopPropagation();
+  const q = a.dataset.perfil, s = sesionDiscord();
+  if (detalle.open) detalle.close();
+  if (location.hash !== "#perfil") location.hash = "#perfil";
+  if (!q || (s && String(s.id) === String(q))) return;
+  setTimeout(() => verOtroPerfil(q), 60);
+}, true);
 document.addEventListener("keydown", e => {
   const a = e.target.closest && e.target.closest('span.dueno[data-quien]:not([data-quien=""])');
   if (a && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); e.stopPropagation(); irAlDueno(a.dataset.quien); }
@@ -3471,7 +3750,6 @@ function construirCajon() {
     partes.push(`<button type="button" class="cj-sec" aria-expanded="${abierto}">${ico}<span>${tr(titulo)}</span><i class="cj-fl" aria-hidden="true"></i></button><div class="cj-sub"${abierto ? "" : " hidden"}>${sub}</div>`);
   }
   partes.push(`<a class="cj-sec" href="#buscar"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><span>${tr("aria_busq")}</span></a>`);
-  partes.push(`<a class="cj-sec" href="#nft">${ICO.nft || ""}<span>NFT list</span></a>`);
   campo("cj-menus").innerHTML = partes.join("");
   for (const b of campo("cj-menus").querySelectorAll("button.cj-sec")) b.addEventListener("click", () => {
     const abrir = b.getAttribute("aria-expanded") !== "true";
@@ -3590,16 +3868,26 @@ campo("aj-colores").replaceChildren(...COLORES.map(c => {
   bt.dataset.c = c;
   bt.style.setProperty("--c", c);
   bt.setAttribute("aria-label", c);
-  bt.addEventListener("click", () => { guardarTema({ color: c }); latido(bt); });
+  bt.addEventListener("click", () => { suave(() => guardarTema({ color: c })); latido(bt); });
   return bt;
 }));
 campo("aj-colores").insertAdjacentHTML("beforeend", `<label class="aj-propio" title="${tr("aj_propio")}"><input type="color" aria-label="${tr("aj_propio")}"></label>`);
-campo("aj-colores").querySelector(".aj-propio input").addEventListener("input", e => { guardarTema({ color: e.target.value }); latido(e.target.parentNode); });
+campo("aj-colores").querySelector(".aj-propio input").addEventListener("input", e => { sinTransiciones(() => guardarTema({ color: e.target.value })); latido(e.target.parentNode); });
 // animación: el círculo late y la página cambia de color suave
-function latido(el) { el.classList.remove("late"); void el.offsetWidth; el.classList.add("late"); suave(); }
+function latido(el) { el.classList.remove("late"); void el.offsetWidth; el.classList.add("late"); }
 let suaveT;
-function suave() { const r = document.documentElement; r.classList.add("cambiando"); clearTimeout(suaveT); suaveT = setTimeout(() => r.classList.remove("cambiando"), 600); }
-campo("aj-oscuro").addEventListener("click", () => { suave(); guardarTema({ oscuro: campo("aj-oscuro").getAttribute("aria-pressed") !== "true" }); });
+// cambio de tema sin lag: en vez de animar cada elemento (miles de cartas), el navegador hace un fundido de toda la pantalla de una
+function sinTransiciones(fn) {
+  const r = document.documentElement;
+  r.classList.add("sin-trans"); fn(); void r.offsetWidth;
+  clearTimeout(suaveT); suaveT = setTimeout(() => r.classList.remove("sin-trans"), 50);
+}
+function suave(fn) {
+  const quieto = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (document.startViewTransition && !quieto) { try { document.startViewTransition(() => sinTransiciones(fn)); return; } catch {} }
+  sinTransiciones(fn);
+}
+campo("aj-oscuro").addEventListener("click", () => { const osc = campo("aj-oscuro").getAttribute("aria-pressed") !== "true"; suave(() => guardarTema({ oscuro: osc })); });
 aplicarTema();
 campo("cu-notif").addEventListener("click", () => {
   const b = campo("cu-notif");
@@ -3696,15 +3984,14 @@ campo("cambiar").addEventListener("click", e => { if (e.target === campo("cambia
 addEventListener("keydown", e => { if (e.key === "Escape" && !campo("cambiar").hidden) cerrarCambiar(); });
 for (const [sec, [pre]] of Object.entries(CB)) {
   const b = document.createElement("button");
-  b.type = "button"; b.className = "otro-b";
+  b.type = "button"; b.className = "otro-b"; b.dataset.k = "cb_b_" + pre;
   b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="8" r="3.6"/><path d="M3.5 20c.6-3.6 3.3-5.6 6.5-5.6 1.2 0 2.3.3 3.2.8"/><circle cx="17.5" cy="16.5" r="2.6"/><path d="M19.4 18.4l2 2"/></svg><span></span>';
   // al lado de "Limpiar filtros" (en NFT queda donde estaba)
   const lim = { inv: "limpiar", idx: "xLimpiar" }[pre];
   if (lim && campo(lim)) { b.classList.add("en-filtros"); campo(lim).after(b); } else campo(pre + "-otro").prepend(b);
   b.addEventListener("click", () => abrirCambiar(sec));
-  campo(pre + "-avatar").addEventListener("click", () => abrirCambiar(sec));
 }
-function textosOtroB() { for (const b of document.querySelectorAll(".otro-b span")) b.textContent = tr("cb_b"); }
+function textosOtroB() { for (const b of document.querySelectorAll(".otro-b span")) { const k = b.closest(".otro-b").dataset.k; b.textContent = tr(k) || tr("cb_b"); } }
 textosOtroB();
 // inventario de otra persona
 var otroInv = null; // { id, nombre, avatar, cartas, items }
@@ -3911,7 +4198,7 @@ function aplicarYo(datos) {
   perfilYo = datos;
   if (perfilYo) {
     if (perfilYo.web && Array.isArray(perfilYo.web.favs) && perfilYo.web.favs.length) guardarFavs(perfilYo.web.favs.slice(0, 30));
-    if (enPrueba()) { if (perfilYo.seguidores == null) { perfilYo.seguidores = 140; perfilYo.seguidos = 755; } try { const n = localStorage.getItem("perfil_nota_prueba"); if (n) perfilYo.web = { ...(perfilYo.web || {}), nota: n }; const c = localStorage.getItem("perfil_cancion_prueba"); if (c) perfilYo.web = { ...(perfilYo.web || {}), cancion: JSON.parse(c) }; } catch {} }
+    if (enPrueba()) { if (perfilYo.seguidores == null) { perfilYo.seguidores = 140; perfilYo.seguidos = 755; } try { const n = localStorage.getItem("perfil_nota_prueba"); if (n) perfilYo.web = { ...(perfilYo.web || {}), nota: n }; const c = localStorage.getItem("perfil_cancion_prueba"); if (c) perfilYo.web = { ...(perfilYo.web || {}), cancion: JSON.parse(c) }; const nc = localStorage.getItem("perfil_notacolor_prueba"); if (nc) perfilYo.web = { ...(perfilYo.web || {}), notaColor: nc }; } catch {} }
     if (enPrueba()) { const w = webLocal(); if (w.bio) perfilYo.bio = w.bio; if (w.color) perfilYo.web = { ...(perfilYo.web || {}), color: w.color }; }
   }
   try { pintarRecientes(); } catch {}
