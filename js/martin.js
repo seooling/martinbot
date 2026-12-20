@@ -2669,7 +2669,8 @@ function aplicarYo(datos) {
   misItems = { packs: (datos && datos.items && datos.items.packs) || [], otros: (datos && datos.items && datos.items.otros) || [] };
   perfilYo = datos;
   if (perfilYo) {
-    if (perfilYo.web && Array.isArray(perfilYo.web.favs) && perfilYo.web.favs.length) guardarFavs(perfilYo.web.favs.slice(0, 30));
+    // tus favoritas salen del bot (así son las mismas en la compu y en el celu); lo guardado en este navegador es solo por si el bot no responde
+    if (perfilYo.web && Array.isArray(perfilYo.web.favs) && (perfilYo.web.favs.length || !enPrueba())) guardarFavs(perfilYo.web.favs.slice(0, 30));
     if (enPrueba()) { if (perfilYo.seguidores == null) { perfilYo.seguidores = 140; perfilYo.seguidos = 755; } try { const n = localStorage.getItem("perfil_nota_prueba"); if (n) perfilYo.web = { ...(perfilYo.web || {}), nota: n }; const c = localStorage.getItem("perfil_cancion_prueba"); if (c) perfilYo.web = { ...(perfilYo.web || {}), cancion: JSON.parse(c) }; const nc = localStorage.getItem("perfil_notacolor_prueba"); if (nc) perfilYo.web = { ...(perfilYo.web || {}), notaColor: nc }; } catch {} }
     if (enPrueba()) { const w = webLocal(); if (w.bio) perfilYo.bio = w.bio; if (w.color) perfilYo.web = { ...(perfilYo.web || {}), color: w.color }; if (w.acento) perfilYo.web = { ...(perfilYo.web || {}), acento: w.acento }; }
   }
