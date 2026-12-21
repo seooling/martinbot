@@ -672,6 +672,8 @@ const ICO_CARTAS = '<svg viewBox="0 0 24 24"><rect x="3.2" y="5" width="11" heig
 const ICO_COWONS = "img/984e0eeb4910.webp", ICO_TINKETS = "img/32f5c6d700ff.webp";
 function pintarRecientes() {
   if (!campo("pn-cartas")) return;
+  try { aplicarFondoPerfil(fondoActual()); } catch {}
+  try { aplicarModoPerfil(); } catch {}
   const en = idioma === "en";
   const otro = otroPerfil, datos = otro || perfilYo, inv = otro ? otro.cartas : inventario, pre = otro ? "operf:" : "inv:";
   // quién: tu perfil o el de la persona que buscaste
@@ -679,7 +681,7 @@ function pintarRecientes() {
   campo("perfil-nombre").textContent = otro ? otro.nombre : s ? s.nombre : "usuario";
   campo("perfil-handle").textContent = "@" + (otro ? otro.usuario : s ? s.usuario : "usuario");
   const av = document.querySelector("#perfil .avatar");
-  const fondo = otro ? (otro.avatar ? `url("${otro.avatar}"), ` : "") + "linear-gradient(140deg,var(--lima),var(--azul))" : fondoMio();
+  const fondo = otro ? (otro.avatar ? `url("${fotoHD(otro.avatar, 512)}"), ` : "") + "linear-gradient(140deg,var(--lima),var(--azul))" : fondoMio();
   av.style.backgroundImage = fondo; av.style.backgroundSize = fondo ? "cover" : "";
   campo("perfil-b1").textContent = otro ? pt("ver_inv") : pt("editar_c");
   campo("perfil-b2").hidden = !!otro;
@@ -730,7 +732,7 @@ function pintarRecientes() {
   const extras = otro ? ((otro.web && otro.web.favs) || []).map(k => inv.findIndex(c => claveFavInv(c) === k)).filter(k => k >= 0).slice(0, FAVS_EXTRA) : favsPerfil().map(k => inventario.findIndex(c => claveFavInv(c) === k)).filter(k => k >= 0).slice(0, FAVS_EXTRA);
   // arriba (al lado de seguidores): cuántas favoritas tiene; el total de cartas ya está en las tarjetas de abajo
   campo("pn-cartas").textContent = fmtNum(extras.length);
-  campo("pn-cartas-t").textContent = ntx("favoritas", "favorites");
+  campo("pn-cartas-t").textContent = ntx("publicaciones", "posts");
   const circulo = (clase, img, titulo, sub, alClick) => {
     const b = document.createElement("button");
     b.type = "button"; b.className = "ig-d " + clase;
@@ -762,15 +764,19 @@ function pintarRecientes() {
   // pestañas
   for (const k of ["cartas", "favs", "ccs"]) { const b = campo("pt-" + k); if (!b.firstChild) b.innerHTML = ICONOS_TAB[k]; b.title = b.ariaLabel = pt("t_" + k); b.setAttribute("aria-pressed", perfilTab === k); }
   const tile = k => { const c = inv[k]; const [nombre, grupo, , r, n, a, b, img] = c;
-    return crearCarta({ nombre, r, a, b, img, evento: c[8], lineas: `<small>${apEsc(grupo)} · #${n}</small>`, ref: pre + k }); }; // en el perfil sin la crucecita de NFT
+    const t = crearCarta({ nombre, r, a, b, img, evento: c[8], lineas: `<small>${apEsc(grupo)}</small>`, ref: pre + k }); t.insertAdjacentHTML("afterbegin", `<span class="copia-n">#${apEsc(n)}</span>`); return t; }; // en el perfil sin la crucecita de NFT
   // vitrina: tu carta favorita (vertical) y tu CC favorita (horizontal), al lado de las tarjetas
   {
     const vf = campo("vt-fav"), vc = campo("vt-cc");
+    // vitrina: un solo panel con el fondo borroso de tu carta favorita (o de tu CC si no hay carta)
+    { const fondoVt = iFav >= 0 ? mini(inv[iFav][7]) : cc ? (grandeApi(cc.img) || cc.img) : "";
+      if (fondoVt) campo("vt-cajas").style.setProperty("--vt-bg", `url('${String(fondoVt).replace(/'/g, "%27")}')`); else campo("vt-cajas").style.removeProperty("--vt-bg"); }
     campo("vt-fav-t").textContent = ntx("Carta favorita", "Favorite card"); campo("vt-cc-t").textContent = ntx("CC favorita", "Favorite CC");
     if (iFav >= 0) {
       const t = tile(iFav); t.classList.add("vt-carta");
-      t.addEventListener("click", e => { e.stopPropagation(); abrirInv(iFav)(); });
-      t.addEventListener("keydown", e => { if (e.key === "Enter") { e.stopPropagation(); abrirInv(iFav)(); } });
+      // se abre el detalle igual que las cartas del tablero, sin cambiar de pestaña
+      t.addEventListener("click", e => { e.stopPropagation(); abrirDetalle(t); });
+      t.addEventListener("keydown", e => { if (e.key === "Enter") { e.stopPropagation(); abrirDetalle(t); } });
       vf.replaceChildren(t); vf.classList.remove("vacio");
     } else {
       vf.classList.add("vacio");
@@ -811,7 +817,14 @@ function pintarRecientes() {
     vacio = pt("v_ccs");
   }
   campo("recientes").replaceChildren(...tiles);
-  if (!campo("perfil-vacio").dataset.fijo) { campo("perfil-vacio").hidden = tiles.length > 0 || !vacio; campo("perfil-vacio").textContent = vacio; }
+  if (!campo("perfil-vacio").dataset.fijo) {
+    const pv = campo("perfil-vacio"); pv.hidden = tiles.length > 0 || !vacio;
+    // vacío como en IG: un ícono en un círculo y el texto grande; abajo, en tu perfil, cómo agregarlas
+    const esCc = perfilTab === "ccs";
+    const ico = esCc ? ICONOS_TAB.ccs : '<svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8.5A1.5 1.5 0 0 1 5.5 7h2.2l1.4-2h5.8l1.4 2h2.2A1.5 1.5 0 0 1 20 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17.5z"/><circle cx="12" cy="12.5" r="3.4"/></svg>';
+    const tit = esCc ? ntx("Aún no hay CCs", "No CCs yet") : ntx("Aún no hay publicaciones", "No posts yet");
+    pv.innerHTML = `<span class="iv-ico">${ico}</span><b>${tit}</b>` + (otro ? "" : `<small>${apEsc(vacio)}</small>`);
+  }
 }
 pintarRecientes.tab = k => {
   const orden = ["cartas", "favs", "ccs"], antes = orden.indexOf(perfilTab), despues = orden.indexOf(k);
@@ -1078,7 +1091,26 @@ async function cargarSeg(tipo) {
   } catch (e) { if (yo === sgPedido && !ya) campo("sg-msg").textContent = e.message; }
 }
 const sgMemo = new Map(); // "id|tipo" → lista (se ve al toque y después se actualiza)
-async function pedirSeg(id, tipo) {
+// las tuyas quedan guardadas en el navegador: al volver a entrar ya se ven sin esperar
+try { const g = JSON.parse(localStorage.getItem("seg_guardados") || "{}"); for (const k in g) if (Array.isArray(g[k])) sgMemo.set(k, g[k]); } catch {}
+const sgEnCamino = new Map();
+function pedirSeg(id, tipo) {
+  const k = id + "|" + tipo;
+  if (sgEnCamino.has(k)) return sgEnCamino.get(k);
+  const p = pedirSegYa(id, tipo).finally(() => sgEnCamino.delete(k));
+  sgEnCamino.set(k, p);
+  return p;
+}
+// se piden las dos listas antes de que toques (al entrar al perfil o al pasar el mouse por los números)
+function precargarSeg() {
+  const s = sesionDiscord();
+  if (!s && !enPrueba()) return;
+  const id = otroPerfil ? otroPerfil.id : s ? s.id : "0";
+  if (!id) return;
+  for (const t of ["seguidores", "seguidos"]) { const m = sgMemo.get(id + "|" + t); if (!m || !precargarSeg.hecho.has(id + "|" + t)) { precargarSeg.hecho.add(id + "|" + t); pedirSeg(id, t).catch(() => {}); } }
+}
+precargarSeg.hecho = new Set();
+async function pedirSegYa(id, tipo) {
   {
     let gente;
     if (enPrueba()) {
@@ -1093,6 +1125,8 @@ async function pedirSeg(id, tipo) {
       gente = j.gente || [];
     }
     sgMemo.set(id + "|" + tipo, gente);
+    const s = sesionDiscord();
+    if (s && String(id) === String(s.id) && !enPrueba()) { try { localStorage.setItem("seg_guardados", JSON.stringify({ [id + "|seguidores"]: sgMemo.get(id + "|seguidores") || [], [id + "|seguidos"]: sgMemo.get(id + "|seguidos") || [] })); } catch {} }
     return gente;
   }
 }
@@ -1103,7 +1137,7 @@ function pintarSeg() {
   campo("sg-lista").replaceChildren(...l.map(g => {
     const d = document.createElement("div");
     d.className = "sg-fila";
-    const foto = g.avatar && /^https:\/\//.test(g.avatar) ? ` style="background-image:url('${String(g.avatar).replace(/'/g, "%27")}')"` : "";
+    const foto = g.avatar && /^https:\/\//.test(g.avatar) ? ` style="background-image:url('${String(fotoHD(g.avatar)).replace(/'/g, "%27")}')"` : "";
     d.innerHTML = `<button type="button" class="sg-quien"><i aria-hidden="true"${foto}></i><b>${apEsc(g.usuario || g.id)}</b></button>` +
       (g.soyYo ? "" : `<button type="button" class="sg-b${g.loSigo ? " si" : ""}">${g.loSigo ? ntx("Siguiendo", "Following") : ntx("Seguir", "Follow")}</button>`);
     if (!g.soyYo) precargarPerfil(d.querySelector(".sg-quien"), g.id);
@@ -1125,7 +1159,13 @@ function pintarSeg() {
   }));
 }
 function cerrarSeg() { cerrarDlg(campo("seg-dlg")); }
-for (const id of ["pn-seg", "pn-sdos"]) campo(id).parentElement.addEventListener("click", () => abrirSeg(id === "pn-seg" ? "seguidores" : "seguidos"));
+for (const id of ["pn-seg", "pn-sdos"]) {
+  const el = campo(id).parentElement;
+  el.addEventListener("click", () => abrirSeg(id === "pn-seg" ? "seguidores" : "seguidos"));
+  el.addEventListener("pointerenter", precargarSeg); el.addEventListener("touchstart", precargarSeg, { passive: true });
+}
+addEventListener("hashchange", () => { if (location.hash === "#perfil") setTimeout(precargarSeg, 900); });
+if (location.hash === "#perfil") setTimeout(precargarSeg, 1500);
 for (const b of document.querySelectorAll(".sg-tabs button")) b.addEventListener("click", () => cargarSeg(b.dataset.t));
 campo("sg-filtro").addEventListener("input", pintarSeg);
 campo("sg-x").addEventListener("click", cerrarSeg);
@@ -1161,16 +1201,45 @@ campo("perfil-chip").addEventListener("click", () => abrirEditar(true));
 var COLORES_PERFIL = ["#000000", "#d8f23c", "#5ac8fa", "#ff5fa2", "#a78bfa", "#ff9f43", "#ff4d4d", "#ffd23f", "#ffffff"];
 // "sin" = sin borde
 const HOLOS = {};
-const bordeValido = c => COLORES_PERFIL.includes(c) || c in HOLOS || c === "sin";
+const bordeValido = c => COLORES_PERFIL.includes(c) || c in HOLOS || c === "sin" || /^#[0-9a-f]{6}$/i.test(String(c || ""));
 function pintarBorde(av, c) {
   av.classList.remove("b-holo", "b-sin"); av.style.borderColor = ""; av.style.removeProperty("--holo");
   if (c in HOLOS) { av.classList.add("b-holo"); av.style.setProperty("--holo", HOLOS[c]); }
-  else if (c === "sin") av.classList.add("b-sin");
-  else av.style.borderColor = COLORES_PERFIL.includes(c) ? c : "#000000"; // por defecto, negro
+  // "sin borde" ya no existe: quien lo tenía guardado ve el borde negro de siempre
+  else av.style.borderColor = /^#[0-9a-f]{6}$/i.test(String(c || "")) ? c : "#000000"; // por defecto, negro
 }
 // color del perfil: cambia --lima solo dentro de tu perfil (botones, pestañas, detalles)
 const ACENTOS = ["#d8f23c", "#7cf0c8", "#5ac8fa", "#7b8cff", "#c084fc", "#ff7ad9", "#ff6b6b", "#ffb347", "#ffe066"];
 var acentoElegido;
+// FONDO DEL PERFIL: el recuadro de todo el perfil toma el color que elijas (oscurecido, así el texto se sigue leyendo)
+var fondoElegido = "";
+const FONDOS_PERFIL = ["", "#cfe8ff", "#ffd6e8", "#e4d7ff", "#d4f5e2", "#fff1c4", "#ffdcc7", "#2b2f3a", "#352563", "#173a6b", "#1d4a37", "#5a1d2e"];
+const fondoValido = c => /^#[0-9a-f]{6}$/i.test(String(c || ""));
+const mezclaFondo = (c, claro) => claro ? `color-mix(in srgb, ${c} 26%, #ffffff)` : `color-mix(in srgb, ${c} 40%, #0c0d10)`;
+// el color va en el panel grande de atrás del perfil (el recuadro con tu info queda igual); las letras de arriba se ajustan para leerse
+const esClaro = c => { const n = parseInt(c.slice(1), 16), r = n >> 16 & 255, g = n >> 8 & 255, b = n & 255; return (0.299 * r + 0.587 * g + 0.114 * b) / 255 > 0.6; };
+function aplicarFondoPerfil(c) {
+  const p = campo("perfil");
+  if (fondoValido(c)) { p.style.setProperty("--pf-pag", c); p.style.setProperty("--pf-txt", esClaro(c) ? "#111" : "#fff"); }
+  else { p.style.removeProperty("--pf-pag"); p.style.removeProperty("--pf-txt"); }
+}
+// el perfil de otra persona se ve en el modo (claro u oscuro) que usa esa persona; el tuyo, con tu modo
+const modoTema = () => leerTema().oscuro === false ? "claro" : "oscuro";
+function aplicarModoPerfil() {
+  const p = campo("perfil"), m = otroPerfil && (otroPerfil.web || {}).modo;
+  p.classList.toggle("t-claro", m === "claro"); p.classList.toggle("t-oscuro", m === "oscuro");
+  // tu modo se guarda en el bot (una vez), así los demás ven tu perfil como lo diseñaste
+  const s = sesionDiscord();
+  if (!otroPerfil && perfilYo && perfilYo.web && s && s.tok && !enPrueba() && perfilYo.web.modo !== modoTema() && !aplicarModoPerfil.mandado) {
+    aplicarModoPerfil.mandado = true; perfilYo.web.modo = modoTema();
+    apPost("/api/perfil", { modo: modoTema() }).catch(() => {});
+  }
+}
+function fondoActual() {
+  if (otroPerfil) return (otroPerfil.web || {}).fondo || "";
+  if (!campo("perfil-edit").hidden && editarAntes) return fondoElegido;
+  return ((perfilYo && perfilYo.web) || {}).fondo || "";
+}
 // mientras miras un perfil, TODA la página (logo, barra, botones) toma el color de ese perfil; al salir vuelve tu color
 var acentoVista = null;
 function aplicarAcento(hex) {
@@ -1180,6 +1249,7 @@ function aplicarAcento(hex) {
   try { aplicarTema(); } catch {} // al cargar la página todavía no existe: se aplica después solo
 }
 let colorElegido = "";
+var fotoArchivo = null; // el GIF elegido (se manda recién al guardar)
 var fotoNueva; // undefined: sin cambios; "": volver a la de Discord; "data:…": la foto nueva
 function fondoFotoEditando(s) {
   if (fotoNueva === undefined) return avatarDiscord(s);
@@ -1193,6 +1263,7 @@ function fondoMio() {
   return u ? `url("${u}"), linear-gradient(140deg,var(--lima),var(--azul))` : "";
 }
 function pintarVistaFoto() {
+  if (typeof cpRecomendar === "function" && !campo("perfil-edit").hidden) setTimeout(cpRecomendar, 0);
   campo("pe-foto-v").style.backgroundImage = fondoMio();
   campo("pe-foto-dc").hidden = fotoNueva === "" || (fotoNueva === undefined && !miFotoPropia());
   pintarRecientes();
@@ -1222,6 +1293,7 @@ function bannerDe(otro) {
   return s && w && w.bannerV ? `${API}/api/banner/${s.id}?v=${w.bannerV}` : "";
 }
 function pintarVistaBanner() {
+  if (typeof cpRecomendar === "function" && !campo("perfil-edit").hidden) setTimeout(cpRecomendar, 0);
   const u = bannerNuevo !== undefined ? bannerNuevo : bannerDe(null), v = campo("pe-banner-v");
   v.style.backgroundImage = u ? `url("${u}")` : ""; v.textContent = u ? "" : pt("sin_banner");
   campo("pe-banner-sacar").hidden = !u;
@@ -1256,12 +1328,15 @@ campo("pe-foto-f").addEventListener("change", async e => {
   // GIF: se manda tal cual (si pasa por el canvas deja de moverse); el bot lo recorta a 400x400 y lo deja animado
   if (f.type === "image/gif") {
     if (f.size > 10 * 1024 * 1024) { campo("perfil-msg").textContent = ntx("Ese GIF es muy pesado: elige uno de 10 MB o menos.", "That GIF is too big: pick one of 10 MB or less."); return; }
-    try { fotoNueva = await new Promise((ok, mal) => { const r = new FileReader(); r.onload = () => ok(String(r.result)); r.onerror = mal; r.readAsDataURL(f); }); pintarVistaFoto(); } catch { campo("perfil-msg").textContent = pt("foto_mal"); }
+    // la vista previa usa el archivo directo (al toque y sin trabar); recién al guardar se convierte para mandarlo
+    fotoArchivo = f; fotoNueva = URL.createObjectURL(f); pintarVistaFoto();
     return;
   }
+  fotoArchivo = null;
   try { fotoNueva = await fotoACuadrado(f); pintarVistaFoto(); } catch { campo("perfil-msg").textContent = pt("foto_mal"); }
 });
-campo("pe-foto-dc").addEventListener("click", () => { fotoNueva = ""; pintarVistaFoto(); });
+campo("pe-foto-dc").addEventListener("click", () => { fotoNueva = ""; fotoArchivo = null; pintarVistaFoto(); });
+const leerDataURL = f => new Promise((ok, mal) => { const r = new FileReader(); r.onload = () => ok(String(r.result)); r.onerror = mal; r.readAsDataURL(f); });
 function webLocal() { const s = sesionDiscord(); try { return JSON.parse(localStorage.getItem("perfil_web_" + (enPrueba() ? "prueba" : s ? s.id : "anon")) || "{}"); } catch { return {}; } }
 function abrirEditar(abrir) {
   const f = campo("perfil-edit"), fondo = campo("pe-fondo");
@@ -1283,6 +1358,7 @@ function abrirEditar(abrir) {
   campo("pe-cuenta").textContent = campo("pe-bio").value.length + "/190";
   colorElegido = bordeValido(web.color) ? web.color : "#000000";
   acentoElegido = web.acento || "";
+  fondoElegido = fondoValido(web.fondo) ? web.fondo.toLowerCase() : "";
   pintarColores();
   campo("pe-banner-t").textContent = pt("banner"); campo("pe-banner-subir").textContent = pt("subir"); campo("pe-banner-sacar").textContent = pt("sacar_b");
   bannerNuevo = undefined; pintarVistaBanner();
@@ -1299,7 +1375,7 @@ function abrirEditar(abrir) {
   favsEditar = favsPerfil().slice(0, FAVS_EXTRA); 
   campo("pe-fav-tit").textContent = ntx("Tus favoritas", "Your favorites"); campo("pe-fav-elegir").textContent = ntx("Elegir cartas", "Pick cards");
   campo("pe-fav-ayuda").textContent = ntx("Se muestran en la primera pestaña de tu perfil (hasta 8). Tu favorita del bot va en la ⭐.", "They show on your profile's first tab (up to 8). Your bot favorite goes in the ⭐ tab.");
-  editarAntes = { bio: campo("pe-bio").value, color: colorElegido, acento: acentoElegido || "", favs: favsEditar.join("|") };
+  editarAntes = { bio: campo("pe-bio").value, color: colorElegido, acento: acentoElegido || "", fondo: fondoElegido || "", favs: favsEditar.join("|") };
   if (matchMedia("(hover:hover)").matches) setTimeout(() => campo("pe-bio").focus({ preventScroll: true }), 280);
 }
 // Favoritas: se eligen desde "Editar perfil" (antes era desde el botón de cada carta)
@@ -1339,11 +1415,10 @@ var fvSel = [], fvPag = 1;
 function abrirElegirFavs() {
   const en = idioma === "en";
   fvSel = favsEditar.slice(); fvPag = 1;
-  for (const id of ["fv-idol", "fv-grupo", "fv-era"]) campo(id).value = "";
-  campo("fv-rareza").value = ""; campo("fv-orden").value = "new";
+  limpiarFiltrosFv();
   campo("fv-t").textContent = ntx("Elige tus favoritas", "Pick your favorites");
-  campo("fv-l-grupo").textContent = ntx("Grupo", "Group"); campo("fv-l-rareza").textContent = ntx("Rareza", "Rarity"); campo("fv-l-orden").textContent = ntx("Ordenar por", "Sort by");
-  const o = campo("fv-orden").options; o[0].text = ntx("Más recientes", "Newest"); o[1].text = ntx("Más antiguas", "Oldest"); o[2].text = ntx("Mayor rareza", "Rarest"); o[3].text = "A-Z";
+  campo("fv-l-grupo").textContent = ntx("Grupo", "Group"); campo("fv-l-rareza").textContent = ntx("Rareza", "Rarity"); campo("fv-l-orden").textContent = ntx("Ordenar", "Sort"); campo("fv-l-copia").textContent = ntx("Número de copia", "Copy number"); campo("fv-copia").placeholder = ntx("Cualquiera", "Any"); campo("fv-limpiar").textContent = ntx("Limpiar filtros", "Clear filters");
+  const o = campo("fv-orden").options; o[0].text = ntx("Más recientes", "Newest"); o[1].text = ntx("Más antiguas", "Oldest"); o[2].text = ntx("Rareza", "Rarity"); o[3].text = ntx("Número de copia", "Copy number"); o[4].text = "Idol"; campo("fv-l-evento").textContent = ntx("Evento", "Event");
   campo("fv-rareza").options[0].text = ntx("Todas", "All");
   campo("fv-quitar").textContent = ntx("Quitar selección", "Clear selection");
   campo("fv-cancelar").textContent = ntx("Cancelar", "Cancel"); campo("fv-usar").textContent = ntx("Usar estas cartas", "Use these cards");
@@ -1354,13 +1429,13 @@ function abrirElegirFavs() {
 function pintarElegirFavs(irA) {
   if (typeof irA === "number") fvPag = irA;
   const kBot = favPrincipal();
-  const [fi, fg, fe] = ["fv-idol", "fv-grupo", "fv-era"].map(id => campo(id).value.trim().toLowerCase());
-  const rz = campo("fv-rareza").value, orden = campo("fv-orden").value;
+  const [fi, fg, fe, fv] = ["fv-idol", "fv-grupo", "fv-era", "fv-evento"].map(id => campo(id).value.trim().toLowerCase());
+  const rz = campo("fv-rareza").value, cp = campo("fv-copia").value.trim(), orden = campo("fv-orden").value;
   const fecha = c => Number(c[10] && c[10].obtenida) || 0;
   const lista = inventario.map((c, k) => k).filter(k => { const c = inventario[k];
-    return (!fi || String(c[0]).toLowerCase().includes(fi)) && (!fg || String(c[1]).toLowerCase().includes(fg)) && (!fe || String(c[8] || c[2] || "").toLowerCase().includes(fe)) && (!rz || String(c[3]) === rz); });
+    return (!fi || String(c[0]).toLowerCase().includes(fi)) && (!fg || String(c[1]).toLowerCase().includes(fg)) && (!fe || String(c[2] || "").toLowerCase().includes(fe)) && (!fv || String(c[8] || "").toLowerCase().includes(fv)) && (!rz || String(c[3]) === rz) && (!cp || String(c[4]) === cp); });
   lista.sort((a, b) => { const x = inventario[a], y = inventario[b];
-    return orden === "old" ? fecha(x) - fecha(y) : orden === "rareza" ? (y[3] - x[3]) || (fecha(y) - fecha(x)) : orden === "az" ? String(x[0]).localeCompare(String(y[0])) : fecha(y) - fecha(x); });
+    return orden === "old" ? fecha(x) - fecha(y) : orden === "rareza" ? (y[3] - x[3]) || (fecha(y) - fecha(x)) : orden === "idol" ? String(x[0]).localeCompare(String(y[0])) || (fecha(y) - fecha(x)) : orden === "copia" ? (Number(x[4]) || 0) - (Number(y[4]) || 0) || (fecha(y) - fecha(x)) : fecha(y) - fecha(x); });
   const POR = matchMedia("(max-width:700px)").matches ? 18 : 24;
   const paginas = Math.max(1, Math.ceil(lista.length / POR)); fvPag = Math.min(paginas, Math.max(1, fvPag));
   const items = lista.slice((fvPag - 1) * POR, fvPag * POR).map(k => {
@@ -1388,7 +1463,9 @@ function pintarElegirFavs(irA) {
   campo("fv-quitar").disabled = !fvSel.length;
   armarPaginas(campo("fv-pag"), fvPag, paginas, pintarElegirFavs);
 }
-for (const id of ["fv-idol", "fv-grupo", "fv-era"]) campo(id).addEventListener("input", () => pintarElegirFavs(1));
+for (const id of ["fv-idol", "fv-grupo", "fv-era", "fv-evento", "fv-copia"]) campo(id).addEventListener("input", () => pintarElegirFavs(1));
+function limpiarFiltrosFv() { for (const id of ["fv-idol", "fv-grupo", "fv-era", "fv-evento", "fv-copia"]) campo(id).value = ""; campo("fv-rareza").value = ""; campo("fv-orden").value = "new"; }
+campo("fv-limpiar").addEventListener("click", () => { limpiarFiltrosFv(); pintarElegirFavs(1); });
 for (const id of ["fv-rareza", "fv-orden"]) campo(id).addEventListener("change", () => pintarElegirFavs(1));
 campo("fv-quitar").addEventListener("click", () => { fvSel = []; pintarElegirFavs(); });
 const cerrarFv = () => campo("fv-dlg").close();
@@ -1406,7 +1483,7 @@ campo("pe-tabs").addEventListener("click", e => { const b = e.target.closest("bu
 var editarAntes = null;
 function hayCambiosEditar() {
   if (!editarAntes) return false;
-  return campo("pe-bio").value !== editarAntes.bio || colorElegido !== editarAntes.color || (acentoElegido || "") !== editarAntes.acento || bannerNuevo !== undefined || fotoNueva !== undefined || favsEditar.join("|") !== editarAntes.favs;
+  return campo("pe-bio").value !== editarAntes.bio || colorElegido !== editarAntes.color || (acentoElegido || "") !== editarAntes.acento || (fondoElegido || "") !== editarAntes.fondo || bannerNuevo !== undefined || fotoNueva !== undefined || favsEditar.join("|") !== editarAntes.favs;
 }
 // el panel vive fuera del perfil, así queda encima de todo (la barra de arriba incluida)
 document.body.append(campo("pe-capa"));
@@ -1416,6 +1493,127 @@ campo("pe-fondo").addEventListener("click", () => campo("pe-cancelar").click());
 addEventListener("keydown", e => { if (e.key === "Escape" && !campo("perfil-edit").hidden && !campo("perfil-edit").classList.contains("saliendo")) campo("pe-cancelar").click(); });
 campo("pe-seguir").addEventListener("click", () => { campo("pe-descartar").hidden = true; });
 campo("pe-descartar-b").addEventListener("click", () => { campo("pe-descartar").hidden = true; editarAntes = null; abrirEditar(false); pintarRecientes(); });
+// SELECTOR DE COLOR (borde de la foto y fondo del perfil): cuadro de saturación, tono, gotero, código y colores listos
+var cpModo = "borde", cpH = 200, cpS = 0, cpV = 0;
+const CP_PRED = []; // sin colores predefinidos: solo los recomendados de tu foto y banner
+// RECOMENDADOS: los colores que más se ven en tu foto y tu banner (se sacan achicando la imagen y contando colores)
+const cpRecMemo = new Map(); // url → [hex]
+var cpRec = [];
+function coloresDeImagen(url) {
+  if (cpRecMemo.has(url)) return Promise.resolve(cpRecMemo.get(url));
+  return new Promise(ok => {
+    const im = new Image();
+    if (!/^(data|blob):/.test(url)) im.crossOrigin = "anonymous";
+    im.onload = () => {
+      try {
+        const c = document.createElement("canvas"); c.width = c.height = 48;
+        const x = c.getContext("2d", { willReadFrequently: true }); x.drawImage(im, 0, 0, 48, 48);
+        const d = x.getImageData(0, 0, 48, 48).data, cubos = new Map();
+        for (let i = 0; i < d.length; i += 4) {
+          if (d[i + 3] < 200) continue;
+          const k = (d[i] >> 4) << 8 | (d[i + 1] >> 4) << 4 | (d[i + 2] >> 4);
+          const e = cubos.get(k) || { n: 0, r: 0, g: 0, b: 0 }; e.n++; e.r += d[i]; e.g += d[i + 1]; e.b += d[i + 2]; cubos.set(k, e);
+        }
+        const lista = [...cubos.values()].sort((a, b) => b.n - a.n).map(e => [e.r / e.n, e.g / e.n, e.b / e.n]);
+        const elegidos = [];
+        for (const c2 of lista) { if (elegidos.every(o => Math.hypot(o[0] - c2[0], o[1] - c2[1], o[2] - c2[2]) > 50)) elegidos.push(c2); if (elegidos.length >= 6) break; }
+        const hex = elegidos.map(c2 => "#" + c2.map(v => Math.round(v).toString(16).padStart(2, "0")).join(""));
+        cpRecMemo.set(url, hex); ok(hex);
+      } catch { cpRecMemo.set(url, []); ok([]); } // la imagen no deja leer sus colores: no se recomienda nada de ahí
+    };
+    im.onerror = () => { cpRecMemo.set(url, []); ok([]); };
+    im.src = /^(data|blob):/.test(url) ? url : url + (url.includes("?") ? "&" : "?") + "pal=1";
+  });
+}
+function urlFotoParaColores() {
+  if (fotoNueva) return fotoNueva;
+  const propia = miFotoPropia(); if (propia) return propia;
+  const s = sesionDiscord();
+  if (s && s.avatar && /^(a_)?[0-9a-f]+$/.test(s.avatar)) return `https://cdn.discordapp.com/avatars/${s.id}/${s.avatar}.webp?size=128`;
+  return "";
+}
+// borde: colores de tu foto · fondo: colores de tu banner (si no tienes banner, de tu foto)
+var cpRecFoto = [], cpRecBanner = [];
+async function cpRecomendar() {
+  const uf = urlFotoParaColores(), ub = bannerNuevo !== undefined ? bannerNuevo : bannerDe(null);
+  const [f, b] = await Promise.all([uf ? coloresDeImagen(uf) : [], ub ? coloresDeImagen(ub) : []]);
+  cpRecFoto = f.slice(0, 6); cpRecBanner = b.slice(0, 6);
+  if (!campo("perfil-edit").hidden) cpPintar();
+}
+function hsvAHex(h, s, v) {
+  const f = n => { const k = (n + h / 60) % 6; return Math.round(255 * (v - v * s * Math.max(0, Math.min(k, 4 - k, 1)))); };
+  return "#" + [f(5), f(3), f(1)].map(x => x.toString(16).padStart(2, "0")).join("");
+}
+function hexAHsv(hex) {
+  const n = parseInt(hex.slice(1), 16), r = (n >> 16 & 255) / 255, g = (n >> 8 & 255) / 255, b = (n & 255) / 255;
+  const mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn;
+  let h = 0;
+  if (d) h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4;
+  return [Math.round((h * 60 + 360) % 360), mx ? d / mx : 0, mx];
+}
+const cpActual = () => cpModo === "borde" ? (/^#[0-9a-f]{6}$/i.test(colorElegido || "") ? colorElegido : "#000000") : (fondoValido(fondoElegido) ? fondoElegido : "");
+function cpUsar(hex, desdeCuadro) {
+  hex = hex ? hex.toLowerCase() : "";
+  if (cpModo === "borde") { colorElegido = hex || "sin"; pintarBorde(document.querySelector("#perfil .avatar"), colorElegido); }
+  else { fondoElegido = hex; aplicarFondoPerfil(hex); }
+  if (hex && !desdeCuadro) [cpH, cpS, cpV] = hexAHsv(hex);
+  cpPintar();
+}
+function cpPintar() {
+  const c = cpActual();
+  if (c && !cpPintar.arrastrando) { const [h, s2, v] = hexAHsv(c); if (s2 > 0.02) cpH = h; cpS = s2; cpV = v; }
+  campo("cp-sv").style.setProperty("--h", cpH);
+  campo("cp-pt").style.left = (cpS * 100) + "%"; campo("cp-pt").style.top = ((1 - cpV) * 100) + "%";
+  campo("cp-pt").hidden = !c;
+  campo("cp-hue").value = cpH;
+  campo("cp-muestra").style.background = c || "";
+  campo("cp-muestra").classList.toggle("vacia", !c);
+  if (document.activeElement !== campo("cp-hex")) campo("cp-hex").value = c || "";
+  campo("cp-hex").placeholder = cpModo === "borde" ? ntx("Sin borde", "No border") : ntx("Sin color", "No color");
+  for (const b of campo("cp").querySelectorAll(".cp-tabs button")) b.setAttribute("aria-pressed", b.dataset.cp === cpModo);
+  const deBanner = cpModo === "fondo" && cpRecBanner.length;
+  cpRec = deBanner ? cpRecBanner : cpRecFoto;
+  campo("cp-rec").hidden = campo("cp-rec-t").hidden = !cpRec.length;
+  campo("cp-rec-t").textContent = deBanner ? ntx("Recomendados de tu banner", "Picked from your banner") : ntx("Recomendados de tu foto", "Picked from your photo");
+  campo("cp-rec").replaceChildren(...cpRec.map(p => { const b = document.createElement("button"); b.type = "button"; b.style.background = p; b.title = p; b.setAttribute("aria-label", p); b.setAttribute("aria-pressed", p === c); b.addEventListener("click", () => cpUsar(p)); return b; }));
+  campo("cp-pred").replaceChildren(...CP_PRED.map(p => { const b = document.createElement("button"); b.type = "button"; b.style.background = p; b.title = p; b.setAttribute("aria-label", p); b.setAttribute("aria-pressed", p === c); b.addEventListener("click", () => cpUsar(p)); return b; }));
+  campo("cp-sin").textContent = cpModo === "borde" ? ntx("Sin borde", "No border") : ntx("Sin color de fondo", "No background color");
+  campo("cp-sin").setAttribute("aria-pressed", !c);
+  campo("cp-sin").hidden = true;
+  campo("cp-t").textContent = ntx("Colores", "Colors");
+  campo("cp-tab-borde").textContent = ntx("Borde de tu foto", "Photo border"); campo("cp-tab-fondo").textContent = ntx("Fondo del perfil", "Profile background");
+  campo("cp-hex-t").textContent = ntx("Color elegido", "Chosen color"); campo("cp-pred-t").textContent = ntx("Colores predefinidos", "Preset colors");
+  campo("cp-ayuda").textContent = cpModo === "borde" ? ntx("El aro alrededor de tu foto. Lo ven todos.", "The ring around your photo. Everyone sees it.") : ntx("El color del panel grande de atrás de tu perfil. Lo ven todos.", "The color of the big panel behind your profile. Everyone sees it.");
+  campo("cp-gotero").hidden = true;
+  campo("cp-gotero").title = campo("cp-gotero").ariaLabel = ntx("Tomar un color de la pantalla", "Pick a color from the screen");
+}
+for (const b of campo("cp").querySelectorAll(".cp-tabs button")) b.addEventListener("click", () => { cpModo = b.dataset.cp; cpPintar(); });
+{
+  const sv = campo("cp-sv");
+  const mover = e => {
+    const r = sv.getBoundingClientRect();
+    cpS = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)); cpV = 1 - Math.min(1, Math.max(0, (e.clientY - r.top) / r.height));
+    cpUsar(hsvAHex(cpH, cpS, cpV), true);
+  };
+  let dedo = null;
+  sv.addEventListener("pointerdown", e => { if (e.button) return; dedo = e.pointerId; cpPintar.arrastrando = true; sv.setPointerCapture(e.pointerId); mover(e); });
+  sv.addEventListener("pointermove", e => { if (dedo !== e.pointerId || !cpPintar.arrastrando || (e.pointerType === "mouse" && !(e.buttons & 1))) return; mover(e); });
+  const soltar = () => { dedo = null; cpPintar.arrastrando = false; };
+  for (const t of ["pointerup", "pointercancel", "lostpointercapture"]) sv.addEventListener(t, soltar);
+  addEventListener("pointerup", soltar); addEventListener("blur", soltar);
+}
+campo("cp-hue").addEventListener("input", e => {
+  cpH = +e.target.value; cpPintar.arrastrando = true;
+  if (!cpActual()) { cpS = 1; cpV = 1; }
+  cpUsar(hsvAHex(cpH, cpS, cpV), true); cpPintar.arrastrando = false;
+});
+campo("cp-hex").addEventListener("input", e => {
+  let v = e.target.value.trim(); if (v && v[0] !== "#") v = "#" + v;
+  if (/^#[0-9a-f]{6}$/i.test(v)) cpUsar(v);
+});
+campo("cp-hex").addEventListener("blur", () => cpPintar());
+campo("cp-sin").addEventListener("click", () => cpUsar(""));
+campo("cp-gotero").addEventListener("click", async () => { try { const r = await new EyeDropper().open(); if (r && r.sRGBHex) cpUsar(r.sRGBHex); } catch {} });
 function pintarColores() {
   const av = () => document.querySelector("#perfil .avatar");
   const boton = (c, clase, titulo, alTocar, activo) => {
@@ -1439,8 +1637,34 @@ function pintarColores() {
   campo("pe-acentos").replaceChildren(
     ...ACENTOS.map(c => boton(c, "", c, elegirAcento(c), c === (acentoElegido || ACENTOS[0]))), lbl);
   campo("pe-color-t").textContent = ntx("Borde de tu foto", "Photo border");
+  pintarFondos();
+  cpPintar();
+  cpRecomendar();
   campo("pe-acento-t").textContent = ntx("Color de tu perfil", "Profile color");
   campo("pe-acento-p").textContent = ntx("Cambia los botones y detalles de tu perfil. Lo ven todos.", "Changes your profile's buttons and details. Everyone sees it.");
+}
+function pintarFondos() {
+  const caja = campo("pe-pfondos");
+  const claro = document.documentElement.classList.contains("claro");
+  const elegir = c => { fondoElegido = c; pintarFondos(); aplicarFondoPerfil(c); };
+  const bs = FONDOS_PERFIL.map(c => {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "pf-sw" + (c ? "" : " ninguno");
+    if (c) b.style.background = c;
+    const t = c || ntx("Sin color", "No color");
+    b.title = t; b.setAttribute("aria-label", t); b.setAttribute("aria-pressed", c === (fondoElegido || ""));
+    b.addEventListener("click", () => elegir(c));
+    return b;
+  });
+  const propio = fondoElegido && !FONDOS_PERFIL.includes(fondoElegido) ? fondoElegido : "";
+  const lbl = document.createElement("label"); lbl.className = "elegir"; lbl.title = ntx("Otro color", "Other color");
+  lbl.innerHTML = `+<input type="color" value="${propio || "#7c4dff"}" aria-label="${ntx("Otro color", "Other color")}">`;
+  if (propio) { lbl.style.borderStyle = "solid"; lbl.style.borderColor = propio; lbl.style.background = propio; lbl.style.color = "transparent"; }
+  lbl.querySelector("input").addEventListener("input", e => { fondoElegido = e.target.value.toLowerCase(); aplicarFondoPerfil(fondoElegido); });
+  lbl.querySelector("input").addEventListener("change", () => pintarFondos());
+  caja.replaceChildren(...bs, lbl);
+  campo("pe-pf-t").textContent = ntx("Fondo de tu perfil", "Profile background");
+  campo("pe-pf-p").textContent = ntx("El color del fondo grande de atrás de tu perfil. Lo ven todos.", "The color of the big background behind your profile. Everyone sees it.");
 }
 campo("pe-bio").addEventListener("input", () => { campo("pe-cuenta").textContent = campo("pe-bio").value.length + "/190"; });
 campo("pe-cancelar").addEventListener("click", () => {
@@ -1449,13 +1673,13 @@ campo("pe-cancelar").addEventListener("click", () => {
 });
 campo("perfil-edit").addEventListener("submit", e => {
   e.preventDefault();
-  const cambios = { bio: campo("pe-bio").value.trim().slice(0, 190), color: colorElegido, acento: acentoElegido || "" };
+  const cambios = { bio: campo("pe-bio").value.trim().slice(0, 190), color: colorElegido, acento: acentoElegido || "", fondo: fondoElegido || "" };
   guardarFavs(favsEditar.slice(0, 30));
   editarAntes = null;
   if (bannerNuevo !== undefined) cambios.banner = bannerNuevo;
   bannerNuevo = undefined;
-  if (fotoNueva !== undefined) cambios.foto = fotoNueva;
-  fotoNueva = undefined;
+  if (fotoNueva !== undefined) { cambios.foto = fotoNueva; if (fotoArchivo && String(fotoNueva).startsWith("blob:")) cambios.fotoArchivo = fotoArchivo; }
+  fotoNueva = undefined; fotoArchivo = null;
   abrirEditar(false);
   guardarPerfilWeb(cambios);
 });
@@ -1466,23 +1690,32 @@ function guardarPerfilWeb(cambios, callado) {
   const web = { ...(perfilYo.web || {}) };
   if ("color" in cambios) web.color = cambios.color;
   if ("acento" in cambios) web.acento = cambios.acento;
+  if ("fondo" in cambios) web.fondo = cambios.fondo;
   web.favs = favsPerfil().slice(0, 30);
   perfilYo.web = web;
   if ("bio" in cambios) perfilYo.bio = cambios.bio;
-  try { localStorage.setItem("perfil_web_" + (enPrueba() ? "prueba" : s ? s.id : "anon"), JSON.stringify({ bio: perfilYo.bio || "", color: web.color || "", acento: web.acento || "" })); } catch {}
-  if ("foto" in cambios && enPrueba()) { try { cambios.foto ? localStorage.setItem("perfil_foto_prueba", cambios.foto) : localStorage.removeItem("perfil_foto_prueba"); } catch {} }
+  try { localStorage.setItem("perfil_web_" + (enPrueba() ? "prueba" : s ? s.id : "anon"), JSON.stringify({ bio: perfilYo.bio || "", color: web.color || "", acento: web.acento || "", fondo: web.fondo || "" })); } catch {}
+  if ("foto" in cambios && enPrueba()) {
+    try { cambios.foto ? localStorage.setItem("perfil_foto_prueba", cambios.foto) : localStorage.removeItem("perfil_foto_prueba"); } catch {}
+    if (cambios.fotoArchivo) leerDataURL(cambios.fotoArchivo).then(d => { try { localStorage.setItem("perfil_foto_prueba", d); } catch {} }).catch(() => {});
+  }
   if ("foto" in cambios && !enPrueba()) { fotoRecienSubida = cambios.foto || ""; if (!cambios.foto) { web.fotoV = null; perfilYo.web = web; } }
   if ("foto" in cambios && typeof pintarSesion === "function") pintarSesion();
   if ("banner" in cambios && enPrueba()) { try { cambios.banner ? localStorage.setItem("perfil_banner_prueba", cambios.banner) : localStorage.removeItem("perfil_banner_prueba"); } catch {} }
   pintarRecientes();
   const msg = campo("perfil-msg");
   if (s && s.tok && !enPrueba()) {
-    const cuerpo = { bio: perfilYo.bio || "", color: web.color || "", acento: web.acento || "", favs: web.favs };
+    const cuerpo = { bio: perfilYo.bio || "", color: web.color || "", acento: web.acento || "", fondo: web.fondo || "", modo: modoTema(), favs: web.favs };
     if ("foto" in cambios) cuerpo.foto = cambios.foto;
     if ("banner" in cambios) { cuerpo.banner = cambios.banner; if (cambios.banner) { campo("perfil-banner").hidden = false; campo("perfil-banner").style.backgroundImage = `url("${cambios.banner}")`; campo("perfil").classList.add("con-banner"); } }
-    apPost("/api/perfil", cuerpo)
+    // un GIF se convierte recién acá (no traba la página mientras editás) y avisa que está subiendo
+    const enviar = async () => {
+      if (cambios.fotoArchivo) { msg.textContent = ntx("Subiendo tu GIF… puede tardar unos segundos.", "Uploading your GIF… it can take a few seconds."); cuerpo.foto = await leerDataURL(cambios.fotoArchivo); }
+      return apPost("/api/perfil", cuerpo);
+    };
+    enviar()
       .then(j => { if (j && j.web && "bannerV" in j.web) { perfilYo.web.bannerV = j.web.bannerV; pintarRecientes(); }
-        if (j && j.web && "fotoV" in j.web) { perfilYo.web.fotoV = j.web.fotoV; fotoRecienSubida = ""; pintarSesion(); pintarRecientes(); }
+        if (j && j.web && "fotoV" in j.web) { perfilYo.web.fotoV = j.web.fotoV; if (!String(fotoRecienSubida).startsWith("blob:")) fotoRecienSubida = ""; if (cambios.fotoArchivo) msg.textContent = ""; pintarSesion(); pintarRecientes(); }
         else if ("foto" in cuerpo && !callado) { msg.textContent = ntx("La foto no se guardó: el bot todavía no tiene la versión nueva (falta actualizar webapi.js).", "Photo not saved: the bot needs the new webapi.js."); return; } if (!callado) msg.textContent = ""; })
       .catch(e => { console.warn("API /api/perfil:", e); msg.textContent = pt("no_guardo"); });
   } else if (!callado) msg.textContent = "";
@@ -1503,7 +1736,7 @@ function pintarJugadores() {
     c.className = "ig-p";
     // abajo del nombre, como en IG: "Seguido por X + N más", "Te sigue" o la cantidad de cartas
     const sub = subJug(x);
-    c.innerHTML = `<button type="button" class="x" aria-label="✕">✕</button><button type="button" class="quien"><i${x.avatar ? ` style="background-image:url('${String(x.avatar).replace(/'/g, "%27")}')"` : ""}></i>` +
+    c.innerHTML = `<button type="button" class="x" aria-label="✕">✕</button><button type="button" class="quien"><i${x.avatar ? ` style="background-image:url('${String(fotoHD(x.avatar)).replace(/'/g, "%27")}')"` : ""}></i>` +
       `<b>${apEsc(x.usuario)}</b><small>${sub}</small></button><button type="button" class="ver${x.loSigo ? " si" : ""}">${x.loSigo ? pt("siguiendo") : x.teSigue ? pt("seguir_tb") : pt("seguir")}</button>`;
     c.querySelector(".quien").addEventListener("click", () => verOtroPerfil(enPrueba() ? x.usuario : x.id));
     c.querySelector(".ver").addEventListener("click", () => seguirJug(x));
@@ -1550,7 +1783,7 @@ for (const [id, lado] of [["carr-izq", -1], ["carr-der", 1]]) campo(id).addEvent
 });
 // DESCUBRIR (Colección → Explorar, y el "Ver todo" de las sugerencias): pestañas Para ti / Populares / Nuevos / Siguiendo,
 // tarjetas con banner, foto, nota, bio y números, y un buscador arriba
-var genteAtras = false, genteTab = "populares", gentePag = 1;
+var genteAtras = false, genteTab = "parati", gentePag = 1;
 const genteDatos = new Map(); // "pestaña:página" → { t, d }
 const GENTE_POR = 12;
 const GENTE_TABS = { parati: ["Para ti", "For you"], populares: ["Populares", "Popular"], nuevos: ["Nuevos", "New"], siguiendo: ["Siguiendo", "Following"] };
@@ -1578,12 +1811,13 @@ function tarjetaGente(x, conX) {
   c.className = "gn-c";
   const col = /^#[0-9a-f]{3,8}$/i.test(x.color || "") ? x.color : "";
   if (col) c.style.setProperty("--gc", col);
+  if (fondoValido(x.fondo)) c.style.setProperty("--gc", x.fondo);
   const ban = x.bannerV && !enPrueba() ? `${API}/api/banner/${x.id}?v=${x.bannerV}` : "";
   const sub = x.comunNombre || x.teSigue ? subJug(x) : x.nombre && x.nombre !== x.usuario ? apEsc(x.nombre) : x.cartas != null || x.seguidores != null ? "" : subJug(x);
   const nums = [x.seguidores != null ? `<span><b>${fmtNum(x.seguidores)}</b> ${x.seguidores === 1 ? ntx("seguidor", "follower") : pt("seguidores")}</span>` : "",
     x.cartas != null ? `<span><b>${fmtNum(x.cartas)}</b> ${x.cartas === 1 ? ntx("carta", "card") : ntx("cartas", "cards")}</span>` : ""].join("");
   c.innerHTML = `<div class="gn-ban"${ban ? ` style="background-image:url('${ban}')"` : ""}></div>` + (conX ? `<button type="button" class="x" aria-label="✕">✕</button>` : "") +
-    `<i class="gn-av"${x.avatar ? ` style="background-image:url('${String(x.avatar).replace(/'/g, "%27")}')"` : ""}></i>` +
+    `<i class="gn-av"${x.avatar ? ` style="background-image:url('${String(fotoHD(x.avatar)).replace(/'/g, "%27")}')"` : ""}></i>` +
     `<b class="gn-u">${apEsc(x.usuario)}</b>` + (sub ? `<small class="gn-s">${sub}</small>` : "") +
     (x.nota ? `<span class="gn-nota">${apEsc(x.nota)}</span>` : "") +
     (x.bio ? `<p class="gn-bio">${apEsc(x.bio)}</p>` : "") +
@@ -1667,7 +1901,7 @@ document.addEventListener("click", e => {
   const a = e.target.closest && e.target.closest('a[href="#gente"]');
   if (!a) return;
   campo("perfil-quien").value = ""; buscarUlt = [];
-  genteTab = a.id === "perfil-ver-todo" ? "parati" : "populares"; gentePag = 1;
+  genteTab = "parati"; gentePag = 1;
   if (location.hash === "#gente") cargarGenteTab();
 }, true);
 // abre el perfil y la flecha "atrás" del navegador te devuelve a esta lista
@@ -1771,6 +2005,7 @@ async function verOtroPerfil(q, desdeHistoria) {
       if (!(history.state && history.state.perfil) && Date.now() - perfilHashT < 1500) history.replaceState(st, "", url); else history.pushState(st, "", url);
     }
     perfilTab = "cartas";
+    setTimeout(precargarSeg, 400);
     campo("perfil-desc").hidden = true; campo("perfil-buscar-b").setAttribute("aria-expanded", "false");
     scrollTo({ top: 0, behavior: "smooth" });
     msg.textContent = "";
@@ -1795,7 +2030,7 @@ function pintarSugBuscarViejo(lista) {
   caja.replaceChildren(...lista.map(x => {
     const b = document.createElement("button");
     b.type = "button"; b.setAttribute("role", "option");
-    b.innerHTML = `<i${x.avatar ? ` style="background-image:url('${String(x.avatar).replace(/'/g, "%27")}')"` : ""}></i><span><b>${apEsc(x.usuario)}</b>${x.nombre && x.nombre !== x.usuario ? `<small>${apEsc(x.nombre)}</small>` : ""}</span>`;
+    b.innerHTML = `<i${x.avatar ? ` style="background-image:url('${String(fotoHD(x.avatar)).replace(/'/g, "%27")}')"` : ""}></i><span><b>${apEsc(x.usuario)}</b>${x.nombre && x.nombre !== x.usuario ? `<small>${apEsc(x.nombre)}</small>` : ""}</span>`;
     b.addEventListener("mousedown", e => e.preventDefault());
     b.addEventListener("click", () => { caja.hidden = true; campo("perfil-quien").value = x.usuario; verOtroPerfil(enPrueba() ? x.usuario : x.id); });
     precargarPerfil(b, x.id);
@@ -2223,6 +2458,7 @@ function idCarta(d) {
 // datos de cada copia (de ejemplo, siempre los mismos para la misma copia). CAMBIÁ ESTO por los datos reales del bot.
 // el circulito del dueño: su foto de Discord si la hay, si no la inicial con un color
 function iconoDueno(nombre, foto) {
+  foto = fotoHD(foto);
   const f = foto && /^https:\/\/cdn\.discordapp\.com\//.test(foto) ? `;background:url('${foto}') center/cover, var(--c);color:transparent` : "";
   return `<i style="--c:${colorDe(nombre)}${f}" aria-hidden="true">${(nombre || "?")[0].toUpperCase()}</i>`;
 }
@@ -2313,7 +2549,8 @@ function pintarMas() {
 }
 campo("det-mas").addEventListener("click", () => { detalle.classList.toggle("mas"); pintarMas(); });
 function abrirDetalle(tile) {
-  vista = [...tile.closest(".lista-cartas").querySelectorAll(".tile[data-ref]")];
+  const lista = tile.closest(".lista-cartas"); // una carta suelta (ej. tu favorita de la vitrina) se abre sola
+  vista = lista ? [...lista.querySelectorAll(".tile[data-ref]")] : [tile];
   pos = vista.indexOf(tile);
   pintarDetalle();
   if (!detalle.open) { detalle.classList.toggle("mas", /^(idx:)?\d+$/.test(tile.dataset.ref || "")); pintarMas(); detalle.showModal(); } // en la Index los datos salen abiertos
@@ -2519,7 +2756,7 @@ const COLOR_BASE = "#d8f23c";
 const COMBINA = { "#ef4444": "#1e3a8a", "#f97316": "#6b21a8", "#fbbf24": "#6d28d9", "#d8f23c": "#1c3fb8", "#4ade80": "#1d4ed8", "#2dd4bf": "#6d28d9",
   "#38bdf8": "#be185d", "#3b82f6": "#9d174d", "#8b5cf6": "#be185d", "#d946ef": "#4338ca", "#f472b6": "#6d28d9" };
 function leerTema() { try { return JSON.parse(localStorage.getItem("tema") || "{}"); } catch { return {}; } }
-function guardarTema(cambio) { const t = { ...leerTema(), ...cambio }; try { localStorage.setItem("tema", JSON.stringify(t)); } catch {} aplicarTema(t); }
+function guardarTema(cambio) { const t = { ...leerTema(), ...cambio }; try { localStorage.setItem("tema", JSON.stringify(t)); } catch {} aplicarTema(t); if ("oscuro" in cambio) { aplicarModoPerfil.mandado = false; try { aplicarModoPerfil(); } catch {} } }
 function aplicarTema(t = leerTema()) {
   const raiz = document.documentElement;
   const tuyo = /^#[0-9a-f]{6}$/i.test(t.color || "") ? t.color.toLowerCase() : COLOR_BASE;
@@ -2598,6 +2835,11 @@ var pruebaMem = false;
 var PRUEBA_PERMITIDA = !/github\.io$/.test(location.hostname);
 function enPrueba() { if (!PRUEBA_PERMITIDA) return false; try { return localStorage.getItem("modo_prueba") === "1"; } catch { return !!pruebaMem; } }
 function ponerPrueba(si) { pruebaMem = si; try { si ? localStorage.setItem("modo_prueba", "1") : localStorage.removeItem("modo_prueba"); } catch {} }
+// las fotos de Discord vienen chiquitas (64px): se piden más grandes para que se vean nítidas
+function fotoHD(u, tam = 256) {
+  u = u == null ? "" : String(u);
+  return /^https:\/\/(cdn|media)\.discordapp\.(com|net)\//.test(u) ? (/[?&]size=\d+/.test(u) ? u.replace(/([?&])size=\d+/, "$1size=" + tam) : u + (u.includes("?") ? "&" : "?") + "size=" + tam) : u;
+}
 function sesionDiscord() {
   if (enPrueba()) return { id: "100000000000000000", usuario: "modo_prueba", nombre: "Modo prueba", avatar: null, vence: Infinity };
   try {
@@ -2618,7 +2860,7 @@ function avatarDiscord(s, soloDiscord) {
   const propia = !soloDiscord && typeof perfilYo !== "undefined" && miFotoPropia();
   if (propia) return `url("${propia}"), linear-gradient(140deg,var(--lima),var(--azul))`;
   const url = s.avatar && /^(a_)?[0-9a-f]+$/.test(s.avatar)
-    ? `https://cdn.discordapp.com/avatars/${s.id}/${s.avatar}.webp?size=128`
+    ? `https://cdn.discordapp.com/avatars/${s.id}/${s.avatar}.webp?size=512`
     : `https://cdn.discordapp.com/embed/avatars/${Number((BigInt(s.id) >> 22n) % 6n)}.png`;
   return `url("${url}"), linear-gradient(140deg,var(--lima),var(--azul))`; // si la foto no carga queda el degradé
 }
@@ -2903,7 +3145,7 @@ function aplicarYo(datos) {
     // tus favoritas salen del bot (así son las mismas en la compu y en el celu); lo guardado en este navegador es solo por si el bot no responde
     if (perfilYo.web && Array.isArray(perfilYo.web.favs) && (perfilYo.web.favs.length || !enPrueba())) guardarFavs(perfilYo.web.favs.slice(0, 30));
     if (enPrueba()) { if (perfilYo.seguidores == null) { perfilYo.seguidores = 140; perfilYo.seguidos = 755; } try { const n = localStorage.getItem("perfil_nota_prueba"); if (n) perfilYo.web = { ...(perfilYo.web || {}), nota: n }; const c = localStorage.getItem("perfil_cancion_prueba"); if (c) perfilYo.web = { ...(perfilYo.web || {}), cancion: JSON.parse(c) }; const nc = localStorage.getItem("perfil_notacolor_prueba"); if (nc) perfilYo.web = { ...(perfilYo.web || {}), notaColor: nc }; } catch {} }
-    if (enPrueba()) { const w = webLocal(); if (w.bio) perfilYo.bio = w.bio; if (w.color) perfilYo.web = { ...(perfilYo.web || {}), color: w.color }; if (w.acento) perfilYo.web = { ...(perfilYo.web || {}), acento: w.acento }; }
+    if (enPrueba()) { const w = webLocal(); if (w.bio) perfilYo.bio = w.bio; if (w.color) perfilYo.web = { ...(perfilYo.web || {}), color: w.color }; if (w.acento) perfilYo.web = { ...(perfilYo.web || {}), acento: w.acento }; if (w.fondo) perfilYo.web = { ...(perfilYo.web || {}), fondo: w.fondo }; }
   }
   try { pintarRecientes(); } catch {}
   DEMO.monedas = datos ? datos.coins : 0;

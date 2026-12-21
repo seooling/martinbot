@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Martin Bot</title>
 <meta name="claude:search" content="Sitio web en español del bot de Discord Martin, para coleccionar e intercambiar cartas. Tiene comandos, perfil, inventario, índice de cartas, búsqueda y membresías, con un menú de cuenta para iniciar sesión con Discord. Estilo oscuro con acentos lima y azul.">
-<link rel="stylesheet" href="css/martin.css?v=684f3357a6">
+<link rel="stylesheet" href="css/martin.css?v=49c148c162">
 <script>
 // tema guardado (claro/oscuro y color) antes de dibujar la página, así no parpadea
 (function () {
@@ -22,11 +22,14 @@
 <dialog id="fv-dlg" class="fv-dlg" aria-labelledby="fv-t">
   <div class="fv-cab"><h2 id="fv-t">Elige tus favoritas</h2><button type="button" class="fv-x" id="fv-x" aria-label="Cerrar">✕</button></div>
   <div class="fv-filtros">
-    <label><span id="fv-l-idol">Idol</span><input id="fv-idol" maxlength="40" autocomplete="off" placeholder="Chaewon"></label>
     <label><span id="fv-l-grupo">Grupo</span><input id="fv-grupo" maxlength="40" autocomplete="off" placeholder="LE SSERAFIM"></label>
+    <label><span id="fv-l-idol">Idol</span><input id="fv-idol" maxlength="40" autocomplete="off" placeholder="Chaewon"></label>
     <label><span id="fv-l-era">Era</span><input id="fv-era" maxlength="40" autocomplete="off" placeholder="Fearless"></label>
+    <label><span id="fv-l-evento">Evento</span><input id="fv-evento" maxlength="40" autocomplete="off" placeholder="Pride"></label>
     <label><span id="fv-l-rareza">Rareza</span><select id="fv-rareza"><option value="">Todas</option><option value="1">1</option><option value="2">2</option><option value="3">3</option></select></label>
-    <label><span id="fv-l-orden">Ordenar por</span><select id="fv-orden"><option value="new">Más recientes</option><option value="old">Más antiguas</option><option value="rareza">Mayor rareza</option><option value="az">A-Z</option></select></label>
+    <label><span id="fv-l-copia">Número de copia</span><input id="fv-copia" type="number" min="1" autocomplete="off" placeholder="Cualquiera"></label>
+    <label><span id="fv-l-orden">Ordenar</span><select id="fv-orden"><option value="new">Más recientes</option><option value="old">Más antiguas</option><option value="rareza">Rareza</option><option value="copia">Número de copia</option><option value="idol">Idol</option></select></label>
+    <button type="button" class="fv-limpiar" id="fv-limpiar">Limpiar filtros</button>
   </div>
   <div class="fv-grid" id="fv-grid"></div>
   <div class="fv-pie1"><small id="fv-cuenta"></small><div class="paginas" id="fv-pag" role="navigation" hidden></div><button type="button" class="fv-quitar" id="fv-quitar">Quitar selección</button></div>
@@ -118,13 +121,14 @@
     <button type="button" id="perfil-mas" aria-label="Más opciones" title="Más opciones" aria-expanded="false"><svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button>
     <div class="ig-menu" id="perfil-menu" hidden><button type="button" id="pm-nft">NFT list</button><button type="button" id="pm-link">Copiar link del perfil</button></div>
   </div>
+  <div class="pf-caja" id="perfil-caja">
   <div class="ig-banner" id="perfil-banner" hidden></div>
   <div class="ig-cab">
     <div class="ig-av"><div class="avatar" aria-hidden="true"></div><button type="button" class="ig-nota" id="perfil-nota" hidden></button></div>
     <div class="ig-info">
       <div class="ig-fila1"><h3 id="perfil-nombre">usuario</h3><span class="ig-racha" id="perfil-racha" title="Racha">🔥 0</span></div>
       <div class="ig-nums">
-        <div><b id="pn-cartas">0</b><span id="pn-cartas-t">favoritas</span></div>
+        <div><b id="pn-cartas">0</b><span id="pn-cartas-t">publicaciones</span></div>
         <div><b id="pn-seg">0</b><span id="pn-seg-t">seguidores</span></div>
         <div><b id="pn-sdos">0</b><span id="pn-sdos-t">seguidos</span></div>
       </div>
@@ -153,7 +157,21 @@
           <div class="fila-b"><label for="pe-banner-f" id="pe-banner-subir">Subir foto</label><input type="file" id="pe-banner-f" accept="image/*" hidden><button type="button" id="pe-banner-sacar">Sacar</button></div>
         </div>
         <div class="pe-colsec" data-pe-sec="perfil">
-          <div><b class="pe-sub" id="pe-color-t">Borde de tu foto</b><div class="ig-colores" id="pe-colores"></div></div>
+          <div class="cp" id="cp">
+            <b class="pe-sub" id="cp-t">Colores</b>
+            <div class="cp-tabs" role="tablist"><button type="button" data-cp="borde" aria-pressed="true" id="cp-tab-borde">Borde de tu foto</button><button type="button" data-cp="fondo" aria-pressed="false" id="cp-tab-fondo">Fondo del perfil</button></div>
+            <div class="cp-sv" id="cp-sv"><i class="cp-pt" id="cp-pt"></i></div>
+            <div class="cp-fila"><button type="button" class="cp-gotero" id="cp-gotero" title="Gotero" aria-label="Gotero" hidden><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4.5l5 5M17 2.5l4.5 4.5-3 3-4.5-4.5zM14 8l-9 9-1.5 4.5L8 20l9-9"/></svg></button><span class="cp-muestra" id="cp-muestra"></span><input type="range" class="cp-hue" id="cp-hue" min="0" max="359" value="200" aria-label="Tono"></div>
+            <div class="cp-hexf"><span id="cp-hex-t">Color elegido</span><input id="cp-hex" maxlength="7" spellcheck="false" autocomplete="off" aria-label="Color elegido"></div>
+            <small class="cp-sub" id="cp-rec-t" hidden>Recomendados para tu foto y banner</small>
+            <div class="cp-pred cp-rec" id="cp-rec" hidden></div>
+            <small class="cp-sub" id="cp-pred-t" hidden>Colores predefinidos</small>
+            <div class="cp-pred" id="cp-pred" hidden></div>
+            <button type="button" class="cp-sin" id="cp-sin" hidden>Sin borde</button>
+            <small class="pe-colayuda" id="cp-ayuda"></small>
+          </div>
+          <div hidden style="display:none"><b class="pe-sub" id="pe-color-t">Borde de tu foto</b><div class="ig-colores" id="pe-colores"></div></div>
+          <div hidden style="display:none"><b class="pe-sub" id="pe-pf-t">Fondo de tu perfil</b><small class="pe-colayuda" id="pe-pf-p">El color del fondo grande de atrás de tu perfil. Lo ven todos.</small><div class="ig-colores pe-pfondos" id="pe-pfondos"></div></div>
           <div hidden style="display:none"><b class="pe-sub" id="pe-acento-t">Color de tu perfil</b><small class="pe-colayuda" id="pe-acento-p">Cambia los botones y detalles de tu perfil. Lo ven todos.</small><div class="ig-colores" id="pe-acentos"></div></div>
         </div>
         <div class="pe-favs" data-pe-sec="favs" hidden>
@@ -184,8 +202,9 @@
     <button type="button" data-tab="ccs" aria-pressed="false" id="pt-ccs"></button>
   </div>
   <div class="vt-cajas" id="vt-cajas"><section class="vt-caja"><h4 class="vt-t" id="vt-fav-t">Carta favorita</h4><div class="vt-fav" id="vt-fav"></div></section><section class="vt-caja"><h4 class="vt-t" id="vt-cc-t">CC favorita</h4><div class="vt-cc" id="vt-cc"></div></section></div>
-  <p class="ig-vacio" id="perfil-vacio" hidden></p>
+  <div class="ig-vacio" id="perfil-vacio" hidden></div>
   <div class="ig-grilla lista-cartas" id="recientes"></div>
+  </div>
 </main>
 
 <main class="vista" id="inventario">
@@ -352,7 +371,7 @@
       <button type="submit" id="perfil-ver">Ver</button>
       <div class="ig-sug" id="perfil-sug" role="listbox" hidden></div>
     </form>
-    <div class="gn-barra"><div class="gn-tabs" id="gente-tabs" role="tablist"><button type="button" data-gt="parati"></button><button type="button" data-gt="populares"></button><button type="button" data-gt="nuevos"></button><button type="button" data-gt="siguiendo"></button></div><small class="gn-n" id="gente-n"></small></div>
+    <div class="gn-barra"><div class="gn-tabs" id="gente-tabs" role="tablist"><button type="button" data-gt="parati"></button><button type="button" data-gt="nuevos"></button><button type="button" data-gt="siguiendo"></button></div><small class="gn-n" id="gente-n"></small></div>
     <h3 class="gn-sub" id="gente-sub" hidden></h3>
     <div class="gn-grid" id="gente-lista"></div>
     <div class="paginas" id="gente-pag" role="navigation" hidden></div>
@@ -399,7 +418,6 @@
       <button type="button" class="toggle aj-oscuro" id="aj-oscuro" aria-pressed="true"><span data-i18n="aj_oscuro">Modo oscuro</span><span class="pista" aria-hidden="true"><span class="perilla"></span></span></button>
       <div class="aj-colores" id="aj-colores" role="group" data-i18n-aria="aj_color"></div>
     </div>
-    <a href="#perfil" data-i18n="u_editar">Editar perfil</a>
     <button type="button" class="toggle" id="cu-notif" aria-pressed="true"><span data-i18n="nt_title">Notificaciones</span><span class="pista" aria-hidden="true"><span class="perilla"></span></span></button>
   </div>
   <hr>
@@ -474,6 +492,6 @@
   <div class="pie-bajo"><span>© 2026 Martin Bot</span></div>
 </footer>
 
-<script src="js/martin.js?v=432f479bbe"></script>
+<script src="js/martin.js?v=467b6af809"></script>
 </body>
 </html>
