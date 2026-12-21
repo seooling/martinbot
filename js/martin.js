@@ -1,12 +1,4 @@
 
-// SIN CARTELITOS AL DEJAR EL MOUSE: se borra el "title" de todo (pasa a aria-label para lectores de pantalla)
-(function () {
-  const sacar = el => { const t = el.getAttribute("title"); if (t && !el.hasAttribute("aria-label") && el.namespaceURI !== "http://www.w3.org/2000/svg") el.setAttribute("aria-label", t); el.removeAttribute("title"); };
-  const todo = raiz => { if (raiz.nodeType !== 1) return; if (raiz.hasAttribute("title")) sacar(raiz); raiz.querySelectorAll("[title]").forEach(sacar); raiz.querySelectorAll("svg title").forEach(t => t.remove()); };
-  todo(document.documentElement);
-  new MutationObserver(ms => { for (const m of ms) { if (m.type === "attributes") { if (m.target.hasAttribute("title")) sacar(m.target); } else m.addedNodes.forEach(todo); } })
-    .observe(document.documentElement, { subtree: true, childList: true, attributes: true, attributeFilter: ["title"] });
-})();
 // IMAGEN DE PRUEBA (carta de Martin). Cuando tengas las reales, pon la ruta o link de cada una en el dato "imagen" de cada carta y borra esta línea.
 const imgMartin = "img/eee8c9b19901.webp";
 // ===== IDIOMA (español / inglés). Cada texto es [español, inglés]. Para cambiar una frase edita su par. =====
@@ -135,7 +127,7 @@ function mostrar() {
   for (const i of ids) document.getElementById(i).classList.toggle("activa", i === actual);
   scrollTo(0, 0);
   // vuelve a lanzar la entrada de las cartas cada vez que entras a la sección
-  for (const l of document.querySelectorAll(".vista.activa:not(#perfil) .lista-cartas")) { // en el perfil, sin animación: ya está todo puesto
+  for (const l of document.querySelectorAll(".vista.activa .lista-cartas")) {
     l.classList.remove("entra");
     void l.offsetWidth;
     l.classList.add("entra");
@@ -169,7 +161,6 @@ function limpiarSeccion(id) {
   } else if (id === "buscar") { if (cambio || pintarBusqueda.pag !== 1) pintarBusqueda(1); }
   else if (id === "perfil") {
     if (typeof otroPerfil !== "undefined" && otroPerfil) { otroPerfil = null; perfilTab = "cartas"; pintarRecientes(); }
-    else if (perfilTab !== "cartas") { perfilTab = "cartas"; pintarRecientes(); } // al volver al perfil, siempre en la pestaña principal (tus cartas)
     if (location.hash !== "#gente") { campo("perfil-desc").hidden = true; campo("perfil-buscar-b").setAttribute("aria-expanded", "false"); }
     campo("perfil-msg").textContent = "";
     if (!campo("perfil-edit").hidden) { campo("perfil-edit").hidden = true; pintarRecientes(); }
@@ -773,10 +764,7 @@ function pintarRecientes() {
   // pestañas
   for (const k of ["cartas", "favs", "ccs"]) { const b = campo("pt-" + k); if (!b.firstChild) b.innerHTML = ICONOS_TAB[k]; b.title = b.ariaLabel = pt("t_" + k); b.setAttribute("aria-pressed", perfilTab === k); }
   const tile = k => { const c = inv[k]; const [nombre, grupo, , r, n, a, b, img] = c;
-    const t = crearCarta({ nombre, r, a, b, img, evento: c[8], lineas: `<small>${apEsc(grupo)}</small>`, ref: pre + k }); t.insertAdjacentHTML("afterbegin", `<span class="copia-n">#${apEsc(n)}</span>`);
-    // en el perfil la foto se pide ya (no espera a que la carta aparezca en pantalla): cuando entrás, ya está cargada
-    const art = t.querySelector(".carta"); if (art && art._poner) { if (arteCarta.obs) arteCarta.obs.unobserve(art); art._poner(); art._poner = null; }
-    return t; }; // en el perfil sin la crucecita de NFT
+    const t = crearCarta({ nombre, r, a, b, img, evento: c[8], lineas: `<small>${apEsc(grupo)}</small>`, ref: pre + k }); t.insertAdjacentHTML("afterbegin", `<span class="copia-n">#${apEsc(n)}</span>`); return t; }; // en el perfil sin la crucecita de NFT
   // vitrina: tu carta favorita (vertical) y tu CC favorita (horizontal), al lado de las tarjetas
   {
     const vf = campo("vt-fav"), vc = campo("vt-cc");
@@ -830,7 +818,7 @@ function pintarRecientes() {
   }
   campo("recientes").replaceChildren(...tiles);
   if (!campo("perfil-vacio").dataset.fijo) {
-    const pv = campo("perfil-vacio"); pv.hidden = tiles.length > 0 || !vacio || !!(otro && otro.cargando);
+    const pv = campo("perfil-vacio"); pv.hidden = tiles.length > 0 || !vacio;
     // vacío como en IG: un ícono en un círculo y el texto grande; abajo, en tu perfil, cómo agregarlas
     const esCc = perfilTab === "ccs";
     const ico = esCc ? ICONOS_TAB.ccs : '<svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8.5A1.5 1.5 0 0 1 5.5 7h2.2l1.4-2h5.8l1.4 2h2.2A1.5 1.5 0 0 1 20 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17.5z"/><circle cx="12" cy="12.5" r="3.4"/></svg>';
@@ -867,189 +855,14 @@ campo("perfil-mas").addEventListener("click", e => {
   e.stopPropagation();
   const m = campo("perfil-menu"); m.hidden = !m.hidden;
   campo("perfil-mas").setAttribute("aria-expanded", !m.hidden);
-  campo("pm-nft").textContent = pt("nft_list"); campo("pm-link").textContent = ntx("Dar regalo", "Send a gift");
-  if (!m.hidden && otroPerfil) pedirNft(quienOtro()); // la NFT list se empieza a pedir apenas abrís el menú
+  campo("pm-nft").textContent = pt("nft_list"); campo("pm-link").textContent = pt("copiar");
 });
-campo("perfil-mas").addEventListener("pointerenter", () => { if (otroPerfil) pedirNft(quienOtro()); }, { passive: true });
-campo("perfil-mas").addEventListener("touchstart", () => { if (otroPerfil) pedirNft(quienOtro()); }, { passive: true });
 document.addEventListener("click", e => { const m = campo("perfil-menu"); if (!m.hidden && !m.contains(e.target)) { m.hidden = true; campo("perfil-mas").setAttribute("aria-expanded", "false"); } });
 campo("pm-nft").addEventListener("click", () => { const q = quienOtro(); location.hash = "nft"; setTimeout(() => verOtroNft(q), 80); });
-// "Dar regalo": te lleva a las membresías para regalarle una a esta persona
-var regaloPara = "";
 campo("pm-link").addEventListener("click", () => {
-  campo("perfil-menu").hidden = true; campo("perfil-mas").setAttribute("aria-expanded", "false");
-  abrirRegalo();
-});
-// DAR REGALO (como /transfer en Discord): elegir cartas, paquetes y Cowons para regalarle a esta persona
-var rgSel = new Map(), rgPag = 1, rgPara = null, rgPaso = "elegir", rgEnviando = false;
-const rgDlg = campo("rg-dlg");
-function rgCartas() { return inventario.filter(c => c[10] && c[10].codigo && !c[9] && !c[10].enVenta); }
-function rgPacks() { return ((window.misItems && misItems.packs) || []).filter(p => p && p.codigo); }
-function rgMonedas() { return Number(DEMO.monedas) || 0; }
-function rgCoins() { const n = Math.floor(Number(campo("rg-coins").value) || 0); return Math.max(0, n); }
-function abrirRegalo() {
-  const s = sesionDiscord();
-  if (!otroPerfil) return;
-  if (!enPrueba() && !(s && s.tok)) { campo("perfil-msg").textContent = ntx("Inicia sesión con Discord para mandar regalos.", "Log in with Discord to send gifts."); return; }
-  rgPara = { id: otroPerfil.id, usuario: otroPerfil.usuario || otroPerfil.nombre };
-  rgSel = new Map(); rgPag = 1; rgEnviando = false;
-  for (const id of ["rg-idol", "rg-grupo", "rg-era", "rg-evento", "rg-coins"]) campo(id).value = "";
-  campo("rg-rareza").value = ""; campo("rg-orden").value = "new"; campo("rg-tipo").value = "c";
-  campo("rg-coin-ico").src = ICO_COWONS;
-  // textos (español / inglés)
-  campo("rg-t").textContent = ntx(`Un regalo para ${rgPara.usuario}`, `A gift for ${rgPara.usuario}`);
-  campo("rg-l-tipo").textContent = ntx("Tipo", "Type"); campo("rg-l-grupo").textContent = ntx("Grupos", "Groups"); campo("rg-l-era").textContent = "Eras"; campo("rg-l-evento").textContent = ntx("Eventos", "Events"); campo("rg-l-rareza").textContent = ntx("Rareza", "Rarity"); campo("rg-l-orden").textContent = ntx("Ordenar por", "Sort by");
-  const t = campo("rg-tipo").options; t[0].text = ntx("Cartas", "Cards"); t[1].text = ntx("Paquetes", "Packs");
-  const o = campo("rg-orden").options; o[0].text = ntx("Más recientes", "Newest"); o[1].text = ntx("Más antiguas", "Oldest"); o[2].text = ntx("Rareza", "Rarity"); o[3].text = ntx("Número de copia", "Copy number");
-  campo("rg-rareza").options[0].text = ntx("Todas", "All");
-  campo("rg-pagina").textContent = ntx("Seleccionar esta página", "Select this page"); campo("rg-quitar").textContent = ntx("Quitar selección", "Clear selection");
-  campo("rg-cancelar").textContent = ntx("Cancelar", "Cancel"); campo("rg-x").ariaLabel = ntx("Cerrar", "Close");
-  campo("rg-ojo").textContent = ntx("Cuando lo envíes, ya no se puede deshacer.", "Once you send it, it can't be undone.");
-  rgIrPaso("elegir");
-  pintarRegalo();
-  rgDlg.showModal();
-}
-function rgIrPaso(p) {
-  rgPaso = p;
-  campo("rg-elegir").hidden = p !== "elegir"; campo("rg-revisar").hidden = p !== "revisar"; campo("rg-listo").hidden = p !== "listo";
-  campo("rg-coins-box").hidden = campo("rg-tienes").hidden = p !== "elegir";
-  campo("rg-cancelar").textContent = p === "revisar" ? ntx("Volver", "Back") : ntx("Cancelar", "Cancel");
-  campo("rg-cancelar").hidden = p === "listo";
-  rgBotones();
-}
-function rgBotones() {
-  const ok = campo("rg-ok"), hay = rgSel.size > 0 || rgCoins() > 0;
-  ok.textContent = rgPaso === "elegir" ? ntx("Revisar regalo", "Review gift") : rgPaso === "revisar" ? (rgEnviando ? ntx("Enviando…", "Sending…") : ntx("Enviar regalo", "Send gift")) : ntx("Listo", "Done");
-  ok.disabled = rgPaso === "elegir" ? !hay || rgCoins() > rgMonedas() : rgPaso === "revisar" ? rgEnviando : false;
-  const a = campo("rg-ayuda");
-  if (rgPaso === "elegir") {
-    a.classList.toggle("mal", rgCoins() > rgMonedas());
-    a.textContent = rgCoins() > rgMonedas() ? ntx("No tienes tantos Cowons.", "You don't have that many Cowons.") : ntx("Toca cartas o paquetes para añadirlos, o escribe una cantidad de Cowons.", "Tap cards or packs to add them, or type an amount of Cowons.");
-  } else if (rgPaso === "listo") { a.classList.remove("mal"); a.textContent = ""; }
-  campo("rg-tienes").innerHTML = `${ntx("Tienes", "You have")} ${fmtNum(rgMonedas())} <img src="${ICO_COWONS}" alt="Cowons">`;
-}
-function rgListaVisible() {
-  const tipo = campo("rg-tipo").value;
-  rgDlg.dataset.tipo = tipo;
-  if (tipo === "p") return rgPacks().slice().sort((a, b) => (b.obtenida || 0) - (a.obtenida || 0)).map(p => ({ clave: "p:" + p.codigo, tipo: "p", p }));
-  const [fi, fg, fe, fv] = ["rg-idol", "rg-grupo", "rg-era", "rg-evento"].map(id => campo(id).value.trim().toLowerCase());
-  const rz = campo("rg-rareza").value, orden = campo("rg-orden").value;
-  const fecha = c => Number(c[10] && c[10].obtenida) || 0;
-  const l = rgCartas().filter(c => (!fi || String(c[0]).toLowerCase().includes(fi)) && (!fg || String(c[1]).toLowerCase().includes(fg)) && (!fe || String(c[2] || "").toLowerCase().includes(fe)) && (!fv || String(c[8] || "").toLowerCase().includes(fv)) && (!rz || String(c[3]) === rz));
-  l.sort((x, y) => orden === "old" ? fecha(x) - fecha(y) : orden === "rareza" ? (y[3] - x[3]) || (fecha(y) - fecha(x)) : orden === "idol" ? String(x[0]).localeCompare(String(y[0])) || (fecha(y) - fecha(x)) : orden === "copia" ? (Number(x[4]) || 0) - (Number(y[4]) || 0) : fecha(y) - fecha(x));
-  return l.map(c => ({ clave: "c:" + c[10].codigo, tipo: "c", c }));
-}
-function rgTile(x) {
-  const b = document.createElement("button");
-  b.type = "button"; b.className = "fv-it" + (x.tipo === "p" ? " rg-pack" : ""); b.setAttribute("aria-pressed", rgSel.has(x.clave));
-  if (x.tipo === "c") {
-    const c = x.c, u = mini(c[7]);
-    b.style.setProperty("--a", c[5]); b.style.setProperty("--b", c[6]);
-    b.innerHTML = `<i${u ? ` style="background-image:url('${String(u).replace(/'/g, "%27")}')"` : ""}></i><span class="fv-n">#${apEsc(c[4])}</span><span class="fv-o">✓</span><b>${apEsc(c[0])}</b><small>${apEsc(c[1])}</small>`;
-  } else {
-    const { nombre, foto } = infoPack(x.p.tipo);
-    b.innerHTML = `<i${foto ? ` style="background-image:url('${String(foto).replace(/'/g, "%27")}')"` : ""}></i><span class="fv-o">✓</span><b>${apEsc(nombre)}</b><small>${apEsc(x.p.codigo)}</small>`;
-  }
-  b.addEventListener("click", () => {
-    if (rgSel.has(x.clave)) rgSel.delete(x.clave); else rgSel.set(x.clave, x);
-    b.setAttribute("aria-pressed", rgSel.has(x.clave));
-    rgCuenta();
-  });
-  return b;
-}
-var rgVisibles = [];
-function pintarRegalo(irA) {
-  if (typeof irA === "number") rgPag = irA;
-  const lista = rgListaVisible();
-  const POR = matchMedia("(max-width:700px)").matches ? 18 : 24;
-  const paginas = Math.max(1, Math.ceil(lista.length / POR)); rgPag = Math.min(paginas, Math.max(1, rgPag));
-  rgVisibles = lista.slice((rgPag - 1) * POR, rgPag * POR);
-  const items = rgVisibles.map(rgTile);
-  if (!items.length) {
-    const p = document.createElement("p"); p.className = "fv-vacio";
-    const tipo = campo("rg-tipo").value;
-    p.textContent = tipo === "p" ? ntx("No tienes paquetes para regalar.", "You don't have packs to give.") : rgCartas().length ? ntx("No encontré cartas con esos filtros.", "No cards match those filters.") : ntx("No tienes cartas para regalar.", "You don't have cards to give.");
-    items.push(p);
-  }
-  campo("rg-grid").replaceChildren(...items);
-  campo("rg-grid").scrollTop = 0;
-  rgDlg._total = lista.length;
-  armarPaginas(campo("rg-pag"), rgPag, paginas, pintarRegalo);
-  rgCuenta();
-}
-function rgCuenta() {
-  const tipo = campo("rg-tipo").value, n = rgDlg._total || 0;
-  const txt = tipo === "p" ? ntx(`${fmtNum(n)} paquetes que puedes regalar`, `${fmtNum(n)} packs you can give`) : ntx(`${fmtNum(n)} cartas que puedes regalar`, `${fmtNum(n)} cards you can give`);
-  campo("rg-cuenta").textContent = txt + (rgSel.size ? ntx(` · ${rgSel.size} elegidas`, ` · ${rgSel.size} picked`) : "");
-  campo("rg-quitar").disabled = !rgSel.size;
-  campo("rg-pagina").disabled = !rgVisibles.length || rgVisibles.every(x => rgSel.has(x.clave));
-  rgBotones();
-}
-for (const id of ["rg-idol", "rg-grupo", "rg-era", "rg-evento"]) campo(id).addEventListener("input", () => pintarRegalo(1));
-for (const id of ["rg-tipo", "rg-rareza", "rg-orden"]) campo(id).addEventListener("change", () => pintarRegalo(1));
-campo("rg-coins").addEventListener("input", () => rgBotones());
-campo("rg-pagina").addEventListener("click", () => { for (const x of rgVisibles) rgSel.set(x.clave, x); pintarRegalo(); });
-campo("rg-quitar").addEventListener("click", () => { rgSel.clear(); pintarRegalo(); });
-const cerrarRegalo = () => { if (!rgEnviando) rgDlg.close(); };
-campo("rg-x").addEventListener("click", cerrarRegalo);
-rgDlg.addEventListener("click", e => { if (e.target === rgDlg) cerrarRegalo(); });
-rgDlg.addEventListener("cancel", e => { if (rgEnviando) e.preventDefault(); });
-campo("rg-cancelar").addEventListener("click", () => { if (rgPaso === "revisar") { if (!rgEnviando) rgIrPaso("elegir"); } else cerrarRegalo(); });
-function rgPartes() {
-  const sel = [...rgSel.values()], nc = sel.filter(x => x.tipo === "c").length, np = sel.length - nc, m = rgCoins();
-  const p = [];
-  if (nc) p.push(ntx(`${fmtNum(nc)} carta${nc === 1 ? "" : "s"}`, `${fmtNum(nc)} card${nc === 1 ? "" : "s"}`));
-  if (np) p.push(ntx(`${fmtNum(np)} paquete${np === 1 ? "" : "s"}`, `${fmtNum(np)} pack${np === 1 ? "" : "s"}`));
-  if (m) p.push(`${fmtNum(m)} Cowons`);
-  return p.length > 1 ? p.slice(0, -1).join(", ") + ntx(" y ", " and ") + p.at(-1) : p[0] || "";
-}
-function rgRevisar() {
-  const sel = [...rgSel.values()], m = rgCoins();
-  campo("rg-resumen").innerHTML = ntx(`Vas a regalarle a <b>@${apEsc(rgPara.usuario)}</b>: ${apEsc(rgPartes())}.`, `You're giving <b>@${apEsc(rgPara.usuario)}</b>: ${apEsc(rgPartes())}.`);
-  const minis = sel.map(x => {
-    const d = document.createElement("div");
-    if (x.tipo === "c") { const u = mini(x.c[7]); d.className = "rg-mini"; d.style.setProperty("--a", x.c[5]); d.style.setProperty("--b", x.c[6]); if (u) d.style.backgroundImage = `url('${String(u).replace(/'/g, "%27")}')`; d.innerHTML = `<span>#${apEsc(x.c[4])}</span>`; d.setAttribute("aria-label", `${x.c[0]} #${x.c[4]}`); }
-    else { const { nombre, foto } = infoPack(x.p.tipo); d.className = "rg-mini rg-pack"; if (foto) d.style.backgroundImage = `url('${String(foto).replace(/'/g, "%27")}')`; d.setAttribute("aria-label", nombre); }
-    return d;
-  });
-  if (m) { const d = document.createElement("div"); d.className = "rg-mon"; d.innerHTML = `<img src="${ICO_COWONS}" alt=""><span>${fmtNum(m)}</span>`; minis.unshift(d); }
-  campo("rg-lista").replaceChildren(...minis);
-  campo("rg-ayuda").classList.remove("mal"); campo("rg-ayuda").textContent = "";
-  rgIrPaso("revisar");
-}
-async function rgEnviar() {
-  const sel = [...rgSel.values()], m = rgCoins();
-  const cartasR = sel.filter(x => x.tipo === "c").map(x => x.c[10].codigo), packsR = sel.filter(x => x.tipo === "p").map(x => x.p.codigo);
-  rgEnviando = true; rgBotones();
-  try {
-    let j;
-    if (enPrueba()) { await new Promise(ok => setTimeout(ok, 500)); j = { ok: true, coins: rgMonedas() - m }; }
-    else j = await apPost("/api/regalo", { para: String(rgPara.id), cartas: cartasR, packs: packsR, coins: m });
-    // se saca de lo tuyo al toque (después se vuelve a pedir al bot para quedar igual)
-    const fuera = new Set(cartasR);
-    for (let k = inventario.length - 1; k >= 0; k--) if (inventario[k][10] && fuera.has(inventario[k][10].codigo)) inventario.splice(k, 1);
-    if (window.misItems && misItems.packs) misItems.packs = misItems.packs.filter(p => !packsR.includes(p.codigo));
-    DEMO.monedas = j && typeof j.coins === "number" ? j.coins : rgMonedas() - m;
-    if (perfilYo) { perfilYo.coins = DEMO.monedas; if (Array.isArray(perfilYo.cartas)) perfilYo.cartas = perfilYo.cartas.filter(c => !fuera.has(c.codigo)); }
-    try { repintarTodo(); } catch {}
-    try { if (typeof pintarSesion === "function") pintarSesion(); } catch {}
-    campo("rg-listo-t").textContent = ntx("¡Regalo enviado!", "Gift sent!");
-    campo("rg-listo-p").textContent = ntx(`@${rgPara.usuario} ya tiene ${rgPartes()}.`, `@${rgPara.usuario} now has ${rgPartes()}.`);
-    rgEnviando = false; rgIrPaso("listo");
-    if (!enPrueba()) setTimeout(() => { try { cargarYo(true); } catch {} }, 600);
-  } catch (e) {
-    rgEnviando = false; rgBotones();
-    const a = campo("rg-ayuda"); a.classList.add("mal");
-    a.textContent = e && e.message && e.message !== "viejo" && !/^HTTP/.test(e.message) ? e.message : ntx("No se pudo mandar el regalo. Prueba de nuevo en un rato.", "Couldn't send the gift. Try again in a bit.");
-  }
-}
-campo("rg-ok").addEventListener("click", () => {
-  if (rgPaso === "elegir") rgRevisar();
-  else if (rgPaso === "revisar") rgEnviar();
-  else rgDlg.close();
-});
-// al salir de las membresías se olvida para quién era el regalo
-addEventListener("hashchange", () => { if (location.hash !== "#membresias" && regaloPara) { regaloPara = ""; campo("regalo-para").hidden = true; } 
+  campo("perfil-menu").hidden = true;
+  const link = location.origin + location.pathname + "?perfil=" + encodeURIComponent(otroPerfil.usuario) + "#perfil";
+  (navigator.clipboard ? navigator.clipboard.writeText(link) : Promise.reject()).then(() => { campo("perfil-msg").textContent = pt("copiado"); }, () => { campo("perfil-msg").textContent = link; });
 });
 campo("perfil-b2").addEventListener("click", () => {
   const s = sesionDiscord(), u = otroPerfil ? otroPerfil.usuario : s ? s.usuario : "";
@@ -1317,21 +1130,17 @@ async function pedirSegYa(id, tipo) {
     return gente;
   }
 }
-// lo que ya sabemos de una persona (nombre y foto) para mostrar su perfil al instante mientras llega el resto
-var perfilPista = new Map();
 function pintarSeg() {
   const f = campo("sg-filtro").value.trim().toLowerCase();
   const l = sgGente.filter(g => !f || String(g.usuario || "").toLowerCase().includes(f));
   campo("sg-msg").textContent = l.length ? "" : (sgGente.length ? ntx("Nadie con ese nombre.", "No one with that name.") : (sgTipo === "seguidores" ? ntx("Todavía no tiene seguidores.", "No followers yet.") : ntx("Todavía no sigue a nadie.", "Not following anyone yet.")));
-  // los primeros de la lista se piden enseguida (cuando tocás uno, ya está)
-  if (!f && !enPrueba()) setTimeout(() => { for (const g of l.slice(0, 12)) if (!g.soyYo) pedirPerfil(g.id, true); }, 150);
   campo("sg-lista").replaceChildren(...l.map(g => {
     const d = document.createElement("div");
     d.className = "sg-fila";
     const foto = g.avatar && /^https:\/\//.test(g.avatar) ? ` style="background-image:url('${String(fotoHD(g.avatar)).replace(/'/g, "%27")}')"` : "";
     d.innerHTML = `<button type="button" class="sg-quien"><i aria-hidden="true"${foto}></i><b>${apEsc(g.usuario || g.id)}</b></button>` +
       (g.soyYo ? "" : `<button type="button" class="sg-b${g.loSigo ? " si" : ""}">${g.loSigo ? ntx("Siguiendo", "Following") : ntx("Seguir", "Follow")}</button>`);
-    if (!g.soyYo) { precargarPerfil(d.querySelector(".sg-quien"), g.id); perfilPista.set(String(g.id), { usuario: g.usuario, avatar: g.avatar }); }
+    if (!g.soyYo) precargarPerfil(d.querySelector(".sg-quien"), g.id);
     d.querySelector(".sg-quien").addEventListener("click", () => {
       cerrarSeg();
       if (g.soyYo) { if (otroPerfil) campo("perfil-atras").click(); return; }
@@ -1356,8 +1165,6 @@ for (const id of ["pn-seg", "pn-sdos"]) {
   el.addEventListener("pointerenter", precargarSeg); el.addEventListener("touchstart", precargarSeg, { passive: true });
 }
 addEventListener("hashchange", () => { if (location.hash === "#perfil") setTimeout(precargarSeg, 900); });
-// cada vez que entrás al perfil arranca en la pestaña principal (donde pusiste tus cartas)
-addEventListener("hashchange", () => { if (location.hash === "#perfil" && perfilTab !== "cartas" && !(history.state && history.state.perfil)) { perfilTab = "cartas"; try { pintarRecientes(); } catch {} } });
 if (location.hash === "#perfil") setTimeout(precargarSeg, 1500);
 for (const b of document.querySelectorAll(".sg-tabs button")) b.addEventListener("click", () => cargarSeg(b.dataset.t));
 campo("sg-filtro").addEventListener("input", pintarSeg);
@@ -2171,12 +1978,6 @@ async function verOtroPerfil(q, desdeHistoria) {
   const qk = q.replace(/^@/, "").toLowerCase(), ya = perfilMemo.get(qk), yaL = perfilMemo.get("~" + qk);
   msg.textContent = (ya && ya.d) || (yaL && yaL.d) ? "" : tr("idx_buscando");
   verOtroPerfil.n = (verOtroPerfil.n || 0) + 1; const turno = verOtroPerfil.n;
-  // si todavía no llegó nada pero sabemos su nombre y foto (ej. desde tus seguidores), el perfil se abre ya mismo y se completa solo
-  const pista = !enPrueba() && !(ya && ya.d) && !(yaL && yaL.d) && perfilPista.get(qk);
-  if (pista) {
-    otroPerfil = { id: qk, usuario: pista.usuario || qk, nombre: pista.usuario || qk, avatar: pista.avatar, coins: 0, tinkets: 0, racha: 0, bio: "", favorita: null, ccFavorita: null, ccs: new Set(), cartas: [], web: {}, seguidores: 0, seguidos: 0, loSigo: false, meSigue: false, nCartas: 0, q, cargando: true };
-    perfilTab = "cartas"; scrollTo({ top: 0 }); try { pintarRecientes(); } catch {}
-  }
   try {
     let d;
     if (enPrueba()) { const p = datosPrueba(), sigo = (() => { try { return JSON.parse(localStorage.getItem("sigo_prueba") || "[]"); } catch { return []; } })(), qq = q.replace(/^@/, "");
@@ -2656,12 +2457,9 @@ function idCarta(d) {
 }
 // datos de cada copia (de ejemplo, siempre los mismos para la misma copia). CAMBIÁ ESTO por los datos reales del bot.
 // el circulito del dueño: su foto de Discord si la hay, si no la inicial con un color
-function iconoDueno(nombre, foto, id) {
+function iconoDueno(nombre, foto) {
   foto = fotoHD(foto);
-  // con id: primero la foto que la persona se puso en su perfil de la página; si no tiene, la de Discord abajo
-  const propia = id && /^\d{15,21}$/.test(String(id)) && !enPrueba() ? `url('${API}/api/foto/${id}?v=${Math.floor(Date.now() / 36e5)}') center/cover, ` : "";
-  const disc = foto && /^https:\/\/cdn\.discordapp\.com\//.test(foto) ? `url('${foto}') center/cover, ` : "";
-  const f = propia || disc ? `;background:${propia}${disc}var(--c);color:transparent` : "";
+  const f = foto && /^https:\/\/cdn\.discordapp\.com\//.test(foto) ? `;background:url('${foto}') center/cover, var(--c);color:transparent` : "";
   return `<i style="--c:${colorDe(nombre)}${f}" aria-hidden="true">${(nombre || "?")[0].toUpperCase()}</i>`;
 }
 function datosCopia(d) {
@@ -2696,7 +2494,7 @@ function pintarDetalle() {
   const quien = idHecha && DISENADORES[idHecha];
   const credito = String((quien && quien.nombre) || (d.meta && d.meta.credito) || prueba).replace(/^@/, "");
   const creditoId = idHecha || prueba;
-  if (credito) filas.push([tr("d_hecha"), `<a href="#perfil" class="dueno creador" data-perfil="${apEsc(creditoId)}">${iconoDueno(credito, (quien && quien.avatar) || (d.meta && d.meta.creditoAvatar), idHecha)}<span>${apEsc(credito)}</span></a>`]);
+  if (credito) filas.push([tr("d_hecha"), `<a href="#perfil" class="dueno creador" data-perfil="${apEsc(creditoId)}">${iconoDueno(credito, (quien && quien.avatar) || (d.meta && d.meta.creditoAvatar))}<span>${apEsc(credito)}</span></a>`]);
   campo("det-datos").innerHTML = filas.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("");
   // en la Búsqueda no se vende; a las copias de otros (si no son NFT) se les puede enviar una oferta
   const ajena = !!d.dueno && !d.tuya, oferta = ajena && !d.nft;
@@ -2717,7 +2515,7 @@ function pintarDetalle() {
       const k = d.clave, fechas = inventario.filter(x => claveInv(x) === k).map(x => x[10] && Number(x[10].obtenida)).filter(Boolean);
       if (fechas.length) filas.push([tr("d_primera"), new Date(Math.min(...fechas)).toLocaleDateString(idioma === "en" ? "en-GB" : "es-AR", { day: "2-digit", month: "2-digit", year: "numeric" })]);
     }
-    if (credito) filas.push([tr("d_hecha"), `<a href="#perfil" class="dueno creador" data-perfil="${apEsc(creditoId)}">${iconoDueno(credito, (quien && quien.avatar) || (d.meta && d.meta.creditoAvatar), idHecha)}<span>${apEsc(credito)}</span></a>`]);
+    if (credito) filas.push([tr("d_hecha"), `<a href="#perfil" class="dueno creador" data-perfil="${apEsc(creditoId)}">${iconoDueno(credito, (quien && quien.avatar) || (d.meta && d.meta.creditoAvatar))}<span>${apEsc(credito)}</span></a>`]);
     campo("det-datos").innerHTML = filas.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("");
     campo("det-pie").hidden = true; campo("det-fav").hidden = true;
     detalle.classList.add("mas"); pintarMas(); // los datos ya abiertos
@@ -2958,31 +2756,7 @@ const COLOR_BASE = "#d8f23c";
 const COMBINA = { "#ef4444": "#1e3a8a", "#f97316": "#6b21a8", "#fbbf24": "#6d28d9", "#d8f23c": "#1c3fb8", "#4ade80": "#1d4ed8", "#2dd4bf": "#6d28d9",
   "#38bdf8": "#be185d", "#3b82f6": "#9d174d", "#8b5cf6": "#be185d", "#d946ef": "#4338ca", "#f472b6": "#6d28d9" };
 function leerTema() { try { return JSON.parse(localStorage.getItem("tema") || "{}"); } catch { return {}; } }
-// tus ajustes (modo claro/oscuro, color e idioma) se guardan en el bot, así son iguales en la compu y en el celu
-function subirAjustes() {
-  clearTimeout(subirAjustes.t);
-  subirAjustes.t = setTimeout(() => {
-    const s = sesionDiscord(); if (!s || !s.tok || enPrueba()) return;
-    const t = leerTema(); let iT = 0; try { iT = Number(localStorage.getItem("idioma_t")) || 0; } catch {}
-    apPost("/api/perfil", { tema: { oscuro: t.oscuro !== false, color: t.color || "" }, temaT: t.t || Date.now(), idioma, idiomaT: iT || Date.now(), modo: t.oscuro === false ? "claro" : "oscuro" }).catch(() => {});
-  }, 700);
-}
-function bajarAjustes(w) {
-  if (!w || enPrueba()) return;
-  const t = leerTema(); let subir = false;
-  if (w.tema && (Number(w.temaT) || 0) > (Number(t.t) || 0)) {
-    const n = { ...t, oscuro: w.tema.oscuro !== false, color: w.tema.color || "", t: Number(w.temaT) };
-    if (!n.color) delete n.color;
-    try { localStorage.setItem("tema", JSON.stringify(n)); } catch {} aplicarTema(n);
-  } else if ((Number(t.t) || 0) > (Number(w.temaT) || 0) || (!w.tema && Object.keys(t).length)) subir = true;
-  let iT = 0; try { iT = Number(localStorage.getItem("idioma_t")) || 0; } catch {}
-  if ((w.idioma === "es" || w.idioma === "en") && (Number(w.idiomaT) || 0) > iT) {
-    if (w.idioma !== idioma) { idioma = w.idioma; try { localStorage.setItem("idioma", idioma); } catch {} aplicarIdioma(); }
-    try { localStorage.setItem("idioma_t", String(w.idiomaT)); } catch {}
-  } else if (iT > (Number(w.idiomaT) || 0) || (!w.idioma && (() => { try { return !!localStorage.getItem("idioma"); } catch { return false; } })())) subir = true;
-  if (subir) subirAjustes();
-}
-function guardarTema(cambio) { const t = { ...leerTema(), ...cambio, t: Date.now() }; subirAjustes(); try { localStorage.setItem("tema", JSON.stringify(t)); } catch {} aplicarTema(t); if ("oscuro" in cambio) { aplicarModoPerfil.mandado = false; try { aplicarModoPerfil(); } catch {} } }
+function guardarTema(cambio) { const t = { ...leerTema(), ...cambio }; try { localStorage.setItem("tema", JSON.stringify(t)); } catch {} aplicarTema(t); if ("oscuro" in cambio) { aplicarModoPerfil.mandado = false; try { aplicarModoPerfil(); } catch {} } }
 function aplicarTema(t = leerTema()) {
   const raiz = document.documentElement;
   const tuyo = /^#[0-9a-f]{6}$/i.test(t.color || "") ? t.color.toLowerCase() : COLOR_BASE;
@@ -3353,16 +3127,6 @@ async function cargarYo(forzar) {
     guardarGrande(clave, texto);
   } catch (e) { console.warn("API /api/yo:", e); if (!guardado) aplicarYo(null); }
 }
-// en el celu la pestaña queda abierta de fondo: cuando volvés a la página se traen tus datos de nuevo (lo que cambiaste en la compu aparece solo)
-function refrescarAlVolver() {
-  const s = sesionDiscord();
-  if (document.visibilityState !== "visible" || !modoReal || enPrueba() || !(s && s.tok)) return;
-  if (ultimoYo && Date.now() - ultimoYo.t < 20e3) return;
-  cargarYo(true).catch(() => {});
-}
-document.addEventListener("visibilitychange", refrescarAlVolver);
-addEventListener("pageshow", e => { if (e.persisted) refrescarAlVolver(); });
-addEventListener("focus", refrescarAlVolver);
 function aplicarYo(datos) {
   const s = sesionDiscord();
   inventario.length = 0;
@@ -3377,7 +3141,6 @@ function aplicarYo(datos) {
   DEMO.dueno = s ? s.usuario : "usuario";
   misItems = { packs: (datos && datos.items && datos.items.packs) || [], otros: (datos && datos.items && datos.items.otros) || [] };
   perfilYo = datos;
-  try { if (perfilYo) bajarAjustes(perfilYo.web); } catch {}
   if (perfilYo) {
     // tus favoritas salen del bot (así son las mismas en la compu y en el celu); lo guardado en este navegador es solo por si el bot no responde
     if (perfilYo.web && Array.isArray(perfilYo.web.favs) && (perfilYo.web.favs.length || !enPrueba())) guardarFavs(perfilYo.web.favs.slice(0, 30));
@@ -3782,18 +3545,6 @@ function tituloNft() {
   document.querySelector("#nft .nft-pagina").classList.toggle("solo-lista", !!otroNft); // la lista de otro va a lo ancho
   if (otroNft) campo("nft-msg").textContent = tr("nft_viendo", { q: otroNft.usuario });
 }
-// la NFT list de otra persona queda guardada un ratito: si ya se pidió (al abrir el menú ⋯), aparece al instante
-var nftMemo = new Map();
-function pedirNft(q) {
-  q = String(q || "").trim().replace(/^@/, "");
-  if (!q || enPrueba() || !(sesionDiscord() && sesionDiscord().tok)) return null;
-  const k = q.toLowerCase(), m = nftMemo.get(k);
-  if (m && Date.now() - m.t < 120e3) return m.p;
-  const p = api("/api/nft/" + encodeURIComponent(q), true);
-  nftMemo.set(k, { t: Date.now(), p });
-  p.catch(() => nftMemo.delete(k));
-  return p;
-}
 async function verOtroNft(q) {
   q = q.trim();
   const msg = campo("nft-msg");
@@ -3806,7 +3557,7 @@ async function verOtroNft(q) {
       const gs = [...new Set(catalogo.map(c => c[1]).filter(Boolean))], evs = [...new Set(catalogo.map(c => c[4]).filter(Boolean))];
       const idols = catalogo.filter(() => Math.random() < .15).map(c => c[0]);
       d = { id: "0", nombre: q.replace(/^@/, ""), avatar: null, nft: { groups: gs.filter(() => Math.random() < .2), idols: [...new Set(idols)].slice(0, 8), eras: [], eventos: evs.filter(() => Math.random() < .5) } };
-    } else d = await pedirNft(q);
+    } else d = await api("/api/nft/" + encodeURIComponent(q), true);
     otroNft = { id: d.id, nombre: d.nombre || d.usuario, usuario: d.usuario || d.nombre || q.replace(/^@/, ""), avatar: d.avatar, lista: nftDeListas(d.nft || {}) };
     campo("nft-buscar").value = "";
     pintarNft();
@@ -4015,8 +3766,8 @@ function aplicarIdioma() {
 }
 function cambiarIdioma(v) {
   idioma = v === "en" ? "en" : "es";
-  try { localStorage.setItem("idioma", idioma); localStorage.setItem("idioma_t", String(Date.now())); } catch {}
-  aplicarIdioma(); subirAjustes();
+  try { localStorage.setItem("idioma", idioma); } catch {}
+  aplicarIdioma();
 }
 aplicarIdioma();
 
