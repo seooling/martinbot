@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Martin Bot</title>
 <meta name="claude:search" content="Sitio web en español del bot de Discord Martin, para coleccionar e intercambiar cartas. Tiene comandos, perfil, inventario, índice de cartas, búsqueda y membresías, con un menú de cuenta para iniciar sesión con Discord. Estilo oscuro con acentos lima y azul.">
-<link rel="stylesheet" href="css/martin.css?v=2ac0b87360">
+<link rel="stylesheet" href="css/martin.css?v=684f3357a6">
 <script>
 // tema guardado (claro/oscuro y color) antes de dibujar la página, así no parpadea
 (function () {
@@ -19,6 +19,19 @@
 </head>
 <body>
 <dialog id="cc-ver" class="cc-ver" aria-label="CC"><button type="button" class="cv-x" aria-label="Cerrar">✕</button><img alt=""><div class="cv-info"><b></b><span></span><small></small></div></dialog>
+<dialog id="fv-dlg" class="fv-dlg" aria-labelledby="fv-t">
+  <div class="fv-cab"><h2 id="fv-t">Elige tus favoritas</h2><button type="button" class="fv-x" id="fv-x" aria-label="Cerrar">✕</button></div>
+  <div class="fv-filtros">
+    <label><span id="fv-l-idol">Idol</span><input id="fv-idol" maxlength="40" autocomplete="off" placeholder="Chaewon"></label>
+    <label><span id="fv-l-grupo">Grupo</span><input id="fv-grupo" maxlength="40" autocomplete="off" placeholder="LE SSERAFIM"></label>
+    <label><span id="fv-l-era">Era</span><input id="fv-era" maxlength="40" autocomplete="off" placeholder="Fearless"></label>
+    <label><span id="fv-l-rareza">Rareza</span><select id="fv-rareza"><option value="">Todas</option><option value="1">1</option><option value="2">2</option><option value="3">3</option></select></label>
+    <label><span id="fv-l-orden">Ordenar por</span><select id="fv-orden"><option value="new">Más recientes</option><option value="old">Más antiguas</option><option value="rareza">Mayor rareza</option><option value="az">A-Z</option></select></label>
+  </div>
+  <div class="fv-grid" id="fv-grid"></div>
+  <div class="fv-pie1"><small id="fv-cuenta"></small><div class="paginas" id="fv-pag" role="navigation" hidden></div><button type="button" class="fv-quitar" id="fv-quitar">Quitar selección</button></div>
+  <div class="fv-pie2"><small id="fv-ayuda">Elige hasta 8 cartas. Se muestran en el orden en que las eliges.</small><div class="fv-bts"><button type="button" id="fv-cancelar">Cancelar</button><button type="button" class="primario" id="fv-usar">Usar estas cartas</button></div></div>
+</dialog>
 <dialog id="abrir-pack" class="abrir-pack"><button type="button" class="ap-cerrar" aria-label="Cerrar">✕</button><div class="ap-cuerpo"></div></dialog>
 
 <div id="cajon-fondo" hidden></div>
@@ -132,7 +145,7 @@
         <div class="pe-cab"><b id="pe-t">Editar perfil</b><button type="button" id="pe-x" aria-label="Cerrar"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
         <div class="pe-tabs" id="pe-tabs" role="tablist"><button type="button" data-pe="perfil" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c.8-4 4-6 8-6s7.2 2 8 6"/></svg><span>Perfil</span></button><button type="button" data-pe="favs" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.8-5.2 2.8 1-5.8-4.3-4.1 5.9-.9z"/></svg><span>Favoritas</span></button></div>
         <div class="pe-cuerpo">
-        <div class="pe-foto" data-pe-sec="perfil"><i id="pe-foto-v" aria-hidden="true"></i><div class="pe-foto-d"><b id="pe-foto-t">Foto de perfil</b><small id="pe-foto-p">Usa la de Discord o sube otra.</small><div class="fila-b"><label for="pe-foto-f" id="pe-foto-subir">Cambiar foto</label><input type="file" id="pe-foto-f" accept="image/*" hidden><button type="button" id="pe-foto-dc">Usar la de Discord</button></div></div></div>
+        <div class="pe-foto" data-pe-sec="perfil"><i id="pe-foto-v" aria-hidden="true"></i><div class="pe-foto-d"><b id="pe-foto-t">Foto de perfil</b><small id="pe-foto-p">Usa la de Discord o sube otra (también GIF).</small><div class="fila-b"><label for="pe-foto-f" id="pe-foto-subir">Cambiar foto</label><input type="file" id="pe-foto-f" accept="image/*" hidden><button type="button" id="pe-foto-dc">Usar la de Discord</button></div></div></div>
         <label data-pe-sec="perfil"><span id="pe-bio-t">Bio</span><textarea id="pe-bio" maxlength="190" rows="3"></textarea></label>
         <small class="cuenta" id="pe-cuenta" data-pe-sec="perfil">0/190</small>
         <div class="pe-banner" data-pe-sec="perfil"><span id="pe-banner-t" style="font-size:14px;font-weight:700;color:var(--gris3)">Banner</span>
@@ -144,9 +157,10 @@
           <div hidden style="display:none"><b class="pe-sub" id="pe-acento-t">Color de tu perfil</b><small class="pe-colayuda" id="pe-acento-p">Cambia los botones y detalles de tu perfil. Lo ven todos.</small><div class="ig-colores" id="pe-acentos"></div></div>
         </div>
         <div class="pe-favs" data-pe-sec="favs" hidden>
-          <div class="pe-favs-cab"><input id="pe-fav-q" maxlength="40" autocomplete="off" placeholder="Buscar idol o grupo"><small id="pe-fav-n">0/7</small></div>
-          <small class="pe-favs-ayuda" id="pe-fav-ayuda">La primera es tu favorita del bot. Toca tus cartas para sumar hasta 7 más; se muestran en el orden en que las eliges.</small>
+          <div class="pe-favs-cab"><b id="pe-fav-tit">Tus favoritas</b><small id="pe-fav-n">0/8</small></div>
+          <small class="pe-favs-ayuda" id="pe-fav-ayuda">Se muestran en la primera pestaña de tu perfil (hasta 8). Tu favorita del bot va en la ⭐.</small>
           <div class="pe-favs-grid" id="pe-favs"></div>
+          <button type="button" class="pe-fav-elegir" id="pe-fav-elegir">Elegir cartas</button>
         </div>
         <div class="pe-descartar" id="pe-descartar" hidden><b id="pe-desc-t">¿Descartar los cambios?</b><span id="pe-desc-p">Tienes cambios sin guardar. Si sales ahora, se pierden.</span><div class="fila"><button type="button" id="pe-seguir">Seguir editando</button><button type="button" class="mal" id="pe-descartar-b">Descartar</button></div></div>
         <p class="nota" id="pe-nota" data-pe-sec="perfil">Tus cartas favoritas se eligen en la pestaña Favoritas.</p>
@@ -155,14 +169,8 @@
       </form>
       </div>
       <div class="ig-desc" id="perfil-desc" hidden>
-        <div class="ig-desc-cab"><b id="perfil-desc-t">Descubrir personas</b>
-          <form class="ig-buscar" id="perfil-buscar" autocomplete="off">
-            <input id="perfil-quien" maxlength="40" placeholder="Usuario o ID de Discord">
-            <button type="submit" id="perfil-ver">Ver</button>
-            <div class="ig-sug" id="perfil-sug" role="listbox" hidden></div>
-          </form>
-        </div>
-        <div class="ig-carr" id="perfil-carr"></div>
+        <div class="ig-desc-cab"><b id="perfil-desc-t">Sugerencias para ti</b><a href="#gente" class="ig-vertodo" id="perfil-ver-todo">Ver todo</a></div>
+        <div class="ig-carr-w"><button type="button" class="ig-flecha izq" id="carr-izq" aria-label="‹" hidden><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button><div class="ig-carr" id="perfil-carr"></div><button type="button" class="ig-flecha der" id="carr-der" aria-label="›" hidden><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button></div>
       </div>
       <small class="ig-msg" id="perfil-msg" role="status"></small>
     </div>
@@ -334,6 +342,22 @@
   </div>
 </main>
 
+<main class="vista" id="gente">
+  <div class="gn">
+    <div class="gn-cab"><button type="button" class="gn-atras" id="gente-atras" aria-label="Volver"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button><div><h2 id="gente-t">Descubrir</h2><p id="gente-p">Perfiles que la gente decoró. Mira los que te gusten y sigue a sus dueños.</p></div></div>
+    <div class="gn-yo" id="gente-yo" hidden><i id="gente-yo-f"></i><div><b id="gente-yo-t"></b><small id="gente-yo-p"></small></div><button type="button" id="gente-yo-b"></button></div>
+    <form class="gn-buscar" id="perfil-buscar" autocomplete="off">
+      <span class="gn-lupa" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></span>
+      <input id="perfil-quien" maxlength="40" placeholder="Usuario o ID de Discord" enterkeyhint="search">
+      <button type="submit" id="perfil-ver">Ver</button>
+      <div class="ig-sug" id="perfil-sug" role="listbox" hidden></div>
+    </form>
+    <div class="gn-barra"><div class="gn-tabs" id="gente-tabs" role="tablist"><button type="button" data-gt="parati"></button><button type="button" data-gt="populares"></button><button type="button" data-gt="nuevos"></button><button type="button" data-gt="siguiendo"></button></div><small class="gn-n" id="gente-n"></small></div>
+    <h3 class="gn-sub" id="gente-sub" hidden></h3>
+    <div class="gn-grid" id="gente-lista"></div>
+    <div class="paginas" id="gente-pag" role="navigation" hidden></div>
+  </div>
+</main>
 <main class="vista" id="membresias">
   <h2 data-i18n="a_title">Apoyar</h2>
   <div class="tabs" role="tablist" data-i18n-aria="a_tabs_aria">
@@ -406,7 +430,7 @@
       <h3 id="det-nombre"></h3>
       <p class="det-era" id="det-era"></p>
       <hr>
-      <div class="det-fila-chips"><div class="det-chips" id="det-chips"></div><button type="button" class="det-mas" id="det-mas" aria-expanded="false" aria-controls="det-datos"><span>Mostrar más</span> <i aria-hidden="true">⌄</i></button></div>
+      <div class="det-fila-chips"><div class="det-chips" id="det-chips"></div><button type="button" class="det-mas" id="det-mas" aria-expanded="false" aria-controls="det-datos"><span>Mostrar más</span><i aria-hidden="true"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></i></button></div>
       <dl class="det-datos" id="det-datos"></dl>
       <div class="det-pie" id="det-pie">
         <hr>
@@ -441,7 +465,7 @@
       <p data-i18n="pie_desc">Colecciona, intercambia y disfruta tus cartas favoritas.</p>
     </div>
     <div class="pie-cols">
-      <div><h5 data-i18n="g_col">COLECCIÓN</h5><a href="#inventario" data-i18n="o_inv">Inventario</a><a href="#ccs" data-i18n="o_ccs">CCs</a><a href="#index" data-i18n="o_idx">Index</a><a href="#buscar" data-i18n="aria_busq">Búsqueda</a></div>
+      <div><h5 data-i18n="g_col">COLECCIÓN</h5><a href="#inventario" data-i18n="o_inv">Inventario</a><a href="#ccs" data-i18n="o_ccs">CCs</a><a href="#index" data-i18n="o_idx">Index</a><a href="#gente" data-i18n="o_desc">Descubrir</a><a href="#buscar" data-i18n="aria_busq">Búsqueda</a></div>
       <div><h5 data-i18n="g_com">COMERCIO</h5><a href="#comandos" data-i18n="o_trade">Intercambios</a><a href="#comandos" data-i18n="o_market">Mercado</a></div>
       <div><h5 data-i18n="g_about">ACERCA DE</h5><a href="#comandos" data-i18n="c_title">Comandos</a><a href="#comandos" data-i18n="o_guide">Guía</a><a href="#membresias" data-i18n="o_support">Apoyar</a></div>
       <div><h5 data-i18n="g_discord">DISCORD</h5><a href="https://discord.gg/ewAfus74bg" target="_blank" rel="noopener" data-i18n="o_server">Servidor de soporte</a><a href="https://discord.com/oauth2/authorize?client_id=1470110318721237153&amp;scope=bot%20applications.commands" target="_blank" rel="noopener" data-i18n="o_invite">Invitar a Martin</a></div>
@@ -450,6 +474,6 @@
   <div class="pie-bajo"><span>© 2026 Martin Bot</span></div>
 </footer>
 
-<script src="js/martin.js?v=b186bdcaa2"></script>
+<script src="js/martin.js?v=432f479bbe"></script>
 </body>
 </html>

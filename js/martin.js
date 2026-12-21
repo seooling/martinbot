@@ -6,7 +6,7 @@ const TEXTOS = {
   pie_desc:["Colecciona, intercambia y disfruta tus cartas favoritas.","Collect, trade and enjoy your favorite cards."],
   aria_busq:["Búsqueda","Search"], txt_busq:[" Búsqueda"," Search"], aria_perfil:["Perfil","Profile"], aria_notis:["Notificaciones","Notifications"], aria_menu:["Menú","Menu"],
   m_col:["Colección","Collection"], m_com:["Comercio","Trade"], m_games:["Juegos","Games"], m_res:["Recursos","Resources"],
-  g_col:["COLECCIÓN","COLLECTION"], g_com:["COMERCIO","TRADE"], g_about:["ACERCA DE","ABOUT"], g_discord:["DISCORD","DISCORD"],
+  g_col:["COLECCIÓN","COLLECTION"], g_exp:["EXPLORAR","EXPLORE"], o_desc:["Descubrir","Discover"], g_com:["COMERCIO","TRADE"], g_about:["ACERCA DE","ABOUT"], g_discord:["DISCORD","DISCORD"],
   o_inv:["Inventario","Inventory"], o_ccs:["CCs","CCs"], o_idx:["Index","Index"], o_nft:["NFT","NFT"], u_nft:["NFT list","NFT list"], o_trade:["Intercambios","Trades"], o_market:["Mercado","Market"], o_guide:["Guía","Guide"], o_support:["Apoyar","Support"], o_server:["Servidor de soporte","Support server"], o_invite:["Invitar a Martin","Invite Martin"],
   h_welcome:["Bienvenido a","Welcome to"], h_desc:["Martin es un bot de Discord para coleccionar cartas, intercambiarlas con tus amigos y pasarla bien.","Martin is a Discord bot for collecting cards, trading them with your friends and having a good time."],
   n_cards:["Cartas","Cards"], n_servers:["Servidores","Servers"], n_players:["Jugadores","Players"], h_invite:["Añadir a Discord","Add to Discord"], h_cmds:["Ver comandos →","See commands →"],
@@ -119,7 +119,7 @@ for (let c = 0; c < 3; c++) {
 }
 function mostrar() {
   const id = location.hash.slice(1);
-  const ids = ["inicio", "comandos", "perfil", "inventario", "ccs", "index", "nft", "buscar", "membresias"];
+  const ids = ["inicio", "comandos", "perfil", "inventario", "ccs", "index", "nft", "buscar", "membresias", "gente"];
   const actual = ids.includes(id) ? id : "inicio";
   // al cambiar de sección, los filtros de la que dejaste vuelven a cero (así no quedan guardados)
   if (mostrar.antes && mostrar.antes !== actual) limpiarSeccion(mostrar.antes);
@@ -161,7 +161,8 @@ function limpiarSeccion(id) {
   } else if (id === "buscar") { if (cambio || pintarBusqueda.pag !== 1) pintarBusqueda(1); }
   else if (id === "perfil") {
     if (typeof otroPerfil !== "undefined" && otroPerfil) { otroPerfil = null; perfilTab = "cartas"; pintarRecientes(); }
-    campo("perfil-desc").hidden = true; campo("perfil-buscar-b").setAttribute("aria-expanded", "false"); campo("perfil-msg").textContent = "";
+    if (location.hash !== "#gente") { campo("perfil-desc").hidden = true; campo("perfil-buscar-b").setAttribute("aria-expanded", "false"); }
+    campo("perfil-msg").textContent = "";
     if (!campo("perfil-edit").hidden) { campo("perfil-edit").hidden = true; pintarRecientes(); }
   }
   else if (id === "nft") {
@@ -197,10 +198,10 @@ document.addEventListener("click", e => {
 // duplica cada columna para que el movimiento no se corte
 for (const col of muro.children) col.innerHTML += col.innerHTML + col.innerHTML + col.innerHTML;
 // ÍCONOS PROPIOS de Martin (dibujados para la página): trazo del color del texto + un detalle de tu color
-const ICO = {"drop": "<svg class=\"ic i-drop\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"7\" y=\"3\" width=\"10\" height=\"14\" rx=\"2.2\" transform=\"rotate(-10 12 10)\"/><path d=\"M5 20h3M10 21h4M16 20h3\"/><path class=\"ac\" d=\"M17.5 2.5l.7 1.6 1.6.7-1.6.7-.7 1.6-.7-1.6-1.6-.7 1.6-.7z\"/></svg>", "work": "<svg class=\"ic i-work\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"3\" y=\"7\" width=\"18\" height=\"13\" rx=\"2.5\"/><path d=\"M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7M3 12.5h18\"/><rect class=\"ac\" x=\"10.5\" y=\"11\" width=\"3\" height=\"3\" rx=\".8\"/></svg>", "spin": "<svg class=\"ic i-spin\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M20 12a8 8 0 1 1-2.3-5.6\"/><path d=\"M20 4v4.5h-4.5\"/><rect class=\"ac\" x=\"9.5\" y=\"8.5\" width=\"5\" height=\"7\" rx=\"1.2\"/></svg>", "daily": "<svg class=\"ic i-daily\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"4\"/><path d=\"M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4\"/><circle class=\"ac\" cx=\"12\" cy=\"12\" r=\"1.8\"/></svg>", "weekly": "<svg class=\"ic i-weekly\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"3.5\" y=\"5\" width=\"17\" height=\"15.5\" rx=\"2.5\"/><path d=\"M8 3v4M16 3v4M3.5 9.5h17\"/><path class=\"ac\" d=\"M12 11.6l1.2 2.4 2.6.4-1.9 1.8.5 2.6-2.4-1.3-2.4 1.3.5-2.6-1.9-1.8 2.6-.4z\"/></svg>", "inv": "<svg class=\"ic i-inv\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"8\" y=\"3\" width=\"11\" height=\"15\" rx=\"2.2\"/><path d=\"M5.5 6.5v11.5A2.5 2.5 0 0 0 8 20.5h8.5\"/><path class=\"ac\" d=\"M13.5 7.5l.8 1.7 1.7.8-1.7.8-.8 1.7-.8-1.7-1.7-.8 1.7-.8z\"/></svg>", "ccs": "<svg class=\"ic i-ccs\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"5\" y=\"3\" width=\"14\" height=\"18\" rx=\"2.5\"/><path d=\"M9 16.5h6\"/><path class=\"ac\" d=\"M12 6.3l1.4 2.9 3.1.4-2.3 2.2.6 3.1-2.8-1.5-2.8 1.5.6-3.1-2.3-2.2 3.1-.4z\"/></svg>", "idx": "<svg class=\"ic i-idx\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"3.5\" y=\"3.5\" width=\"7\" height=\"8\" rx=\"1.6\"/><rect x=\"13.5\" y=\"3.5\" width=\"7\" height=\"8\" rx=\"1.6\"/><rect x=\"3.5\" y=\"14\" width=\"7\" height=\"6.5\" rx=\"1.6\"/><rect class=\"ac\" x=\"13.5\" y=\"14\" width=\"7\" height=\"6.5\" rx=\"1.6\"/></svg>", "trade": "<svg class=\"ic i-trade\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 8h13l-3.5-3.5M20 16H7l3.5 3.5\"/><circle class=\"ac\" cx=\"19\" cy=\"8\" r=\"1.8\"/><circle class=\"ac\" cx=\"5\" cy=\"16\" r=\"1.8\"/></svg>", "market": "<svg class=\"ic i-market\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M3.5 12.2V4.5a1 1 0 0 1 1-1h7.7l8.6 8.6a1.5 1.5 0 0 1 0 2.1l-6.6 6.6a1.5 1.5 0 0 1-2.1 0z\"/><circle class=\"ac\" cx=\"8\" cy=\"8\" r=\"1.9\"/></svg>", "guide": "<svg class=\"ic i-guide\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 6.5C10 5 7 4.5 3.5 5v13.5c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5zM12 6.5V20\"/><path class=\"ac\" d=\"M15 8.5h3v1.6h-3z\"/></svg>", "support": "<svg class=\"ic i-support\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.4 4.3 4.3 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z\"/><path class=\"ac\" d=\"M12 10.8l.6 1.3 1.3.6-1.3.6-.6 1.3-.6-1.3-1.3-.6 1.3-.6z\"/></svg>", "server": "<svg class=\"ic i-server\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 5.5h16a1.5 1.5 0 0 1 1.5 1.5v9a1.5 1.5 0 0 1-1.5 1.5h-9l-4.5 3.5v-3.5H4A1.5 1.5 0 0 1 2.5 16V7A1.5 1.5 0 0 1 4 5.5z\"/><circle class=\"ac\" cx=\"8.5\" cy=\"11.5\" r=\"1.4\"/><circle class=\"ac\" cx=\"15.5\" cy=\"11.5\" r=\"1.4\"/></svg>", "invite": "<svg class=\"ic i-invite\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"10\" cy=\"8\" r=\"3.8\"/><path d=\"M3 20.5c.6-3.8 3.5-6 7-6 1.6 0 3 .4 4.2 1.2\"/><path class=\"ac-s\" d=\"M18.5 14.5v6M15.5 17.5h6\"/></svg>", "memb": "<svg class=\"ic i-memb\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 18.5h16l1-10-5 3.5L12 5l-4 7-5-3.5z\"/><circle class=\"ac\" cx=\"12\" cy=\"14.5\" r=\"1.6\"/></svg>", "perfil": "<svg class=\"ic i-perfil\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"9\"/><circle cx=\"12\" cy=\"10\" r=\"3\"/><path d=\"M6.5 18.3c1.2-2.2 3.2-3.3 5.5-3.3s4.3 1.1 5.5 3.3\"/><circle class=\"ac\" cx=\"12\" cy=\"10\" r=\"1\"/></svg>", "ajustes": "<svg class=\"ic i-ajustes\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 7h9M17 7h3M4 17h3M11 17h9M4 12h3M11 12h9\"/><circle cx=\"15\" cy=\"7\" r=\"2\"/><circle cx=\"9\" cy=\"17\" r=\"2\"/><circle class=\"ac\" cx=\"9\" cy=\"12\" r=\"2\"/></svg>", "tema": "<svg class=\"ic i-tema\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 3a9 9 0 1 0 0 18c1.2 0 1.8-.8 1.8-1.7 0-1.2-1-1.6-1-2.6 0-1 .8-1.7 1.8-1.7h2.2A4.2 4.2 0 0 0 21 10.8C21 6.5 17 3 12 3z\"/><circle class=\"ac\" cx=\"7.5\" cy=\"11\" r=\"1.4\"/><circle cx=\"10\" cy=\"7\" r=\"1.2\"/><circle cx=\"15\" cy=\"7.5\" r=\"1.2\"/></svg>", "regalo": "<svg class=\"ic i-regalo\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"3.5\" y=\"8.5\" width=\"17\" height=\"4\" rx=\"1\"/><path d=\"M5 12.5v7a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-7M12 8.5v12\"/><path class=\"ac\" d=\"M12 8.5C10.5 5 7.5 4.5 7.5 6.5s3 2 4.5 2zm0 0c1.5-3.5 4.5-4 4.5-2s-3 2-4.5 2z\"/></svg>", "chispa": "<svg class=\"ic i-chispa\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path class=\"ac\" d=\"M12 2.5c.6 4.8 2.7 6.9 7.5 7.5-4.8.6-6.9 2.7-7.5 7.5-.6-4.8-2.7-6.9-7.5-7.5 4.8-.6 6.9-2.7 7.5-7.5z\"/><path class=\"ac\" d=\"M19 16l.6 1.4 1.4.6-1.4.6-.6 1.4-.6-1.4-1.4-.6 1.4-.6z\"/></svg>", "nft": "<svg class=\"ic i-nft\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"5\" y=\"3\" width=\"14\" height=\"18\" rx=\"2.5\"/><path class=\"ac-s\" d=\"M9.5 9.5l5 5M14.5 9.5l-5 5\"/></svg>"};
+const ICO = {"desc": "<svg class=\"ic i-desc\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"8.5\"/><path class=\"ac\" d=\"M15.5 8.5l-2 5-5 2 2-5z\"/></svg>", "drop": "<svg class=\"ic i-drop\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"7\" y=\"3\" width=\"10\" height=\"14\" rx=\"2.2\" transform=\"rotate(-10 12 10)\"/><path d=\"M5 20h3M10 21h4M16 20h3\"/><path class=\"ac\" d=\"M17.5 2.5l.7 1.6 1.6.7-1.6.7-.7 1.6-.7-1.6-1.6-.7 1.6-.7z\"/></svg>", "work": "<svg class=\"ic i-work\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"3\" y=\"7\" width=\"18\" height=\"13\" rx=\"2.5\"/><path d=\"M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7M3 12.5h18\"/><rect class=\"ac\" x=\"10.5\" y=\"11\" width=\"3\" height=\"3\" rx=\".8\"/></svg>", "spin": "<svg class=\"ic i-spin\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M20 12a8 8 0 1 1-2.3-5.6\"/><path d=\"M20 4v4.5h-4.5\"/><rect class=\"ac\" x=\"9.5\" y=\"8.5\" width=\"5\" height=\"7\" rx=\"1.2\"/></svg>", "daily": "<svg class=\"ic i-daily\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"4\"/><path d=\"M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4\"/><circle class=\"ac\" cx=\"12\" cy=\"12\" r=\"1.8\"/></svg>", "weekly": "<svg class=\"ic i-weekly\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"3.5\" y=\"5\" width=\"17\" height=\"15.5\" rx=\"2.5\"/><path d=\"M8 3v4M16 3v4M3.5 9.5h17\"/><path class=\"ac\" d=\"M12 11.6l1.2 2.4 2.6.4-1.9 1.8.5 2.6-2.4-1.3-2.4 1.3.5-2.6-1.9-1.8 2.6-.4z\"/></svg>", "inv": "<svg class=\"ic i-inv\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"8\" y=\"3\" width=\"11\" height=\"15\" rx=\"2.2\"/><path d=\"M5.5 6.5v11.5A2.5 2.5 0 0 0 8 20.5h8.5\"/><path class=\"ac\" d=\"M13.5 7.5l.8 1.7 1.7.8-1.7.8-.8 1.7-.8-1.7-1.7-.8 1.7-.8z\"/></svg>", "ccs": "<svg class=\"ic i-ccs\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"5\" y=\"3\" width=\"14\" height=\"18\" rx=\"2.5\"/><path d=\"M9 16.5h6\"/><path class=\"ac\" d=\"M12 6.3l1.4 2.9 3.1.4-2.3 2.2.6 3.1-2.8-1.5-2.8 1.5.6-3.1-2.3-2.2 3.1-.4z\"/></svg>", "idx": "<svg class=\"ic i-idx\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"3.5\" y=\"3.5\" width=\"7\" height=\"8\" rx=\"1.6\"/><rect x=\"13.5\" y=\"3.5\" width=\"7\" height=\"8\" rx=\"1.6\"/><rect x=\"3.5\" y=\"14\" width=\"7\" height=\"6.5\" rx=\"1.6\"/><rect class=\"ac\" x=\"13.5\" y=\"14\" width=\"7\" height=\"6.5\" rx=\"1.6\"/></svg>", "trade": "<svg class=\"ic i-trade\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 8h13l-3.5-3.5M20 16H7l3.5 3.5\"/><circle class=\"ac\" cx=\"19\" cy=\"8\" r=\"1.8\"/><circle class=\"ac\" cx=\"5\" cy=\"16\" r=\"1.8\"/></svg>", "market": "<svg class=\"ic i-market\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M3.5 12.2V4.5a1 1 0 0 1 1-1h7.7l8.6 8.6a1.5 1.5 0 0 1 0 2.1l-6.6 6.6a1.5 1.5 0 0 1-2.1 0z\"/><circle class=\"ac\" cx=\"8\" cy=\"8\" r=\"1.9\"/></svg>", "guide": "<svg class=\"ic i-guide\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 6.5C10 5 7 4.5 3.5 5v13.5c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5zM12 6.5V20\"/><path class=\"ac\" d=\"M15 8.5h3v1.6h-3z\"/></svg>", "support": "<svg class=\"ic i-support\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.4 4.3 4.3 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z\"/><path class=\"ac\" d=\"M12 10.8l.6 1.3 1.3.6-1.3.6-.6 1.3-.6-1.3-1.3-.6 1.3-.6z\"/></svg>", "server": "<svg class=\"ic i-server\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 5.5h16a1.5 1.5 0 0 1 1.5 1.5v9a1.5 1.5 0 0 1-1.5 1.5h-9l-4.5 3.5v-3.5H4A1.5 1.5 0 0 1 2.5 16V7A1.5 1.5 0 0 1 4 5.5z\"/><circle class=\"ac\" cx=\"8.5\" cy=\"11.5\" r=\"1.4\"/><circle class=\"ac\" cx=\"15.5\" cy=\"11.5\" r=\"1.4\"/></svg>", "invite": "<svg class=\"ic i-invite\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"10\" cy=\"8\" r=\"3.8\"/><path d=\"M3 20.5c.6-3.8 3.5-6 7-6 1.6 0 3 .4 4.2 1.2\"/><path class=\"ac-s\" d=\"M18.5 14.5v6M15.5 17.5h6\"/></svg>", "memb": "<svg class=\"ic i-memb\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 18.5h16l1-10-5 3.5L12 5l-4 7-5-3.5z\"/><circle class=\"ac\" cx=\"12\" cy=\"14.5\" r=\"1.6\"/></svg>", "perfil": "<svg class=\"ic i-perfil\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"9\"/><circle cx=\"12\" cy=\"10\" r=\"3\"/><path d=\"M6.5 18.3c1.2-2.2 3.2-3.3 5.5-3.3s4.3 1.1 5.5 3.3\"/><circle class=\"ac\" cx=\"12\" cy=\"10\" r=\"1\"/></svg>", "ajustes": "<svg class=\"ic i-ajustes\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 7h9M17 7h3M4 17h3M11 17h9M4 12h3M11 12h9\"/><circle cx=\"15\" cy=\"7\" r=\"2\"/><circle cx=\"9\" cy=\"17\" r=\"2\"/><circle class=\"ac\" cx=\"9\" cy=\"12\" r=\"2\"/></svg>", "tema": "<svg class=\"ic i-tema\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 3a9 9 0 1 0 0 18c1.2 0 1.8-.8 1.8-1.7 0-1.2-1-1.6-1-2.6 0-1 .8-1.7 1.8-1.7h2.2A4.2 4.2 0 0 0 21 10.8C21 6.5 17 3 12 3z\"/><circle class=\"ac\" cx=\"7.5\" cy=\"11\" r=\"1.4\"/><circle cx=\"10\" cy=\"7\" r=\"1.2\"/><circle cx=\"15\" cy=\"7.5\" r=\"1.2\"/></svg>", "regalo": "<svg class=\"ic i-regalo\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"3.5\" y=\"8.5\" width=\"17\" height=\"4\" rx=\"1\"/><path d=\"M5 12.5v7a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-7M12 8.5v12\"/><path class=\"ac\" d=\"M12 8.5C10.5 5 7.5 4.5 7.5 6.5s3 2 4.5 2zm0 0c1.5-3.5 4.5-4 4.5-2s-3 2-4.5 2z\"/></svg>", "chispa": "<svg class=\"ic i-chispa\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path class=\"ac\" d=\"M12 2.5c.6 4.8 2.7 6.9 7.5 7.5-4.8.6-6.9 2.7-7.5 7.5-.6-4.8-2.7-6.9-7.5-7.5 4.8-.6 6.9-2.7 7.5-7.5z\"/><path class=\"ac\" d=\"M19 16l.6 1.4 1.4.6-1.4.6-.6 1.4-.6-1.4-1.4-.6 1.4-.6z\"/></svg>", "nft": "<svg class=\"ic i-nft\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"5\" y=\"3\" width=\"14\" height=\"18\" rx=\"2.5\"/><path class=\"ac-s\" d=\"M9.5 9.5l5 5M14.5 9.5l-5 5\"/></svg>"};
 // CAMBIÁ ESTO: menú de arriba → [título, [[grupo, [[icono, opción, link]]]]] (los nombres están en TEXTOS)
 const MENUS = [
-  ["m_col", [["g_col", [["inv", "o_inv", "#inventario"], ["ccs", "o_ccs", "#ccs"], ["idx", "o_idx", "#index"]]]]],
+  ["m_col", [["g_col", [["inv", "o_inv", "#inventario"], ["ccs", "o_ccs", "#ccs"], ["idx", "o_idx", "#index"]]], ["g_exp", [["desc", "o_desc", "#gente"]]]]],
   ["m_com", [["g_com", [["trade", "o_trade", "#comandos"], ["market", "o_market", "#comandos"]]]]],
   ["m_games", []],
   ["m_res", [["g_about", [["guide", "o_guide", "#comandos"], ["support", "o_support", "#membresias"]]],
@@ -707,7 +708,10 @@ function pintarRecientes() {
   campo("perfil-buscar-b").title = campo("perfil-buscar-b").ariaLabel = pt("buscar_t");
   campo("perfil-quien").placeholder = pt("buscar_ph");
   campo("perfil-ver").textContent = pt("ver");
-  campo("perfil-desc-t").textContent = pt("buscar_t");
+  campo("perfil-desc-t").textContent = ntx("Sugerencias para ti", "Suggested for you");
+  campo("perfil-ver-todo").textContent = ntx("Ver todo", "See all");
+  campo("gente-t").textContent = ntx("Descubrir", "Discover"); campo("gente-atras").ariaLabel = pt("atras");
+  campo("gente-p").textContent = ntx("Perfiles que la gente decoró. Mira los que te gusten y sigue a sus dueños.", "Profiles people decorated. Check the ones you like and follow their owners.");
   // arriba: números, racha, desde cuándo juega y la bio
   campo("pn-seg").textContent = fmtNum(datos && datos.seguidores);
   campo("pn-sdos").textContent = fmtNum(datos && datos.seguidos);
@@ -723,9 +727,9 @@ function pintarRecientes() {
   campo("perfil-bio").classList.toggle("vacia", !bio);
   // destacadas (circulitos): cowons, tinkets, racha, cartas y tus favoritas; al final "+" para agregar
   const iFav = favPrincipal(), cc = ccFavorita();
-  const extras = otro ? ((otro.web && otro.web.favs) || []).map(k => inv.findIndex(c => claveFavInv(c) === k)).filter(k => k >= 0 && k !== iFav).slice(0, FAVS_EXTRA) : favsPerfil().map(k => inventario.findIndex(c => claveFavInv(c) === k)).filter(k => k >= 0 && k !== iFav).slice(0, FAVS_EXTRA);
+  const extras = otro ? ((otro.web && otro.web.favs) || []).map(k => inv.findIndex(c => claveFavInv(c) === k)).filter(k => k >= 0).slice(0, FAVS_EXTRA) : favsPerfil().map(k => inventario.findIndex(c => claveFavInv(c) === k)).filter(k => k >= 0).slice(0, FAVS_EXTRA);
   // arriba (al lado de seguidores): cuántas favoritas tiene; el total de cartas ya está en las tarjetas de abajo
-  campo("pn-cartas").textContent = fmtNum((iFav >= 0 ? 1 : 0) + extras.length);
+  campo("pn-cartas").textContent = fmtNum(extras.length);
   campo("pn-cartas-t").textContent = ntx("favoritas", "favorites");
   const circulo = (clase, img, titulo, sub, alClick) => {
     const b = document.createElement("button");
@@ -789,11 +793,8 @@ function pintarRecientes() {
   campo("recientes").classList.toggle("es-ccs", perfilTab === "ccs");
   campo("recientes").classList.toggle("es-favs", perfilTab === "cartas");
   if (perfilTab === "cartas") {
-    // tus favoritas: 8 (dos filas de 4) y un botón para ver el resto
-    const todas = [...(iFav >= 0 ? [iFav] : []), ...extras];
-    const lim = matchMedia("(max-width:700px)").matches ? 9 : 8;
-    tiles = todas.slice(0, lim).map(tile);
-    if (iFav >= 0 && tiles[0]) { const m = document.createElement("span"); m.className = "fav-bot"; m.textContent = "★ Fav"; m.title = ntx("Tu favorita del bot", "Your bot favorite"); tiles[0].classList.add("es-fav-bot"); tiles[0].append(m); }
+    // las cartas que elegiste en la página (hasta 8); tu favorita del bot va en la ⭐ (vitrina)
+    tiles = extras.slice(0, FAVS_EXTRA).map(tile);
     vacio = otro ? pt("v_favs_otro") : pt("v_favs");
   }
   else if (perfilTab === "favs") { tiles = []; vacio = ""; }
@@ -868,9 +869,11 @@ function pintarNota(otro, datos) {
   colorBurbuja(b, (nota || can) && datos && datos.web ? datos.web.notaColor : "");
   b.hidden = !!otro && !nota && !can;
   if (can) b.innerHTML = htmlCancion(can, "nt-c") + (nota ? `<span class="nt-t">${apEsc(nota)}</span>` : ""); // como en IG: la canción arriba y el texto abajo
-  else b.textContent = nota || (otro ? "" : pt("nota_ph"));
+  else if (nota) b.innerHTML = `<span class="nt-t">${apEsc(nota)}</span>`; // hasta 3 renglones; el resto, tocándola
+  else b.textContent = otro ? "" : pt("nota_ph");
   b.title = otro ? "" : pt("nota_ph");
   if (can) requestAnimationFrame(() => marquesina(b.querySelector(".nt-c b")));
+  requestAnimationFrame(() => { const t = b.querySelector(".nt-t"); b.classList.toggle("larga", !!t && t.scrollHeight > t.clientHeight + 1); });
 }
 // el título de la canción va pasando (como en IG) si no entra; la foto queda quieta
 function marquesina(el) {
@@ -891,10 +894,11 @@ const embedSpotify = id => `<iframe class="sp-emb" src="https://open.spotify.com
 campo("perfil-nota").addEventListener("click", () => {
   if (otroPerfil) { // la nota de otra persona: si tiene canción, se abre para escucharla
     const w = otroPerfil.web || {};
-    if (!w.cancion) return;
+    const t = campo("perfil-nota").querySelector(".nt-t"), cortada = t && t.scrollHeight > t.clientHeight + 1;
+    if (!w.cancion && !cortada) return; // sin canción y entra entera: no hay nada más para ver
     campo("no-t").textContent = ntx("Nota de ", "Note from ") + (otroPerfil.nombre || otroPerfil.usuario || "");
     campo("no-txt").textContent = w.nota || "";
-    campo("no-emb").innerHTML = embedSpotify(w.cancion.id);
+    campo("no-emb").innerHTML = w.cancion ? embedSpotify(w.cancion.id) : "";
     campo("nota-oir").hidden = false;
     return;
   }
@@ -1249,6 +1253,12 @@ campo("pe-banner-sacar").addEventListener("click", () => { bannerNuevo = ""; pin
 campo("pe-foto-f").addEventListener("change", async e => {
   const f = e.target.files && e.target.files[0]; e.target.value = "";
   if (!f) return;
+  // GIF: se manda tal cual (si pasa por el canvas deja de moverse); el bot lo recorta a 400x400 y lo deja animado
+  if (f.type === "image/gif") {
+    if (f.size > 10 * 1024 * 1024) { campo("perfil-msg").textContent = ntx("Ese GIF es muy pesado: elige uno de 10 MB o menos.", "That GIF is too big: pick one of 10 MB or less."); return; }
+    try { fotoNueva = await new Promise((ok, mal) => { const r = new FileReader(); r.onload = () => ok(String(r.result)); r.onerror = mal; r.readAsDataURL(f); }); pintarVistaFoto(); } catch { campo("perfil-msg").textContent = pt("foto_mal"); }
+    return;
+  }
   try { fotoNueva = await fotoACuadrado(f); pintarVistaFoto(); } catch { campo("perfil-msg").textContent = pt("foto_mal"); }
 });
 campo("pe-foto-dc").addEventListener("click", () => { fotoNueva = ""; pintarVistaFoto(); });
@@ -1276,7 +1286,7 @@ function abrirEditar(abrir) {
   pintarColores();
   campo("pe-banner-t").textContent = pt("banner"); campo("pe-banner-subir").textContent = pt("subir"); campo("pe-banner-sacar").textContent = pt("sacar_b");
   bannerNuevo = undefined; pintarVistaBanner();
-  campo("pe-foto-t").textContent = ntx("Foto de perfil", "Profile photo"); campo("pe-foto-p").textContent = ntx("Usa la de Discord o sube otra.", "Use your Discord one or upload another.");
+  campo("pe-foto-t").textContent = ntx("Foto de perfil", "Profile photo"); campo("pe-foto-p").textContent = ntx("Usa la de Discord o sube otra (también GIF).", "Use your Discord one or upload another (GIFs too).");
   campo("pe-foto-subir").textContent = ntx("Cambiar foto", "Change photo"); campo("pe-foto-dc").textContent = ntx("Usar la de Discord", "Use Discord photo");
   fotoNueva = undefined; pintarVistaFoto();
   for (const b of campo("pe-tabs").querySelectorAll("button")) b.querySelector("span").textContent = { perfil: ntx("Perfil", "Profile"), colores: ntx("Colores", "Colors"), favs: ntx("Favoritas", "Favorites"), banner: "Banner" }[b.dataset.pe];
@@ -1286,53 +1296,106 @@ function abrirEditar(abrir) {
   campo("pe-descartar").hidden = true;
   campo("pe-x").ariaLabel = ntx("Cerrar", "Close");
   tabEditar("perfil");
-  favsEditar = favsPerfil().filter(f => { const k = favPrincipal(); return k < 0 || claveFavInv(inventario[k]) !== f; }).slice(0, FAVS_EXTRA); campo("pe-fav-q").value = "";
-  campo("pe-fav-q").placeholder = ntx("Buscar idol o grupo", "Search idol or group");
-  campo("pe-fav-ayuda").textContent = ntx("La primera es tu favorita del bot. Toca tus cartas para sumar hasta 7 más; se muestran en el orden en que las eliges.", "The first one is your bot favorite. Tap your cards to add up to 7 more; they show in the order you pick them.");
+  favsEditar = favsPerfil().slice(0, FAVS_EXTRA); 
+  campo("pe-fav-tit").textContent = ntx("Tus favoritas", "Your favorites"); campo("pe-fav-elegir").textContent = ntx("Elegir cartas", "Pick cards");
+  campo("pe-fav-ayuda").textContent = ntx("Se muestran en la primera pestaña de tu perfil (hasta 8). Tu favorita del bot va en la ⭐.", "They show on your profile's first tab (up to 8). Your bot favorite goes in the ⭐ tab.");
   editarAntes = { bio: campo("pe-bio").value, color: colorElegido, acento: acentoElegido || "", favs: favsEditar.join("|") };
   if (matchMedia("(hover:hover)").matches) setTimeout(() => campo("pe-bio").focus({ preventScroll: true }), 280);
 }
 // Favoritas: se eligen desde "Editar perfil" (antes era desde el botón de cada carta)
 var favsEditar = [];
-const FAVS_EXTRA = 7; // la 1.ª es la favorita del bot; estas son las extra de la página (8 en total)
+const FAVS_EXTRA = 8; // las que eliges en la página (1.ª pestaña del perfil); la favorita del bot va en la ⭐
+// en el editor: tu favorita del bot (fija) y las que elegiste; los huecos y el botón abren la ventana para elegir
+function miniFav(c, extra) {
+  const b = document.createElement(extra.tag || "button");
+  if (b.tagName === "BUTTON") b.type = "button";
+  b.className = "pe-fv " + (extra.clase || ""); b.style.setProperty("--a", c[5]); b.style.setProperty("--b", c[6]);
+  const u = mini(c[7]); if (u) b.style.backgroundImage = `url("${u}")`;
+  b.innerHTML = `<i>${extra.marca}</i><small>${apEsc(c[0])} · #${apEsc(c[4])}</small>`;
+  b.title = extra.title || (c[0] + " · " + c[1]);
+  return b;
+}
 function pintarFavsEditar() {
-  const q = campo("pe-fav-q").value.trim().toLowerCase(), elegidas = new Set(favsEditar);
-  const kBot = favPrincipal(), claveBot = kBot >= 0 ? claveFavInv(inventario[kBot]) : null;
-  const fuente = inventario.map((c, k) => k).filter(k => k !== kBot);
-  const sel = favsEditar.map(f => inventario.findIndex(c => claveFavInv(c) === f)).filter(k => k >= 0);
-  const resto = fuente.filter(k => !elegidas.has(claveFavInv(inventario[k])) && (!q || (inventario[k][0] + " " + inventario[k][1]).toLowerCase().includes(q)));
-  const MAX = 160, lista = [...sel.filter(k => !q || (inventario[k][0] + " " + inventario[k][1]).toLowerCase().includes(q)), ...resto.slice(0, MAX)];
+  const kBot = favPrincipal(), items = [];
+  favsEditar = favsEditar.filter(f => inventario.some(c => claveFavInv(c) === f));
   campo("pe-fav-n").textContent = favsEditar.length + "/" + FAVS_EXTRA;
-  const items = lista.map(k => {
-    const c = inventario[k], clave = claveFavInv(c), n = favsEditar.indexOf(clave);
+  favsEditar.forEach((f, n) => {
+    const b = miniFav(inventario.find(c => claveFavInv(c) === f), { marca: n + 1 });
+    b.setAttribute("aria-pressed", "true");
+    b.addEventListener("click", abrirElegirFavs);
+    items.push(b);
+  });
+  for (let n = favsEditar.length; n < FAVS_EXTRA; n++) {
     const b = document.createElement("button");
-    b.type = "button"; b.className = "pe-fv"; b.setAttribute("aria-pressed", n >= 0);
+    b.type = "button"; b.className = "pe-fv-vacio"; b.textContent = "+"; b.ariaLabel = ntx("Elegir cartas", "Pick cards");
+    b.addEventListener("click", abrirElegirFavs);
+    items.push(b);
+  }
+  campo("pe-favs").replaceChildren(...items);
+}
+campo("pe-fav-elegir").addEventListener("click", () => abrirElegirFavs());
+// ventana para elegir tus favoritas: filtros, páginas y el orden en que las eliges
+var fvSel = [], fvPag = 1;
+function abrirElegirFavs() {
+  const en = idioma === "en";
+  fvSel = favsEditar.slice(); fvPag = 1;
+  for (const id of ["fv-idol", "fv-grupo", "fv-era"]) campo(id).value = "";
+  campo("fv-rareza").value = ""; campo("fv-orden").value = "new";
+  campo("fv-t").textContent = ntx("Elige tus favoritas", "Pick your favorites");
+  campo("fv-l-grupo").textContent = ntx("Grupo", "Group"); campo("fv-l-rareza").textContent = ntx("Rareza", "Rarity"); campo("fv-l-orden").textContent = ntx("Ordenar por", "Sort by");
+  const o = campo("fv-orden").options; o[0].text = ntx("Más recientes", "Newest"); o[1].text = ntx("Más antiguas", "Oldest"); o[2].text = ntx("Mayor rareza", "Rarest"); o[3].text = "A-Z";
+  campo("fv-rareza").options[0].text = ntx("Todas", "All");
+  campo("fv-quitar").textContent = ntx("Quitar selección", "Clear selection");
+  campo("fv-cancelar").textContent = ntx("Cancelar", "Cancel"); campo("fv-usar").textContent = ntx("Usar estas cartas", "Use these cards");
+  campo("fv-x").ariaLabel = ntx("Cerrar", "Close");
+  pintarElegirFavs();
+  campo("fv-dlg").showModal();
+}
+function pintarElegirFavs(irA) {
+  if (typeof irA === "number") fvPag = irA;
+  const kBot = favPrincipal();
+  const [fi, fg, fe] = ["fv-idol", "fv-grupo", "fv-era"].map(id => campo(id).value.trim().toLowerCase());
+  const rz = campo("fv-rareza").value, orden = campo("fv-orden").value;
+  const fecha = c => Number(c[10] && c[10].obtenida) || 0;
+  const lista = inventario.map((c, k) => k).filter(k => { const c = inventario[k];
+    return (!fi || String(c[0]).toLowerCase().includes(fi)) && (!fg || String(c[1]).toLowerCase().includes(fg)) && (!fe || String(c[8] || c[2] || "").toLowerCase().includes(fe)) && (!rz || String(c[3]) === rz); });
+  lista.sort((a, b) => { const x = inventario[a], y = inventario[b];
+    return orden === "old" ? fecha(x) - fecha(y) : orden === "rareza" ? (y[3] - x[3]) || (fecha(y) - fecha(x)) : orden === "az" ? String(x[0]).localeCompare(String(y[0])) : fecha(y) - fecha(x); });
+  const POR = matchMedia("(max-width:700px)").matches ? 18 : 24;
+  const paginas = Math.max(1, Math.ceil(lista.length / POR)); fvPag = Math.min(paginas, Math.max(1, fvPag));
+  const items = lista.slice((fvPag - 1) * POR, fvPag * POR).map(k => {
+    const c = inventario[k], clave = claveFavInv(c), n = fvSel.indexOf(clave);
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "fv-it"; b.setAttribute("aria-pressed", n >= 0);
     b.style.setProperty("--a", c[5]); b.style.setProperty("--b", c[6]);
-    const u = mini(c[7]); if (u) b.style.backgroundImage = `url("${u}")`;
-    b.innerHTML = `<i>${n >= 0 ? n + (favPrincipal() >= 0 ? 2 : 1) : ""}</i><small>${apEsc(c[0])} · #${apEsc(c[4])}</small>`;
+    const u = mini(c[7]);
+    b.innerHTML = `<i${u ? ` style="background-image:url('${String(u).replace(/'/g, "%27")}')"` : ""}></i><span class="fv-n">#${apEsc(c[4])}</span><span class="fv-o">${n >= 0 ? n + 1 : ""}</span><b>${apEsc(c[0])}</b><small>${apEsc(c[1])}</small>`;
     b.title = c[0] + " · " + c[1];
     b.addEventListener("click", () => {
-      const i = favsEditar.indexOf(clave);
-      if (i >= 0) favsEditar.splice(i, 1);
-      else if (favsEditar.length < FAVS_EXTRA) favsEditar.push(clave);
-      else { campo("pe-fav-n").textContent = ntx("Máximo " + FAVS_EXTRA, "Max " + FAVS_EXTRA); return; }
-      pintarFavsEditar();
+      const i = fvSel.indexOf(clave);
+      if (i >= 0) fvSel.splice(i, 1);
+      else if (fvSel.length < FAVS_EXTRA) fvSel.push(clave);
+      else { campo("fv-ayuda").textContent = ntx(`Ya elegiste ${FAVS_EXTRA}: saca una para sumar otra.`, `You already picked ${FAVS_EXTRA}: remove one to add another.`); return; }
+      pintarElegirFavs();
     });
     return b;
   });
-  if (kBot >= 0 && !q) { // la del bot va primera y fija: se cambia desde el bot
-    const c = inventario[kBot], b = document.createElement("div");
-    b.className = "pe-fv pe-fv-bot"; b.style.setProperty("--a", c[5]); b.style.setProperty("--b", c[6]);
-    const u = mini(c[7]); if (u) b.style.backgroundImage = `url("${u}")`;
-    b.innerHTML = `<i>★ Fav</i><small>${apEsc(c[0])} · #${apEsc(c[4])}</small>`;
-    b.title = ntx("Tu favorita del bot (se cambia desde el bot)", "Your bot favorite (change it from the bot)");
-    items.unshift(b);
-  }
-  if (resto.length > MAX) { const m = document.createElement("p"); m.className = "pe-favs-mas"; m.textContent = ntx(`Y ${fmtNum(resto.length - MAX)} más: busca por idol o grupo para encontrarlas.`, `And ${fmtNum(resto.length - MAX)} more: search by idol or group.`); items.push(m); }
-  if (!lista.length) { const m = document.createElement("p"); m.className = "pe-favs-mas"; m.textContent = inventario.length ? ntx("No encontré cartas con ese nombre.", "No cards with that name.") : ntx("Todavía no tienes cartas.", "You don't have any cards yet."); items.push(m); }
-  campo("pe-favs").replaceChildren(...items);
+  if (!items.length) { const p = document.createElement("p"); p.className = "fv-vacio"; p.textContent = inventario.length ? ntx("No encontré cartas con esos filtros.", "No cards match those filters.") : ntx("Todavía no tienes cartas.", "You don't have any cards yet."); items.push(p); }
+  campo("fv-grid").replaceChildren(...items);
+  campo("fv-grid").scrollTop = 0;
+  campo("fv-cuenta").textContent = ntx(`${fmtNum(lista.length)} cartas tuyas · ${fvSel.length}/${FAVS_EXTRA} elegidas`, `${fmtNum(lista.length)} of your cards · ${fvSel.length}/${FAVS_EXTRA} picked`);
+  campo("fv-ayuda").textContent = ntx(`Elige hasta ${FAVS_EXTRA} cartas. Se muestran en el orden en que las eliges.`, `Pick up to ${FAVS_EXTRA} cards. They show in the order you pick them.`);
+  campo("fv-quitar").disabled = !fvSel.length;
+  armarPaginas(campo("fv-pag"), fvPag, paginas, pintarElegirFavs);
 }
-campo("pe-fav-q").addEventListener("input", pintarFavsEditar);
+for (const id of ["fv-idol", "fv-grupo", "fv-era"]) campo(id).addEventListener("input", () => pintarElegirFavs(1));
+for (const id of ["fv-rareza", "fv-orden"]) campo(id).addEventListener("change", () => pintarElegirFavs(1));
+campo("fv-quitar").addEventListener("click", () => { fvSel = []; pintarElegirFavs(); });
+const cerrarFv = () => campo("fv-dlg").close();
+campo("fv-x").addEventListener("click", cerrarFv);
+campo("fv-cancelar").addEventListener("click", cerrarFv);
+campo("fv-dlg").addEventListener("click", e => { if (e.target === campo("fv-dlg")) cerrarFv(); });
+campo("fv-usar").addEventListener("click", () => { favsEditar = fvSel.slice(); cerrarFv(); pintarFavsEditar(); });
 function tabEditar(t) {
   if (t === "favs") pintarFavsEditar();
   for (const b of campo("pe-tabs").querySelectorAll("button")) b.setAttribute("aria-pressed", b.dataset.pe === t);
@@ -1420,9 +1483,9 @@ function guardarPerfilWeb(cambios, callado) {
     apPost("/api/perfil", cuerpo)
       .then(j => { if (j && j.web && "bannerV" in j.web) { perfilYo.web.bannerV = j.web.bannerV; pintarRecientes(); }
         if (j && j.web && "fotoV" in j.web) { perfilYo.web.fotoV = j.web.fotoV; fotoRecienSubida = ""; pintarSesion(); pintarRecientes(); }
-        else if ("foto" in cuerpo && !callado) { msg.textContent = ntx("La foto no se guardó: el bot todavía no tiene la versión nueva (falta actualizar webapi.js).", "Photo not saved: the bot needs the new webapi.js."); return; } if (!callado) msg.textContent = pt("guardado"); })
+        else if ("foto" in cuerpo && !callado) { msg.textContent = ntx("La foto no se guardó: el bot todavía no tiene la versión nueva (falta actualizar webapi.js).", "Photo not saved: the bot needs the new webapi.js."); return; } if (!callado) msg.textContent = ""; })
       .catch(e => { console.warn("API /api/perfil:", e); msg.textContent = pt("no_guardo"); });
-  } else if (!callado) msg.textContent = pt("guardado");
+  } else if (!callado) msg.textContent = "";
 }
 // el link "Editar perfil" del menú de tu cuenta abre directo el editor
 for (const a of document.querySelectorAll('a[data-i18n="u_editar"]')) a.addEventListener("click", () => setTimeout(() => { if (!otroPerfil) abrirEditar(true); }, 120));
@@ -1439,28 +1502,193 @@ function pintarJugadores() {
     const c = document.createElement("div");
     c.className = "ig-p";
     // abajo del nombre, como en IG: "Seguido por X + N más", "Te sigue" o la cantidad de cartas
-    const sub = x.comunNombre ? ntx("Seguido por ", "Followed by ") + apEsc(x.comunNombre) + (x.comun > 1 ? ntx(` + ${x.comun - 1} más`, ` + ${x.comun - 1} more`) : "")
-      : x.teSigue ? ntx("Te sigue", "Follows you") : x.cartas != null ? pt("cartas_n").replace("{n}", fmtNum(x.cartas)) : ntx("Sugerencia para ti", "Suggested for you");
+    const sub = subJug(x);
     c.innerHTML = `<button type="button" class="x" aria-label="✕">✕</button><button type="button" class="quien"><i${x.avatar ? ` style="background-image:url('${String(x.avatar).replace(/'/g, "%27")}')"` : ""}></i>` +
       `<b>${apEsc(x.usuario)}</b><small>${sub}</small></button><button type="button" class="ver${x.loSigo ? " si" : ""}">${x.loSigo ? pt("siguiendo") : x.teSigue ? pt("seguir_tb") : pt("seguir")}</button>`;
     c.querySelector(".quien").addEventListener("click", () => verOtroPerfil(enPrueba() ? x.usuario : x.id));
-    c.querySelector(".ver").addEventListener("click", async () => {
-      const quiere = !x.loSigo; x.loSigo = quiere; pintarJugadores();
-      if (perfilYo && !otroPerfil) { perfilYo.seguidos = Math.max(0, (perfilYo.seguidos || 0) + (quiere ? 1 : -1)); pintarRecientes(); }
-      for (const [, m] of perfilMemo) if (m.d && m.d.id === x.id) m.d.loSigo = quiere;
-      if (enPrueba()) return;
-      try { await apPost("/api/seguir", { id: x.id, seguir: quiere }); }
-      catch (e) { x.loSigo = !quiere; pintarJugadores(); campo("perfil-msg").textContent = pt("no_seguir"); }
-    });
+    c.querySelector(".ver").addEventListener("click", () => seguirJug(x));
     precargarPerfil(c, x.id);
-    c.querySelector(".x").addEventListener("click", () => { const f = ocultosJug(); f.add(x.id); try { localStorage.setItem("jug_ocultos", JSON.stringify([...f].slice(-200))); } catch {} pintarJugadores(); });
+    c.querySelector(".x").addEventListener("click", () => ocultarJug(x));
     return c;
   }));
+  flechasCarr();
 }
+// abajo del nombre, como en IG: "Seguido por X + N más", "Te sigue" o la cantidad de cartas
+function subJug(x) {
+  return x.comunNombre ? ntx("Seguido por ", "Followed by ") + apEsc(x.comunNombre) + (x.comun > 1 ? ntx(` + ${x.comun - 1} más`, ` + ${x.comun - 1} more`) : "")
+    : x.teSigue ? ntx("Te sigue", "Follows you") : x.cartas != null ? pt("cartas_n").replace("{n}", fmtNum(x.cartas))
+    : x.nombre && x.nombre !== x.usuario ? apEsc(x.nombre) : ntx("Sugerencia para ti", "Suggested for you");
+}
+// seguir / dejar de seguir desde las tarjetas o desde "Ver todo" (se actualiza en los dos lados)
+async function seguirJug(x) {
+  const quiere = !x.loSigo, iguales = () => [x, ...[...(jugadores || []), ...buscarUlt, ...[...genteDatos.values()].flatMap(m => (m.d && m.d.perfiles) || [])].filter(j => j !== x && j.id === x.id)];
+  for (const j of iguales()) { j.loSigo = quiere; if (j.seguidores != null) j.seguidores = Math.max(0, j.seguidores + (quiere ? 1 : -1)); }
+  for (const k of [...genteDatos.keys()]) if (k.startsWith("siguiendo:")) genteDatos.delete(k);
+  pintarJugadores(); pintarGente();
+  if (perfilYo && !otroPerfil) { perfilYo.seguidos = Math.max(0, (perfilYo.seguidos || 0) + (quiere ? 1 : -1)); pintarRecientes(); }
+  for (const [, m] of perfilMemo) if (m.d && m.d.id === x.id) m.d.loSigo = quiere;
+  if (enPrueba()) return;
+  try { await apPost("/api/seguir", { id: x.id, seguir: quiere }); }
+  catch (e) { for (const j of iguales()) { j.loSigo = !quiere; if (j.seguidores != null) j.seguidores = Math.max(0, j.seguidores + (quiere ? -1 : 1)); } pintarJugadores(); pintarGente(); campo("perfil-msg").textContent = campo("gente-sub").dataset.err = pt("no_seguir"); pintarGente(); }
+}
+function ocultarJug(x) {
+  const f = ocultosJug(); f.add(x.id);
+  try { localStorage.setItem("jug_ocultos", JSON.stringify([...f].slice(-200))); } catch {}
+  pintarJugadores(); pintarGente();
+}
+// flechas del carrusel (en compu): aparecen solo si hay más tarjetas para ese lado
+function flechasCarr() {
+  const c = campo("perfil-carr"), izq = campo("carr-izq"), der = campo("carr-der");
+  izq.hidden = c.scrollLeft < 8;
+  der.hidden = c.scrollLeft + c.clientWidth >= c.scrollWidth - 8;
+}
+campo("perfil-carr").addEventListener("scroll", () => flechasCarr(), { passive: true });
+addEventListener("resize", () => { if (!campo("perfil-desc").hidden) flechasCarr(); });
+for (const [id, lado] of [["carr-izq", -1], ["carr-der", 1]]) campo(id).addEventListener("click", () => {
+  const c = campo("perfil-carr");
+  c.scrollBy({ left: lado * Math.max(160, c.clientWidth - 120), behavior: "smooth" });
+});
+// DESCUBRIR (Colección → Explorar, y el "Ver todo" de las sugerencias): pestañas Para ti / Populares / Nuevos / Siguiendo,
+// tarjetas con banner, foto, nota, bio y números, y un buscador arriba
+var genteAtras = false, genteTab = "populares", gentePag = 1;
+const genteDatos = new Map(); // "pestaña:página" → { t, d }
+const GENTE_POR = 12;
+const GENTE_TABS = { parati: ["Para ti", "For you"], populares: ["Populares", "Popular"], nuevos: ["Nuevos", "New"], siguiendo: ["Siguiendo", "Following"] };
+function genteDemo(tab, pag) {
+  const bios = ["coleccionista de CORTIS ✿ cambio duplicados", "lf: martin 3★ · dm abierto", "", "todo por james 🖤", "solo eras viejas, pregunten", "nuevo en el bot :)", "checklist de juhoon casi lista", ""];
+  let l = DUENOS.map((u, k) => ({ id: "p" + k, usuario: u, nombre: u, avatar: null, bio: bios[k], bannerV: null, nota: k % 3 === 0 ? ntx("buscando a martin", "looking for martin") : "", color: ["#d8f23c", "#8fd3ff", "#ff9bd2", "#b99bff"][k % 4], seguidores: [320, 210, 180, 150, 96, 60, 41, 12][k], seguidos: 20 + k, cartas: 40 + ((k * 389) % 1900), loSigo: k === 1 }));
+  if (tab === "nuevos") l = l.slice().reverse();
+  if (tab === "siguiendo") l = l.filter(x => x.loSigo);
+  return { total: l.length, pag: 1, paginas: 1, perfiles: l, decorados: l.length, yoDecorado: true };
+}
+async function cargarGenteTab() {
+  if (genteTab === "parati") { cargarJugadores(); pintarGente(); return; }
+  const k = genteTab + ":" + gentePag, m = genteDatos.get(k);
+  if (m && m.t && Date.now() - m.t < 60e3) { pintarGente(); return; }
+  if (!m) pintarGente();
+  const tab = genteTab, pag = gentePag;
+  try {
+    const d = enPrueba() ? genteDemo(tab, pag) : await api(`/api/descubrir?orden=${tab}&pag=${pag}`, true);
+    genteDatos.set(k, { t: Date.now(), d });
+  } catch (e) { console.warn("API /api/descubrir:", e); if (!m) genteDatos.set(k, { t: 0, d: { error: true, perfiles: [] } }); }
+  if (genteTab === tab && gentePag === pag) pintarGente();
+}
+function tarjetaGente(x, conX) {
+  const c = document.createElement("article");
+  c.className = "gn-c";
+  const col = /^#[0-9a-f]{3,8}$/i.test(x.color || "") ? x.color : "";
+  if (col) c.style.setProperty("--gc", col);
+  const ban = x.bannerV && !enPrueba() ? `${API}/api/banner/${x.id}?v=${x.bannerV}` : "";
+  const sub = x.comunNombre || x.teSigue ? subJug(x) : x.nombre && x.nombre !== x.usuario ? apEsc(x.nombre) : x.cartas != null || x.seguidores != null ? "" : subJug(x);
+  const nums = [x.seguidores != null ? `<span><b>${fmtNum(x.seguidores)}</b> ${x.seguidores === 1 ? ntx("seguidor", "follower") : pt("seguidores")}</span>` : "",
+    x.cartas != null ? `<span><b>${fmtNum(x.cartas)}</b> ${x.cartas === 1 ? ntx("carta", "card") : ntx("cartas", "cards")}</span>` : ""].join("");
+  c.innerHTML = `<div class="gn-ban"${ban ? ` style="background-image:url('${ban}')"` : ""}></div>` + (conX ? `<button type="button" class="x" aria-label="✕">✕</button>` : "") +
+    `<i class="gn-av"${x.avatar ? ` style="background-image:url('${String(x.avatar).replace(/'/g, "%27")}')"` : ""}></i>` +
+    `<b class="gn-u">${apEsc(x.usuario)}</b>` + (sub ? `<small class="gn-s">${sub}</small>` : "") +
+    (x.nota ? `<span class="gn-nota">${apEsc(x.nota)}</span>` : "") +
+    (x.bio ? `<p class="gn-bio">${apEsc(x.bio)}</p>` : "") +
+    (nums ? `<div class="gn-num">${nums}</div>` : "") +
+    `<button type="button" class="ver${x.loSigo ? " si" : ""}">${x.loSigo ? pt("siguiendo") : x.teSigue ? pt("seguir_tb") : pt("seguir")}</button>`;
+  c.addEventListener("click", e => { if (!e.target.closest("button")) abrirDesdeGente(enPrueba() ? x.usuario : x.id); });
+  c.querySelector(".ver").addEventListener("click", () => seguirJug(x));
+  const xb = c.querySelector(".x"); if (xb) xb.addEventListener("click", () => ocultarJug(x));
+  precargarPerfil(c, x.id);
+  return c;
+}
+function pintarGente() {
+  const caja = campo("gente-lista");
+  if (!caja || location.hash !== "#gente") return;
+  const q = campo("perfil-quien").value.trim().replace(/^@/, "");
+  const err = campo("gente-sub").dataset.err || ""; delete campo("gente-sub").dataset.err;
+  const s = sesionDiscord();
+  const noYo = x => !(s && (x.id === s.id || x.usuario === s.usuario));
+  // pestañas
+  for (const b of campo("gente-tabs").children) { b.textContent = ntx(...GENTE_TABS[b.dataset.gt]); b.setAttribute("aria-pressed", !q && b.dataset.gt === genteTab); }
+  campo("gente-tabs").classList.toggle("buscando", !!q);
+  // tu perfil: si ya aparece o qué falta para aparecer
+  const w = (perfilYo && perfilYo.web) || {}, m0 = genteDatos.get(genteTab + ":" + gentePag);
+  if (m0 && m0.d && m0.d.yoDecorado) pintarGente.deco = true;
+  const deco = !!(w.bannerV || w.fotoV || w.bio || w.color || (w.favs || []).length || pintarGente.deco);
+  campo("gente-yo").hidden = !s;
+  if (s) {
+    campo("gente-yo-f").style.backgroundImage = avatarDiscord(s);
+    campo("gente-yo-t").textContent = deco ? ntx("Tu perfil está en Descubrir", "Your profile is in Discover") : ntx("Tu perfil todavía no aparece", "Your profile isn't showing yet");
+    campo("gente-yo-p").textContent = deco ? ntx("Otras personas pueden encontrarte aquí y seguirte. Cámbialo cuando quieras.", "Other people can find you here and follow you. Change it anytime.")
+      : ntx("Ponle foto, banner, bio o favoritas para que la gente te encuentre.", "Add a photo, banner, bio or favorites so people can find you.");
+    campo("gente-yo-b").textContent = deco ? ntx("Mi perfil", "My profile") : ntx("Editar perfil", "Edit profile");
+    campo("gente-yo-b").dataset.editar = deco ? "" : "1";
+  }
+  const sub = campo("gente-sub"), pag = campo("gente-pag"), n = campo("gente-n");
+  sub.hidden = !q && !err; sub.textContent = err || ntx("Resultados", "Results");
+  let lista, total = 1, txtN = "";
+  const vacio = t => { caja.innerHTML = `<p class="vacio">${t}</p>`; };
+  if (q) {
+    lista = buscarUlt.map(x => (jugadores || []).find(j => j.id === x.id) || x).filter(noYo);
+    pag.hidden = true;
+    n.textContent = "";
+    if (!lista.length) return vacio(ntx("No encontré a nadie con ese nombre. Toca Ver para buscarlo igual (sirve el ID de Discord).", "Nobody found with that name. Tap See to search anyway (a Discord ID works too)."));
+    return caja.replaceChildren(...lista.map(x => tarjetaGente(x, false)));
+  }
+  if (genteTab === "parati") {
+    if (!jugadores) { n.textContent = ""; pag.hidden = true; return vacio(pt("cargando")); }
+    const fuera = ocultosJug();
+    const todos = jugadores.filter(x => !fuera.has(x.id) && noYo(x));
+    total = Math.max(1, Math.ceil(todos.length / GENTE_POR)); gentePag = Math.min(gentePag, total);
+    lista = todos.slice((gentePag - 1) * GENTE_POR, gentePag * GENTE_POR);
+    txtN = todos.length ? ntx(`${fmtNum(todos.length)} sugerencias`, `${fmtNum(todos.length)} suggestions`) : "";
+    if (!todos.length) { n.textContent = ""; pag.hidden = true; return vacio(pt("sin_gente")); }
+  } else {
+    const m = genteDatos.get(genteTab + ":" + gentePag);
+    if (!m) { n.textContent = ""; pag.hidden = true; return vacio(pt("cargando")); }
+    const d = m.d;
+    if (d.error) { n.textContent = ""; pag.hidden = true; return vacio(enPrueba() ? pt("cargando") : ntx("No pude cargar Descubrir. Si el bot está prendido, falta pegarle el webapi.js nuevo.", "Couldn't load Discover. If the bot is on, it needs the new webapi.js.")); }
+    lista = (d.perfiles || []).filter(noYo);
+    total = d.paginas || 1;
+    txtN = genteTab === "siguiendo" ? ntx(`${fmtNum(d.total || 0)} seguidos`, `${fmtNum(d.total || 0)} following`) : ntx(`${fmtNum(d.decorados || 0)} perfiles`, `${fmtNum(d.decorados || 0)} profiles`);
+    if (!lista.length) { n.textContent = txtN; pag.hidden = true;
+      return vacio(genteTab === "siguiendo" ? (s ? ntx("Todavía no sigues a nadie. Mira Populares o Para ti.", "You don't follow anyone yet. Check Popular or For you.") : ntx("Inicia sesión para ver a quién sigues.", "Log in to see who you follow."))
+        : ntx("Todavía no hay perfiles decorados. ¡Decora el tuyo y sé el primero!", "No decorated profiles yet. Decorate yours and be the first!")); }
+  }
+  n.textContent = txtN;
+  caja.replaceChildren(...lista.map(x => tarjetaGente(x, genteTab === "parati")));
+  armarPaginas(pag, gentePag, total, p => { gentePag = p; cargarGenteTab(); });
+}
+for (const b of campo("gente-tabs").children) b.addEventListener("click", () => {
+  campo("perfil-quien").value = ""; buscarUlt = [];
+  genteTab = b.dataset.gt; gentePag = 1; cargarGenteTab();
+});
+campo("gente-yo-b").addEventListener("click", () => {
+  const editar = campo("gente-yo-b").dataset.editar === "1";
+  location.hash = "#perfil";
+  if (editar) setTimeout(() => { if (!otroPerfil) abrirEditar(true); }, 150);
+});
+// desde el menú abre en Populares; desde "Ver todo" de las sugerencias, en Para ti
+document.addEventListener("click", e => {
+  const a = e.target.closest && e.target.closest('a[href="#gente"]');
+  if (!a) return;
+  campo("perfil-quien").value = ""; buscarUlt = [];
+  genteTab = a.id === "perfil-ver-todo" ? "parati" : "populares"; gentePag = 1;
+  if (location.hash === "#gente") cargarGenteTab();
+}, true);
+// abre el perfil y la flecha "atrás" del navegador te devuelve a esta lista
+function abrirDesdeGente(q) {
+  perfilHashT = Date.now();
+  location.hash = "#perfil";
+  verOtroPerfil(q);
+}
+function entrarGente(e) {
+  if (location.hash !== "#gente") return;
+  genteAtras = !!(e && /#perfil$/.test(e.oldURL || ""));
+  cargarGenteTab(); cargarJugadores();
+}
+addEventListener("hashchange", entrarGente);
+if (location.hash === "#gente") setTimeout(entrarGente, 300);
+campo("gente-atras").addEventListener("click", () => { if (genteAtras) history.back(); else location.hash = "#perfil"; });
 let jugPidiendo = null;
 function cargarJugadores() {
   if (!jugadores && !enPrueba()) { try { const g = JSON.parse(localStorage.getItem("jugadores_guardados") || "null"); if (g && Array.isArray(g.d) && (g.u || "") === ((sesionDiscord() || {}).id || "")) { jugadores = g.d; if (Date.now() - g.t < 10 * 60e3) jugPidiendo = Promise.resolve(); } } catch {} }
   if (!campo("perfil-desc").hidden) pintarJugadores();
+  pintarGente();
   if (jugPidiendo) return jugPidiendo;
   jugPidiendo = (async () => {
     try {
@@ -1473,6 +1701,7 @@ function cargarJugadores() {
       }
     } catch (e) { console.warn("API /api/jugadores:", e); if (!jugadores) jugadores = []; jugPidiendo = null; }
     if (!campo("perfil-desc").hidden) pintarJugadores();
+    pintarGente();
   })();
   return jugPidiendo;
 }
@@ -1542,7 +1771,7 @@ async function verOtroPerfil(q, desdeHistoria) {
       if (!(history.state && history.state.perfil) && Date.now() - perfilHashT < 1500) history.replaceState(st, "", url); else history.pushState(st, "", url);
     }
     perfilTab = "cartas";
-    campo("perfil-desc").hidden = true; campo("perfil-buscar-b").setAttribute("aria-expanded", "false"); campo("perfil-quien").value = "";
+    campo("perfil-desc").hidden = true; campo("perfil-buscar-b").setAttribute("aria-expanded", "false");
     scrollTo({ top: 0, behavior: "smooth" });
     msg.textContent = "";
     pintarRecientes();
@@ -1557,8 +1786,11 @@ function completarOtroPerfil(d) {
 // mientras escribís aparecen las personas (primero las que ya están en la página, después las que manda el bot)
 const buscarMemo = new Map(); let buscarT = 0, buscarUlt = [];
 function pintarSugBuscar(lista) {
-  const caja = campo("perfil-sug");
   buscarUlt = lista;
+  pintarGente();
+}
+function pintarSugBuscarViejo(lista) {
+  const caja = campo("perfil-sug");
   caja.hidden = !lista.length;
   caja.replaceChildren(...lista.map(x => {
     const b = document.createElement("button");
@@ -1586,22 +1818,21 @@ campo("perfil-quien").addEventListener("input", () => {
   if (enPrueba() || buscarMemo.has(bajo) || /^\d{15,21}$/.test(bajo)) return;
   buscarT = setTimeout(async () => {
     try {
-      const r = await api("/api/buscar?q=" + encodeURIComponent(bajo));
+      const r = await api("/api/gente?q=" + encodeURIComponent(bajo)).then(r => Array.isArray(r) ? r : []);
       const junt = [...r, ...loc.filter(x => !r.some(y => y.id === x.id))].slice(0, 8);
       buscarMemo.set(bajo, junt);
       if (campo("perfil-quien").value.trim().replace(/^@/, "").toLowerCase() === bajo) pintarSugBuscar(junt);
     } catch {}
   }, 120);
 });
-campo("perfil-quien").addEventListener("blur", () => setTimeout(() => { campo("perfil-sug").hidden = true; }, 150));
-campo("perfil-quien").addEventListener("focus", () => { if (buscarUlt.length && campo("perfil-quien").value.trim()) campo("perfil-sug").hidden = false; });
 campo("perfil-buscar").addEventListener("submit", e => {
   e.preventDefault();
   const q = campo("perfil-quien").value.trim().replace(/^@/, ""), bajo = q.toLowerCase();
   campo("perfil-sug").hidden = true;
   // si ya sabemos su ID (de la lista o de lo que sugirió el bot), se busca por ID, que es al toque
   const j = !enPrueba() && ([...buscarUlt, ...(jugadores || [])].find(x => String(x.usuario || "").toLowerCase() === bajo || String(x.nombre || "").toLowerCase() === bajo) || (buscarUlt.length === 1 ? buscarUlt[0] : null));
-  verOtroPerfil(j ? j.id : q);
+  if (!q) return;
+  abrirDesdeGente(j ? j.id : q);
 });
 // un link compartido (…?perfil=usuario#perfil) abre directo ese perfil
 { const q = new URLSearchParams(location.search).get("perfil"); if (q) setTimeout(() => verOtroPerfil(q), 600); }
@@ -2046,7 +2277,7 @@ function pintarDetalle() {
     const filas = [[tr("d_id"), d.base ? d.base + "." : idCarta({ ...d, meta: null })]];
     if (laTengo && !(typeof otraIdx !== "undefined" && otraIdx)) {
       const k = d.clave, fechas = inventario.filter(x => claveInv(x) === k).map(x => x[10] && Number(x[10].obtenida)).filter(Boolean);
-      if (fechas.length) filas.push([tr("d_primera"), new Date(Math.min(...fechas)).toLocaleDateString(idioma === "en" ? "en" : "es-AR", { day: "numeric", month: "long", year: "numeric" })]);
+      if (fechas.length) filas.push([tr("d_primera"), new Date(Math.min(...fechas)).toLocaleDateString(idioma === "en" ? "en-GB" : "es-AR", { day: "2-digit", month: "2-digit", year: "numeric" })]);
     }
     if (credito) filas.push([tr("d_hecha"), `<a href="#perfil" class="dueno creador" data-perfil="${apEsc(creditoId)}">${iconoDueno(credito, (quien && quien.avatar) || (d.meta && d.meta.creditoAvatar))}<span>${apEsc(credito)}</span></a>`]);
     campo("det-datos").innerHTML = filas.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("");
