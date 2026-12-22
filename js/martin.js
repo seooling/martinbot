@@ -201,7 +201,7 @@ if (location.hash === "#perfil" && history.state && history.state.perfil) setTim
 // "Mi perfil" (arriba, en el menú…) mientras miras el de otra persona: te lleva al tuyo
 document.addEventListener("click", e => {
   const a = e.target.closest && e.target.closest('a[href="#perfil"]');
-  if (!a || a.dataset.perfil || a.dataset.quien || location.hash !== "#perfil" || !otroPerfil) return;
+  if (!a || a.dataset.perfil || a.dataset.quien || a.classList.contains("creador") || location.hash !== "#perfil" || !otroPerfil) return;
   e.preventDefault();
   history.pushState(null, "", location.pathname + location.search + "#perfil");
   dispatchEvent(new HashChangeEvent("hashchange"));
@@ -2822,7 +2822,7 @@ function pintarDetalle() {
   const quien = idHecha && DISENADORES[idHecha];
   const credito = String((quien && quien.nombre) || (d.meta && d.meta.credito) || prueba).replace(/^@/, "");
   const creditoId = idHecha || prueba;
-  if (credito) filas.push([tr("d_hecha"), `<a href="#perfil" class="dueno creador" data-perfil="${apEsc(creditoId)}">${iconoDueno(credito, (quien && quien.avatar) || (d.meta && d.meta.creditoAvatar), idHecha)}<span>${apEsc(credito)}</span></a>`]);
+  if (credito) filas.push([tr("d_hecha"), `<a href="#perfil" class="dueno creador" data-perfil="${apEsc(creditoId || credito)}">${iconoDueno(credito, (quien && quien.avatar) || (d.meta && d.meta.creditoAvatar), idHecha)}<span>${apEsc(credito)}</span></a>`]);
   campo("det-datos").innerHTML = filas.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("");
   // en la Búsqueda no se vende; a las copias de otros (si no son NFT) se les puede enviar una oferta
   const ajena = !!d.dueno && !d.tuya, oferta = ajena && !d.nft;
@@ -2843,7 +2843,7 @@ function pintarDetalle() {
       const k = d.clave, fechas = inventario.filter(x => claveInv(x) === k).map(x => x[10] && Number(x[10].obtenida)).filter(Boolean);
       if (fechas.length) filas.push([tr("d_primera"), new Date(Math.min(...fechas)).toLocaleDateString(idioma === "en" ? "en-GB" : "es-AR", { day: "2-digit", month: "2-digit", year: "numeric" })]);
     }
-    if (credito) filas.push([tr("d_hecha"), `<a href="#perfil" class="dueno creador" data-perfil="${apEsc(creditoId)}">${iconoDueno(credito, (quien && quien.avatar) || (d.meta && d.meta.creditoAvatar), idHecha)}<span>${apEsc(credito)}</span></a>`]);
+    if (credito) filas.push([tr("d_hecha"), `<a href="#perfil" class="dueno creador" data-perfil="${apEsc(creditoId || credito)}">${iconoDueno(credito, (quien && quien.avatar) || (d.meta && d.meta.creditoAvatar), idHecha)}<span>${apEsc(credito)}</span></a>`]);
     campo("det-datos").innerHTML = filas.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("");
     campo("det-pie").hidden = true; campo("det-fav").hidden = true;
     detalle.classList.add("mas"); pintarMas(); // los datos ya abiertos
@@ -2929,13 +2929,14 @@ document.addEventListener("click", e => {
   const a = e.target.closest && e.target.closest("a.creador[data-perfil]");
   if (!a) return;
   e.preventDefault(); e.stopPropagation();
-  const q = a.dataset.perfil, s = sesionDiscord();
+  // si no sabemos su ID, se busca por su nombre
+  const q = a.dataset.perfil || String(a.textContent || "").trim().replace(/^@/, ""), s = sesionDiscord();
   if (detalle.open) detalle.close();
   const mio = !q || (s && String(s.id) === String(q));
   // el perfil de quien hizo la carta se abre ya mismo con su nombre y su foto (nunca aparece el tuyo un segundo antes)
   if (!mio) {
     const dz = (typeof DISENADORES === "object" && DISENADORES[q]) || {};
-    if (!perfilPista.has(String(q))) perfilPista.set(String(q), { usuario: String(dz.nombre || a.textContent || "").trim().replace(/^@/, "") || " ", avatar: dz.avatar || null });
+    if (!perfilPista.has(String(q))) perfilPista.set(String(q), { usuario: String(dz.nombre || (/^\d+$/.test(q) ? "" : q)).trim().replace(/^@/, "") || " ", avatar: dz.avatar || null });
     verOtroPerfil.t = Date.now(); perfilHashT = Date.now();
   }
   if (location.hash !== "#perfil") location.hash = "#perfil";
