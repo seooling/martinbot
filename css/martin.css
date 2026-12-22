@@ -991,6 +991,8 @@ nav a.campana:active{transform:none}
 .tile{position:relative}
 .nft{position:absolute;top:8px;right:8px;z-index:1;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#ff4d6d;color:#fff;font-weight:700;font-size:14px;line-height:1;box-shadow:0 2px 8px #000a;pointer-events:none}
 .chip.nft-chip{background:#ff4d6d!important;color:#fff!important}
+/* en el celu las etiquetas no se cortan con "…": si no entran, bajan a otra fila */
+@media(max-width:700px){#detalle .det-fila-chips .det-chips{flex-wrap:wrap!important;row-gap:6px}#detalle .det-fila-chips .det-chips .chip{flex:none!important;overflow:visible!important;text-overflow:clip!important}#detalle .det-fila-chips{align-items:flex-start}}
 #buscar .filtros h3::after{content:none}
 @media(min-width:801px){
   #buscar .inv{grid-template-columns:minmax(0,1fr)}
