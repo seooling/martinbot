@@ -374,7 +374,9 @@ function cambiarCuandoCarguen(caja, ...hijos) {
 // ¿es una foto que viene con la página? (metida adentro, o un archivo al lado del index.html)
 function esLocal(u) { return /^(data:|img\/|[0-9a-f]{12}\.(webp|png|jpe?g|gif|svg)$)/.test(u || ""); }
 const rutaEntera = u => typeof u === "string" && esLocal(u) && !u.startsWith("data:") ? new URL(u, document.baseURI).href : u;
-const mini = u => typeof API === "string" && u && u.startsWith(API + "/img/") && !u.includes("?") ? u + "?w=320" : u;
+// pantallas con más resolución (celus, notebooks con zoom 125 %/150 %): la miniatura de 480 para que no se vea borrosa
+const ANCHO_MINI = (window.devicePixelRatio || 1) >= 1.2 ? 480 : 320;
+const mini = u => typeof API === "string" && u && u.startsWith(API + "/img/") && !u.includes("?") ? u + "?w=" + ANCHO_MINI : u;
 // baja de antes las fotos de la página siguiente, así al pasar de página ya están (cada una una sola vez)
 const yaPrecargadas = new Set();
 function precargar(cartas) {
@@ -3200,11 +3202,11 @@ campo("aj-colores").replaceChildren(...COLORES.map(c => {
   bt.dataset.c = c;
   bt.style.setProperty("--c", c);
   bt.setAttribute("aria-label", c);
-  bt.addEventListener("click", () => { suave(() => guardarTema({ color: c })); latido(bt); });
+  bt.addEventListener("click", () => sinTransiciones(() => guardarTema({ color: c }))); // al toque, sin rebote ni fundido (no traba la página)
   return bt;
 }));
 campo("aj-colores").insertAdjacentHTML("beforeend", `<label class="aj-propio" title="${tr("aj_propio")}"><input type="color" aria-label="${tr("aj_propio")}"></label>`);
-campo("aj-colores").querySelector(".aj-propio input").addEventListener("input", e => { sinTransiciones(() => guardarTema({ color: e.target.value })); latido(e.target.parentNode); });
+campo("aj-colores").querySelector(".aj-propio input").addEventListener("input", e => { sinTransiciones(() => guardarTema({ color: e.target.value })); });
 // animación: el círculo late y la página cambia de color suave
 function latido(el) { el.classList.remove("late"); void el.offsetWidth; el.classList.add("late"); }
 let suaveT;

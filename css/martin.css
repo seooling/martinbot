@@ -1329,13 +1329,13 @@ html.claro .rareza i{filter:brightness(.5)}
 #menu-cuenta.en-ajustes #cu-ajustes{animation:ajSube .35s ease}
 @keyframes ajBaja{from{opacity:0;transform:translateY(-10px) scaleY(.92);transform-origin:top}to{opacity:1;transform:none}}
 @keyframes ajSube{from{transform:translateY(40px);opacity:.6}to{transform:none;opacity:1}}
-#menu-cuenta .aj-colores .late{animation:ajLate .45s cubic-bezier(.3,1.6,.5,1)}
+#menu-cuenta .aj-colores .late{animation:none}
 @keyframes ajLate{0%{transform:scale(1)}40%{transform:scale(1.35)}100%{transform:scale(1)}}
 html.sin-trans *,html.sin-trans *::before,html.sin-trans *::after{transition:none!important}
 ::view-transition-old(root),::view-transition-new(root){animation-duration:.35s;animation-timing-function:ease}
 @media (prefers-reduced-motion:reduce){#menu-cuenta *{animation:none!important}html.cambiando *{transition:none!important}}
-#menu-cuenta .aj-colores button,.aj-propio{width:32px;height:32px;flex:none;padding:0;border-radius:50%;border:2px solid transparent;background:var(--c);cursor:pointer;box-shadow:0 0 0 1px var(--l18);transition:transform .15s}
-#menu-cuenta .aj-colores button:hover,.aj-propio:hover{transform:scale(1.1)}
+#menu-cuenta .aj-colores button,.aj-propio{width:32px;height:32px;flex:none;padding:0;border-radius:50%;border:2px solid transparent;background:var(--c);cursor:pointer;box-shadow:0 0 0 1px var(--l18)}
+#menu-cuenta .aj-colores button:hover,.aj-propio:hover{box-shadow:0 0 0 2px var(--l18)}
 #menu-cuenta .aj-colores button[aria-pressed="true"],.aj-propio.activo{border-color:var(--noche);box-shadow:0 0 0 2px var(--blanco)}
 .aj-propio{position:relative;display:block;background:conic-gradient(#f87171,#facc15,#6ee7b7,#38bdf8,#8b5cf6,#f9a8d4,#f87171)}
 .aj-propio input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
@@ -1498,7 +1498,17 @@ main h2{font:normal 700 36px/1.15 "Quicksand",system-ui,sans-serif;letter-spacin
 .nft-tj{display:grid;grid-template-columns:180px minmax(0,1fr) auto;align-items:center;gap:12px;margin:0;padding:12px 2px;border:0;border-top:1px solid var(--l12);border-radius:0;background:none;break-inside:auto}
 .nft-tj-cab{margin:0;padding-left:10px;border-left:3px solid var(--lima);min-width:0}
 .nft-quitar{display:grid;place-items:center;width:34px;height:34px;padding:0;margin:0;border-radius:10px}
-@media(max-width:900px){.nft-pagina{grid-template-columns:1fr}#nft .nft-caja{position:static}}
+@media(max-width:900px){.nft-pagina{grid-template-columns:minmax(0,1fr)}#nft .nft-caja{position:static}}
+/* NFT list en el celu: nada se sale de la pantalla (títulos largos y chips se acomodan en renglones) */
+@media(max-width:700px){
+  #nft .nft-pagina,#nft .nft-pagina>*{min-width:0;max-width:100%}
+  .nft-pagina.solo-lista{grid-template-columns:minmax(0,1fr)}
+  #nft .nft-tj{flex:1 1 100%!important;min-width:0}
+  #nft .nft-tj-cab{min-width:0;flex-wrap:wrap}
+  #nft .nft-tj-cab>b{white-space:normal;overflow-wrap:anywhere;min-width:0}
+  #nft .nft-chips{display:flex;flex-wrap:wrap}
+  #nft .nft-caja .filtros,#nft .nft-caja>div:last-child{flex-wrap:wrap}
+}
 @media(max-width:560px){.nft-tj{grid-template-columns:minmax(0,1fr) auto}.nft-tj .nft-chips{grid-column:1/-1;grid-row:2}}
 
 /* ===== arreglos para el celu (dic) ===== */
