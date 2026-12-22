@@ -1982,6 +1982,8 @@ html #perfil.t-claro .ig-nota{box-shadow:0 4px 16px rgba(0,0,0,.14)}
 /* el panel grande de atrás (todo el perfil): ese es el color que elige cada persona */
 #perfil.vista.activa{max-width:none;margin:6px 20px 0;padding:6px 32px 56px;border-radius:40px;background:var(--pf-pag,#0c0d10);transition:background-color .3s}
 html.claro #perfil.vista.activa{background:var(--pf-pag,#eef0f3)}
+/* sin color de fondo elegido, el perfil va con el mismo fondo de la página (sin la caja con el borde que se notaba arriba) */
+html:not(.claro) #perfil.vista.activa:not(.t-claro),html.claro #perfil.vista.activa:not(.t-oscuro){background:var(--pf-pag,transparent)}
 #perfil .ig-top h2,#perfil .ig-top>button{color:var(--pf-txt,inherit)}
 @media(min-width:701px){#perfil.vista.activa{margin-top:-52px;padding-top:58px}}
 @media(max-width:700px){#perfil.vista.activa{margin:4px 6px 0;padding:2px 8px 32px;border-radius:26px}}

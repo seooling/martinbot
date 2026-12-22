@@ -2413,7 +2413,7 @@ campo("perfil-buscar").addEventListener("submit", e => {
 });
 // un link compartido (…?perfil=usuario#perfil) abre directo ese perfil
 // entraste con el link del perfil de alguien (?perfil=usuario): se abre ese perfil ya mismo (no el tuyo)
-{ const q = new URLSearchParams(location.search).get("perfil"); if (q && (!location.hash || location.hash === "#perfil")) { if (location.hash !== "#perfil") try { history.replaceState({ perfil: q }, "", urlPerfil(q)); } catch {} else if (!(history.state && history.state.perfil)) try { history.replaceState({ perfil: q }, "", location.href); } catch {} if (!(otroPerfil && otroPerfil.q === q)) { verOtroPerfil.t = Date.now(); verOtroPerfil(q, true); } } }
+{ const q = new URLSearchParams(location.search).get("perfil"); if (q && (!location.hash || location.hash === "#perfil")) { if (location.hash !== "#perfil") try { history.replaceState({ perfil: q }, "", urlPerfil(q)); } catch {} else if (!(history.state && history.state.perfil)) try { history.replaceState({ perfil: q }, "", location.href); } catch {} if (!(otroPerfil && otroPerfil.q === q)) { verOtroPerfil.t = Date.now(); setTimeout(() => verOtroPerfil(q, true), 0); } } } // (después de que esté todo listo, ej. la dirección del bot)
 // botón seguir (solo maqueta)
 const seguir = campo("seguir");
 function textoSeguir() { seguir.textContent = tr(seguir.classList.contains("activo") ? "p_siguiendo" : "p_seguir"); }
@@ -2776,7 +2776,7 @@ function datosCarta(ref) {
   }
   if (origen === "operf") { // una carta del perfil de otra persona
     const c = otroPerfil.cartas[+n];
-    return { nombre: c[0], grupo: c[1], era: c[2], rareza: c[3], copia: c[4], a: c[5], b: c[6], img: c[7], evento: c[8] || "", nft: !!c[9], tuya: false, dueno: otroPerfil.nombre, clave: claveInv(c), meta: c[10] };
+    return { nombre: c[0], grupo: c[1], era: c[2], rareza: c[3], copia: c[4], a: c[5], b: c[6], img: c[7], evento: c[8] || "", nft: !!c[9], tuya: false, dueno: otroPerfil.nombre, clave: claveInv(c), meta: c[10], base: c[10] && c[10].id };
   }
   if (origen === "oinv") { // una carta del inventario de otra persona
     const c = otroInv.cartas[+n];
@@ -2937,19 +2937,23 @@ function idDueno(d, ref) {
   return enPrueba() && d.dueno ? d.dueno : "";
 }
 // tocar a alguien (en el detalle o en la carta de la Búsqueda) te lleva a su inventario
-function irAlDueno(quien) {
+// tocar al dueño de una carta (en la Búsqueda, el detalle…) te lleva a su PERFIL, con su nombre al instante
+function irAlDueno(quien, el) {
   if (!quien) return;
+  const s = sesionDiscord();
   if (detalle.open) detalle.close();
-  location.hash = "inventario";
-  campo("inv-quien").value = quien;
-  verOtroInv(quien);
-  scrollTo({ top: 0, behavior: "smooth" });
+  if (s && String(s.id) === String(quien)) { if (location.hash !== "#perfil") location.hash = "#perfil"; if (otroPerfil) volverAMiPerfil(); return; }
+  const nom = el ? String(el.textContent || "").replace(/NFT/g, "").trim().replace(/^@/, "") : "";
+  if (nom && !perfilPista.has(String(quien))) perfilPista.set(String(quien), { usuario: nom });
+  verOtroPerfil.t = Date.now(); perfilHashT = Date.now();
+  if (location.hash !== "#perfil") location.hash = "#perfil";
+  verOtroPerfil(quien);
 }
 document.addEventListener("click", e => {
   const a = e.target.closest('.dueno[data-quien]:not([data-quien=""])');
   if (!a) return;
   e.preventDefault(); e.stopPropagation();
-  irAlDueno(a.dataset.quien);
+  irAlDueno(a.dataset.quien, a);
 }, true);
 // "Hecha por": tocando al creador vas a su perfil
 for (const ev of ["pointerover", "touchstart"]) document.addEventListener(ev, e => { const a = e.target.closest && e.target.closest("a.creador[data-perfil]"); if (a) pedirPerfil(a.dataset.perfil); }, { passive: true });
@@ -2984,7 +2988,7 @@ document.addEventListener("click", e => {
 }, true);
 document.addEventListener("keydown", e => {
   const a = e.target.closest && e.target.closest('span.dueno[data-quien]:not([data-quien=""])');
-  if (a && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); e.stopPropagation(); irAlDueno(a.dataset.quien); }
+  if (a && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); e.stopPropagation(); irAlDueno(a.dataset.quien, a); }
 }, true);
 detalle.addEventListener("click", e => { if (e.target.matches("#detalle, .det-cuerpo, .det-visor, .det-info") || e.target.closest("a")) detalle.close(); }); // tocar afuera (o el link del dueño) cierra
 for (const b of detalle.querySelectorAll(".det-acciones button")) {
