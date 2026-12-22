@@ -1,4 +1,12 @@
 
+// SIN CARTELITOS AL DEJAR EL MOUSE: se borra el "title" de todo (pasa a aria-label para lectores de pantalla)
+(function () {
+  const sacar = el => { const t = el.getAttribute("title"); if (t && !el.hasAttribute("aria-label") && el.namespaceURI !== "http://www.w3.org/2000/svg") el.setAttribute("aria-label", t); el.removeAttribute("title"); };
+  const todo = raiz => { if (raiz.nodeType !== 1) return; if (raiz.hasAttribute("title")) sacar(raiz); raiz.querySelectorAll("[title]").forEach(sacar); raiz.querySelectorAll("svg title").forEach(t => t.remove()); };
+  todo(document.documentElement);
+  new MutationObserver(ms => { for (const m of ms) { if (m.type === "attributes") { if (m.target.hasAttribute("title")) sacar(m.target); } else m.addedNodes.forEach(todo); } })
+    .observe(document.documentElement, { subtree: true, childList: true, attributes: true, attributeFilter: ["title"] });
+})();
 // IMAGEN DE PRUEBA (carta de Martin). Cuando tengas las reales, pon la ruta o link de cada una en el dato "imagen" de cada carta y borra esta línea.
 const imgMartin = "img/eee8c9b19901.webp";
 // ===== IDIOMA (español / inglés). Cada texto es [español, inglés]. Para cambiar una frase edita su par. =====
@@ -127,7 +135,7 @@ function mostrar() {
   for (const i of ids) document.getElementById(i).classList.toggle("activa", i === actual);
   scrollTo(0, 0);
   // vuelve a lanzar la entrada de las cartas cada vez que entras a la sección
-  for (const l of document.querySelectorAll(".vista.activa .lista-cartas")) {
+  for (const l of document.querySelectorAll(".vista.activa:not(#perfil) .lista-cartas")) { // en el perfil, sin animación: ya está todo puesto
     l.classList.remove("entra");
     void l.offsetWidth;
     l.classList.add("entra");
@@ -161,6 +169,7 @@ function limpiarSeccion(id) {
   } else if (id === "buscar") { if (cambio || pintarBusqueda.pag !== 1) pintarBusqueda(1); }
   else if (id === "perfil") {
     if (typeof otroPerfil !== "undefined" && otroPerfil) { otroPerfil = null; perfilTab = "cartas"; pintarRecientes(); }
+    else if (perfilTab !== "cartas") { perfilTab = "cartas"; pintarRecientes(); } // al volver al perfil, siempre en la pestaña principal (tus cartas)
     if (location.hash !== "#gente") { campo("perfil-desc").hidden = true; campo("perfil-buscar-b").setAttribute("aria-expanded", "false"); }
     campo("perfil-msg").textContent = "";
     if (!campo("perfil-edit").hidden) { campo("perfil-edit").hidden = true; pintarRecientes(); }
@@ -273,7 +282,17 @@ const inventario = [
 ];
 inventario.length = 0; // nunca se ven cartas inventadas: en el modo prueba se llena con cartas reales del bot
 const campo = id => document.getElementById(id);
-const coincide = (valor, texto) => !texto || texto.split(",").some(t => t.trim() && valor.toLowerCase().includes(t.trim()));
+// filtros de texto: varias cosas separadas por coma ("CORTIS, BTS") y con ! adelante para sacar ("!BTS" = todo menos BTS)
+function filtroTexto(valor, texto, igual) {
+  if (!texto) return true;
+  const v = String(valor || "").toLowerCase(), si = [], no = [];
+  for (let t of texto.split(",")) { t = t.trim().toLowerCase(); if (!t || t === "!") continue; t[0] === "!" ? no.push(t.slice(1).trim()) : si.push(t); }
+  // también por iniciales: "cotl" = Color Outside The Lines, "rv" = Red Velvet
+  const ini = /\s/.test(v.trim()) ? v.split(/[\s\-_:]+/).filter(Boolean).map(w => w[0]).join("") : "";
+  const pega = t => (igual ? v === t : v.includes(t)) || (!igual && ini.length > 1 && t.length > 1 && !/\s/.test(t) && ini.startsWith(t));
+  return !no.some(pega) && (!si.length || si.some(pega));
+}
+const coincide = (valor, texto) => filtroTexto(valor, texto, false);
 // para el idol: el nombre tiene que ser igual, así "Yuna" no trae también a "Yunah"
 // orden de siempre en toda la página: primero las eras de la A a la Z, después los eventos de la A a la Z, y dentro por idol
 // (c = [idol, grupo, era, …] y el evento en la posición ev)
@@ -281,7 +300,7 @@ const coincide = (valor, texto) => !texto || texto.split(",").some(t => t.trim()
 const ABC = new Intl.Collator("es", { sensitivity: "base" }).compare;
 const ordenAbc = (x, y, ev) => (x[ev] ? 1 : 0) - (y[ev] ? 1 : 0) || ABC(x[ev] || x[2] || "", y[ev] || y[2] || "") ||
   ABC(x[0] || "", y[0] || "");
-const mismoIdol = (valor, texto) => !texto || texto.split(",").some(t => t.trim() && valor.toLowerCase() === t.trim().toLowerCase());
+const mismoIdol = (valor, texto) => filtroTexto(valor, texto, true);
 const ICO_EVENTO = {"birthday": "data:image/webp;base64,UklGRugEAABXRUJQVlA4WAoAAAAQAAAALwAALwAAQUxQSNkBAAABoEPb1rG92ud5nj+27cpOZTvpU9m2bZulbduoM1Knsnn1PdhX34tfdURMAHK7zm9UbhNA5SqFtucqQHKRFL83EAq5R2PgGmjkHlVUz+9ZxOQapQFMLo/YySmg+d7dh7dPKQXJFQaNTv3if68YnRsM2r0irfXWsg1y0jPo8ok2kKQP92pD0jIY+Bsd/z/w2yApko7BkAw9s2f4DFAqOdEYxeAZ1bvrHQGdlGjMoPeMGw41hiQjCkvoA+M68rf5UEmIwnq6wAQt2QEqngj20AUmav0YmFhK1AFmmLDjyHgKOcdpmdzoWArFzjPDFIbGUShxmZZpDIGOJChzi5Ypeg6OJlL2Hi3TGRRNYyszTKlnnDPepUO2hYpisJ82pdA0msYJulQCf28YzWAnbTrhV6yVqQSX4acykGjzEwveepK/JkMh2pRkgnMk+fH8uIYQxJgcLzgbSPLFjgGVAShE0xhEFyU460ny7fnJLQwApRVidaf/v+CsJ8lv91d0Lw8AWgsiZlFoaRmCdzaQ5LcnGwbWAABllCB6hHq/Wcf/fri9akAtABCjBfGziBR/Sf7+/PCUDhUBQLQWJJsFgvaz+tYzACBGKySfLas2WpBuFGW0EqQfJbcWQnJ9DgBWUDgg6AIAADAOAJ0BKjAAMAA+SR6MRCKhoZjrNvwoBIS2AGFXmhO8JTgAbYznqvQBvAHoAeWn7Gf7g/tL7OH//zQCyhrkd9MrFgtU/1Qnoct97kE3CdVsQEL4S5zpY73V+eyKGyAHHiklMN2Fq5n0++18PzXaL59xZ1+0fYQRvJcAAP7/DWW21L4cYkPrq86+gXmPnxr8KlQ8j9VOLvdR///VoHd3IbmxRXr2huKl7vubXcR5B2Xe8joUfrYXd33hMvwsKjtZX7iOvvdZLlOosMPA6EIhDSU64AsPbAXUzwJv/xMf7mbphU4uggR9/KKDHenX4Zxnv9zl3+Yj4+Rvr0Vv/6UuBVczse30cTin/91kQN92i1P+LDgAynv9h1vuH31SQtXcjtYteDSNlz0JQI8Dlbp9gWDzCfIWvzTTpXr9F2d4baSIV4UteQLayA/PnAf/33WmN/qOyl3Z1wwbf7ljVY+jMaO0qF12/f0mycoU3MsIJs9VYbD4/h8I0U00AvgXK/aqKuXxdHBM9GSeWDOadoj/LbNTxh3HwVWl/xdXFWKQ0nFlTIw4gLBn3DKjt8c1UFsDOb/Jh/ERXDIdJA9mVH14iyQ8w2UoAx9Nf7WUSKQVPPeRReYD9HEbsozqT5ZVKq0MwB7cdTN9E+tPVNoVK7g+1vmVq2pLoeZMLGtp5G6lrLljUFzQ00qWYYEz93fxAvNGIyL5pUbuBd0VKn6Mcf4k1GL4O48W2ZhHRwyyAGQ0b94EnqdQ6Jd/hrd7POHBpKGs3TrEW9rygL1R3XF3C2YJGOUY6HM+JQLAQ/AqIn4t0kNSFQWc9X2ljmiaLfgmOwHkNZO1QyfTQfQGrk3lt4qWRZNdTi4ypEswTFofIrTDEgUZwOVrg1Bg9psz1JuarV3zvpuMIImGv5zL4gj0dcD+CundX+peX3r5Fcy6m9QuBZZ4ZKm10rIAyi/tpCfoY89RAkoaqGkQh7J4f37fzYlGl2qRUuKJMAAAAA==", "easter": "data:image/webp;base64,UklGRs4FAABXRUJQVlA4WAoAAAAQAAAALwAALwAAQUxQSH0CAAABoHRtkyHblv9F5DGubdu2bZsj27Y5sm3bNoYc2Th2RcR3UZWVuSNiAlBaEyBL73/s6gmKASgJWPqsj8aSEz/eDyLVFFjilvEk6SSvhNZKGHzqGLLxIMOdOyPVSVj8FdKC7U08BZViomkQNvmRTbDb+ekQFEqK/+89icZc4+sqKJkAyAJrrX+c0ZntPE2HSD9RYNPrPh8z3chgdvDbWQCkPgrs8DZbI9h34nuXbyTQPMXo28gwjwiWfW87aI5ggQ/pHiztFowzoV0qs33KhnXNeSi0C/exYW2PH2eFtiTsRGP94E5I/xMZ/EEMBPcj2xLW9+BA4A5d59FKmUe0xQx+OVqk7dFy/3drGgvyl3Wh+L/g3XJPfDA+2Dr2nqUgaFW8VSg4ZgRm3+Sg48895+idFwAU7Ql3R6mpTx67FDpVkXEsy7ROfmpLYOigJMhULDXJo5AZGQ8uhoR8xR1sCpFh5B97IvWQhX+hlSKjYRyJlAXFdtPZFCPdeRBSFhQ7/M6IYvSYtBo0C4rlnmZN41uDeyABm31ILxbG3ZDyoIqnacVo8RykDxYdyygXHDM/JC9h4wjWiG0GDemzO60CnTujZ8KedYIvHLKNQLI2Z9RovXeoSpdisbGMKm7OzZC6IPpOWBXSYtushMNYKRjrQzNERn5Br9NwF6QMKFb5K6IGOWMlaN7Gv1aZ9uvXB0GQqVhjIoPFLZ6bdRTyEx5lw+IxjdcAmiVIX5p1RWREuDXkT0trQr7Ks3QzD3cL0s3dzZytU59cFoI+WOLtGez8dQq7p4354tGTVwUUvQWDtjrvrhe/+eTJ6/edZ91T7njqhSdvvujoPTdafCgAVXQCAFZQOCAqAwAA0A8AnQEqMAAwAD5NHItEIqGhHGpMACgExLEAW/XqO4bho0e2Q54D0O7wB6AHSb/ut6Q9zkkQOxsxfxJaSbGd/kPUh/0PuA9t30h7A/6p/8Tr5eg9+u549WPq+3PucDmDQliHyhSsbKazh59NJvTfLl99leq92B4hQ5c09pFp3vPoafjbZmmAAP7/nXH9vGpHneTvfhHV75nxbh4p2v+DX//6yV9fCz0EmXyAeJvCzrYozZoH8xC5/6J1XdGfzK/e5V/YS7cUzYxtQlFLud1x9W6HuAtO2p9mWMTpNKxCK6KYnuxBMUkPBfIBKmgQP3TWUDZ9v+7DOZxkoQEf5UtMmeblkIWyZxdVKcEU7x/vsj1+Zo318Vw1EF2dKamfmsLiN0Oruqn/HcPZOxfSnDbCBDf6rH/ENZX+yqTwAyPgZYz//KSP/Jc8+SDxuw2OACW4vNbSzbhb/hIYyBusRlyC/JDL6r3QXkvvRIU5ohjKMBAXY7tCa/Pfb2h+//Tgxv2623wfTxIdNpL9pq3p+Q5ThW2AKkDPuWWFU8MjE4q2JFBoSgudlJZOL9ciYiPXF3s7CjldMA5kpgyTT/6fUyZwd7tk0doRpb09+HI3sJ5R/XZ0PgVtwQXSTx484hlpA9zb29bNxMWPYDVzNCsaFj5yKJDC3RTwnofKjQXVbTa3xl/3hhC6Vr1H1mPNWGErgz9l/qFkOyDXl0Fjri3QLer8HmKV4PqtUiR/WlXyuSqf15MGDvcPJNFEpK4nX//42ZCpOaYejnUUjB9+2JpqZwoR/gpcjJeelk7cMjBWLVOKf5GGHWApFVNCUgeIBKc7CubJ84M2jqNqF+fKmA5IeS7sHXnsuEIv7K8tKKOtG0lklytuUx7UZ3r0zSGiwrRj/mPqvrnUIiLgz/h1JqFyWQkFZufyWvS9v5aRbl2mQd/sUi62dRsFUtgppuqUEikRnC2vkBuHfWnPDQkeM/KcF2vrsiu210Tkj6s+LUFVDJjombEVuxula7NWiO+WneFs2oC7wL+qKwQ8Vj8lLZGPA0DyNr2Nv6NPhto+2XobyE4ovTEwfj5FoO6naAAA", "booster": "data:image/webp;base64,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", "halloween": "data:image/webp;base64,UklGRp4GAABXRUJQVlA4WAoAAAAQAAAALwAALwAAQUxQSBICAAABoHRru2k71v+u9Z3Ytp20bCdN23Yzadm2bdu2VbbdtbXWt97C4RoVEROArLaevv3DG0vHAAYRGlNj+e9MerWDMREkMIlBNag6PoONIdHeK//r/SHJkzsLDKNPxhuA5MgmUG7mhwxJAn/c0AJGTPasBbp9yfT9HABismMEaLTiDzpNIzjy1sBigGTDAo1P/Ekq0w+e/HRGcViTkaDg4t9JF5ix9+RnowHJQND0FdIHZlUdeaYCJK0EBvxMF5h19fykMSQNwZRAz5w6ftsGkkIwnKrMsed3zWGTCDr8pcqce35V3lgAxpb6lMoIHc9CAAg20jFKx/4QCBr9oSEODR8UMEawnY6Reo5HAiW/pkYTXk8Y9KdntIHtgT3BxeO4Cfnfp8ajfL9A4z8ZtWs5lhqTctoG+pg8D16M7fojakzK+0/+7649isvzyGn6uFbMpMakHNZRGXHgL/UKfkSNx4cnBivoI+JUoM4fGmLR8F15CPbQx+K4GAlrqn6nIQ4NX5WwBoLRdFEEx+6wAARb+FfIXXCcDwEAY+1BqubKB66BmP/AGKwgXciFev4xFdYguTHo/THpNEvBe/JxSwjSFRRb9A0ZnIZM1HuSb44RCNIXoMqc90lSvVcNIah6VZL8/frgfIBFpkaAfF1Wv/wL0/efHp9UG4AYZNEmAKDB8OWn7r/x3rvvvXn/xKoJLYsAMGKQJlZQOCBmBAAA8BUAnQEqMAAwAD5RII1Eo6IhFVSsOAUEtgBOmUI9r8g/Fz2BKc/P/v56gOpXgDyXvCv3PnAfij2APKR/qvUB5gPNq9BnoAf1XqHfQY8uD2Lf3V9HH//3mX9z8J6y7wDFBO7NLGo0q7zG/8B6Iudd6n9gX9Uf+V2E/Qw/TtX6+l/naKwfDrwn/TtCMe5pBT/VgCZ+rCo4SlGvurgatvgi//6a8nAk2mqa+RkvBP95kBWae+BUvDAgAAD+//5OXv5L6qf4flLarp+pUfDtq3D9md7FsPw9XsFScuvg+LDboIFmAO6Se39e0jf++EMgfEwsoTWb+V98UUnsQct+MjXvxMg0Lg5nWV0xeJb0T6mO/qVYfYd56oIkXUm/2FPUKiXJtH/GtPTbjnvke1ytfXt3AOwK+W2DYjKDqJW7Sj/lOQFT6r3T90Dyc5z7R9lt8v/Be9E7ZSM774bB7yN82QF2YIMeSgMpsnoXR/j9QdYc/K9zw8KuCnSpqvrQPQxgBASPGOqJ4WcX+SOPR8QxD1Bx1ZgYWjHP9c55HUZJylo+6WU35vmX/reoNuXSSCNpj3WTMgfHyorR9h7AvdVyUPcVyIVZ8w4oBvPzgftPUvQUmMggOVPNHsqB6R2iHivruqKfZfTqy987SYUa/+UU2U/7TFXZ/Ahax9W4aTH497c03U7geFjY7KjQif8Wb0qy+NP7N0t5EJl6W23IRFULMW/p5i98cmvfXoDt8QyQzbfxHQao6/Kg6JgIFX7g1BXiGNp5HbuBzZ9R1xOmUe6dvQUakywFADkLtpCaEVnn1bl/mcz4U9Q5fbea4Rt9EKCEJxZwp42wuyD/PDcfDJkLpBzSf7oHWwTfb6FXnUiYrSqkLezHYh19TCtbLFUryc3A3GGDwQSarQyd+0+yYoZpFSg+uZsvP6/rhUKrmvmgD5aZ/d00MS019X3gzITY4v733/91gW7VO5STVlXu99e+M/JkuD2RefUkI8BvZPSRZKSfarYfQu1aqlAOfi2PD0FQIa1TeQPqZlxznARSslCfLPWW2lfEr+dr1fUIuZtFyqAedLGmxEKegW1vXLtZfNC24uwcbhmfFERDx2kwD5zhhsOQK4Ceno1bvyR8hjcDwDD+q5U+IKq0UtNNFqRaJEQc7+tHh4dc1BItTICNZYnusyHXDDUYnV24WHMaEeYPzVhb12mniw/P7Eo5oY85vO3HVirudHi4tHfs3uNETGVYiXyv9N6LkKBiMglOiKo/+4FtIGB0wP9/VAGLrwQDzynukHL8yJ6huKin2/gqBMRzHyjbGtdX38sIgCI7kv1TCIv6NNsoRLjW+fgVl9NvrYRNEdGlvou+YafaLpwcQ1zlmcYlj2p5qARTgGJK0wnPr7uSC89VMgWv0xGmA6hQcH7bJRbk5NJTeURvnPM8NqWHJo4jbJXKKf+a3a99NUZUXuY1tZZg0Bi00Lxebb9Y6DdUINCj34WLSL2kGhX+54Oa6jkOd4tAhWAAAA==", "summer": "data:image/webp;base64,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", "season greetings": "data:image/webp;base64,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", "xmas": "data:image/webp;base64,UklGRoQHAABXRUJQVlA4WAoAAAAQAAAALwAALwAAQUxQSPUCAAABoAVJtmnb6jHm3Lh+tm3btm3btm3btm3btm1zzTFHf6x91lr74T8iJgD/10FU/ln/cJFw4AvHdkVEpX8aNHSwF8mDQgQQpE+KcnjX/rQHICMmGYI+K2Y68bYLd5jkUybes+0LH//x/pEji/RBscofJPnFr3T+yZ7Hho42pmGq31mYGXvmnL2wywBoQxqwERNJeo9y9nP2PnQuaCOC7rI3ey5VN7JYBaEBxVzPkbkB8m9+PaZILZWxv2YqWDvznEtZcEWEWhE78G/n8zfQqyU/eUI33xOxluijnnjJoJVo1Yzbtn8i3wqQKhpiVLxGftzGAu6VjDfE8X8lH4BgQImC8vy/Zl6H7sPMlTKfjQsw8XwJgIig5wSrbbDPTX+yyCfLgnSvxMzFl+RfvADtIAACpLXzPT+znAquhks9sXryy1fzwt8cCqA1BADOJGmZTvKZIcM/Y67h/GI9ZucLJ5374FsfvLwHZrNkTvvxz49u33FkzMb6mVs9wCJxwF0PpWU+O9G4Ew8DIBvRaiWeNd77LOecU377KBrz77sA0NiS05hqOb8ZMuo6+xyy2/lGZn9g+t88k1wXEVDcRKtF56IoT5bMnatjGzIZfx4qIhjxGb1e4mnSid24LZn90U7AWj/wt503agMBC9BZ3/hsEAQcZY/+yvkAxeT7rIVylI1pDdBtVigwbGocfTUUCABCAKC4jqmJxG0Q0VNEAGgMAKAy1R/uTWS+NEQFooKaERfT2KhxDUSUpVLELCl7Q/6URilVlYjJ3vPMho07oFUHmPk1Gpv2/NsK0EoiI5+amNm8My0MrRKwJHNmP41fjAqpAO2czKIv2b4ZrZoAd9Nyc5a4PQIqq4xxNWnekJGXiko1CLD0S6SZ13Pj4+tCBHVF0d3iU5Jm2X0gz4m8YhgETQZg1E3uKFj2bJaSZZK/rwdENCsBwHTrXfmaceC/nz59WqigcYkCoDXNHAuuvP5ae+672TJTAlD0V4OielD0X1RDiOWggv9bAFZQOCBoBAAAUBcAnQEqMAAwAD5RHIxEI6GhFx3+ZDgFBLYATpl7PxvZvMEpH8Y+8eSl8/363pAeKB0gPMB+vXq8+hf0AP7h/OetA9ADywv2U+B39pf2D+AD9k//vnDv8A/ADv258YB+diimBo7E2MmvLuIGmP/2j0Hs4b0p/2PcD/lH9T/4fXs/bv2F/1ubt18nrG8oUAyrmvzrVh+UvXp7TdhZ4b79cryRcWVmvwfIguJ1qNjJU2vDf484IT7ZtmeUJnCZ2kf1OrwAAP79B2AtAMVE1LRH2wwDz/24ehqGda/1/DGxqyYEgZpzsHull/dmR4+Zt5WSyovWP6guuccYmyeyFR+9jIVlYoXAkkmM8poLlxfz1lhtFJkoAb0L1p31HED7vlsXgwuQ4Wbmlx27OxlBIk1nRXrigdNaF1BMr+FsaCe5XiY2j//xGqC87Qw+WULsDmv/ALliVm1Dgz2elDfPJaMdnyR1/vZM5/8YS+IgcXl8uLAUGYY1nupVg8vn9aYVUHmjeRA4KiQo8BS/xS0dXVwCJ4BrdejKiJIS3uWe7GXo7mZXTayAkVfK//0oxbiX3vyq3NeHQnLfu0qwY+2cPK60fFx6xt00wUyB/m2qpo+M2EEd+f14GjqsJ+O+h5Ylxjd5eFUutpTw9IpBrV206GhkXLu9fTxhEFdCMNi6CsuVCXk6rnPVXdpTpSWjl8g5/uqXCn/69jPZLVhcTro1iL79gOH1rb8bek7wNv0vmJjAgATWik9pYHTQH1RLNq0Q0Pdni4p+YqMGbf7dhdk40hLG2+zdomBch+D5eIWIaVeayhYD7ffwiX2V2p0JfH6VoYvV71C7MnH9ytq0NKzoeQRMJBbA7TIsRMm8vpv3GP9LkJjTKj1H8xL0Q/V21dYWtR5xvJv3NHcBXLEOgr4Sex0Mkszaz/2QVZhkD4qr/Tv41K50g5AT0XE3gZSVhcH7YVT664X1ClACtBf6ZN3Z3N0t0T37ZIsoXFjqrv/52/FU2f7vzBvwT++0cy9MvDcpi5CcPxf87cy3fMDWbqfiAsMU9mCayHsBvsn+UMlL9LIjveyaGr5nijWEqVc9HsXp3Rkanx0krO+LI20x5vIMV/K+2F/0qCsVd9DdCq9atsTo5pQMXOcIXuwDH9rdxL/51BUnUu34wq1rPnQiUVQkr9eKRnOMJbn0LWZ2uRHVRbSz8Yva4c3So5ItqD4JUHOKkjqQRN5vxHJ5Qb1xpvKSsgEsOoZ/4+CUGgnC+qyN5hewEc2t6z9Nizv5E5M8apmx+ZUyNYNe1iO30HJit5wlULPQQ2LsU+Y88IWHaTE0Gdn5tEwu23rgIW/i/LvUE89qap8LLApuC6o2Qqjv+Q6T/Qj/E+JNwSRqWHhcMvHRxDzepmmng02djRl8eP7KZph69kcn7K9/rfWp+TviHpLNobR+Rn/+KzoaN4BSQthudWt5XWYowzwnaf/E0KedpwEeb7FtxymqvF00JNJZNAuyg0Wdd/4Was4mdgAA", "world cup": "data:image/webp;base64,UklGRrIFAABXRUJQVlA4WAoAAAAQAAAALwAALwAAQUxQSPcBAAABoGvbtmnb6hPXtm3btm0b6Y1sm5ltm9F9tm3bfhP9YWnuL4iICUB6CVRfcPPlV+4saw0ohJcotfVbRv51pRlUMIUO75AukvxtMlQgiTY/0nhGG3IsVBApSr1Pw4TO/1IPMoTCPhomNrwtQig0t84no2N3qOw0VtMwpfGHQwj5LF0axw8LQ2QlUP47+jSerjlkVhJVf05Hx/5Q2dX+IwPLSSHqZOE4IDuBst+k8zSNILOCkE96m8bx/QIQmWkso0lj/REoZC5R63fvUziOgM4OCitok3l+XRIigJB5n6JLZHgOEiE1VtMkspwLHUYs94k8bSvIIAr96JP9UjUQpLpLm8D657UQYRSa/+V9nOMUKASWuEYbY/mCFiKUEr3oEsyHRnChn6WN8Py5MmQ4jQU0EZYPIRBeYQBdhOFhqJwYTRuzDTonRtHFrMsJiWaO/n+Ws3NCoOz3Ud61gcwBiWq/x/jOQuWAwlA6/t9wO3JBYxdNhOMnRSHCCf0cXQQtp0MHk2j0F33cQyGDaWymZay3HaACCRT9iC7O8DRkII3JtIz3/LUaZBiJmz4JLRdCBxEo8x19Iv+4FEEk2jrPpM5+UQQiTGM646O8M5YPpAwCKY6QpHPWOZK8WAUSQQXEqJMfM/LvN/Z2QW6W6j1/7e5l01rlB4RIBQBWUDgglAMAADATAJ0BKjAAMAA+USKNRSOiIROVtDgFBLYATplxabfHpg71SaM88BuD/JN60n0AP2A9NH9o/gl/c/9pPZwzADs2/onQqLBOMM4IyJxAaRrGl/qvTN/0/J99E/9X3A/5F/Vv+H2Bv2j9kP9PF82AqwghwYhMszOYXdVMGWaVokrZfsrSzKzdoGQ4OPSfv5etV8nDrEVWLyUzZQ8osZGkOQ+wwAD+/+GK7sqgBFENZOiKTrtPxS76DFGQIURUdTklnEKB/bn4Pa++xGwvui/0IHmiSBtASTnupGT7Xg3whNer3/ge+SxuV82zlH6DLG/4VrlKqzEppSWODoJaa4Vw4N1m/uEo8mQqr+t6jKQv76YImoF0GNpNUIqK8MZFW2Cn/zeLrR6/6x6ChVKS3Kkfz9Z6bfjHCycI+6ghwK/pPaq//48ru9FvRGgJBUWB2nBvBu9jSc9aAPj9RnU6D/rERZkQfs/nODVtaTpdCnCUaYPg6bv+o9AOpAffnargiBDA96HW8r5/pNAlZU9fxmyJ5kHVuqP2GDmYlbcenGUPqx3XOfOT/6XA+9z/Mtokj8fsY/GOcz21Xt5Gsf88CtZZbzdF+c0Anyn5Vk2KfJvpTzlNT/1zKeUGUGC52RaXsGZd5GDNqIY2AztEaUMOJBMC5e1CfyQhq6ywlAVNqtC75kiYpREMfZ7dizO23sHFnxqfSVUFyTeTKnK+JHLUdNjdPLQXmMelHKN9kTw9D/+A1+RH9T8JFNXuv64AvVUd5jCU3ueb7vPt8SyL3drdvCz/ujSyGUVjcN+kYYire+ueACBUkHGWklMCjbzB/ZUGtNOhvSnM9Ru7YRB9plUbf/yqj5yyekSKgq36pxgVHfH6voIF3vn/44v1m7sJ0FqTUP9eF6ckqwzkOg5vK2BHLyBw5ru2Tv7x5P/6YjW/0Pbwjt1zia91M9QQeHuy6d8bJdwH2EpvQ/tVbzUfqWROlj65zBAxIMWw8c0O3XhV59tdvQ26/GRuY21PwU7RFLk1rXf1C5KRTxyQVv7+hPSaaq0wxxCkvulgJXnCQP3KfY4BPyWEZKRy468E82pCl/bH1TAhU3vLUYKflebQSw0ipbICS7hcFZ4bXY/5uDhfErgKguxX6OtDJw5SrRUCfMS3+08NKfEoJdKyfffkIgbp5GxeCivdPnRz81Z9vNvLNP4B663Lj+MWzgeTNZLt5y4qU0RqtwkAAAA=", "pride": "data:image/webp;base64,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", "plushie": "data:image/webp;base64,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"};
 // la rareza de una carta de evento es el dibujito del evento (SEASON GREETINGS 2026 usa el de season greetings)
 // el nombre del evento sin el año del final ("SEASON GREETINGS 2027" → "SEASON GREETINGS"), para juntar todos los años en uno
@@ -608,8 +627,22 @@ function pintar(irA) {
   if (!lista.length) campo("cartas-inv").textContent = tr("sin_res");
   campo("cuenta").textContent = tr("x_de_y", { a: lista.length, b: fuente.length });
 }
-for (const f of filtros) f.addEventListener("input", pintar);
+// al escribir se espera un toque (con inventarios grandes no se traba a cada letra); los menús cambian al instante
+for (const f of filtros) f.addEventListener("input", () => { clearTimeout(pintar.t); if (f.tagName === "SELECT") pintar(); else pintar.t = setTimeout(pintar, 120); });
 campo("fTipo").addEventListener("input", pintar);
+// en el celu: deslizar el dedo de costado sobre las cartas pasa de página (inventario e Índice)
+function deslizarPaginas(caja, pag, actual) {
+  let x0 = null, y0 = 0, t0 = 0;
+  caja.addEventListener("touchstart", e => { if (e.touches.length !== 1) { x0 = null; return; } x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; t0 = Date.now(); }, { passive: true });
+  caja.addEventListener("touchend", e => {
+    if (x0 == null) return;
+    const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0; x0 = null;
+    if (Math.abs(dx) < 70 || Math.abs(dx) < Math.abs(dy) * 1.8 || Date.now() - t0 > 700) return;
+    const n = actual() || 1, b = pag.querySelector(`[data-ir="${dx < 0 ? n + 1 : n - 1}"]`);
+    if (b && !b.disabled) b.click();
+  }, { passive: true });
+}
+deslizarPaginas(campo("cartas-inv"), campo("pag-inv"), () => pintar.pag);
 campo("limpiar").addEventListener("click", () => {
   for (const f of filtros) f.value = f.tagName === "SELECT" ? f.options[0].value : "";
   pintar();
@@ -641,6 +674,8 @@ function claveFav(meta, nombre, copia) { return (meta && meta.codigo) || `${nomb
 function claveFavInv(c) { return claveFav(c[10], c[0], c[4]); }
 function favsPerfil() { const s = sesionDiscord(); try { return JSON.parse(localStorage.getItem("perfil_favs_" + (s ? s.id : "anon")) || "[]"); } catch { return []; } }
 function guardarFavs(l) { const s = sesionDiscord(); try { localStorage.setItem("perfil_favs_" + (s ? s.id : "anon"), JSON.stringify(l)); } catch {} }
+// cuándo cambiaste tus favoritas en este navegador: lo que manda el bot solo las pisa si es más nuevo
+function favsT(v) { const s = sesionDiscord(), k = "perfil_favs_t_" + (s ? s.id : "anon"); try { if (v != null) localStorage.setItem(k, String(v)); return Number(localStorage.getItem(k)) || 0; } catch { return 0; } }
 function pintarBotonFav() {
   const fb = campo("det-fav");
   if (fb && fb.dataset.k) fb.textContent = favsPerfil().includes(fb.dataset.k) ? pt("sacar") : pt("poner");
@@ -764,7 +799,10 @@ function pintarRecientes() {
   // pestañas
   for (const k of ["cartas", "favs", "ccs"]) { const b = campo("pt-" + k); if (!b.firstChild) b.innerHTML = ICONOS_TAB[k]; b.title = b.ariaLabel = pt("t_" + k); b.setAttribute("aria-pressed", perfilTab === k); }
   const tile = k => { const c = inv[k]; const [nombre, grupo, , r, n, a, b, img] = c;
-    const t = crearCarta({ nombre, r, a, b, img, evento: c[8], lineas: `<small>${apEsc(grupo)}</small>`, ref: pre + k }); t.insertAdjacentHTML("afterbegin", `<span class="copia-n">#${apEsc(n)}</span>`); return t; }; // en el perfil sin la crucecita de NFT
+    const t = crearCarta({ nombre, r, a, b, img, evento: c[8], lineas: `<small>${apEsc(grupo)}</small>`, ref: pre + k }); t.insertAdjacentHTML("afterbegin", `<span class="copia-n">#${apEsc(n)}</span>`);
+    // en el perfil la foto se pide ya (no espera a que la carta aparezca en pantalla): cuando entrás, ya está cargada
+    const art = t.querySelector(".carta"); if (art && art._poner) { if (arteCarta.obs) arteCarta.obs.unobserve(art); art._poner(); art._poner = null; }
+    return t; }; // en el perfil sin la crucecita de NFT
   // vitrina: tu carta favorita (vertical) y tu CC favorita (horizontal), al lado de las tarjetas
   {
     const vf = campo("vt-fav"), vc = campo("vt-cc");
@@ -818,7 +856,7 @@ function pintarRecientes() {
   }
   campo("recientes").replaceChildren(...tiles);
   if (!campo("perfil-vacio").dataset.fijo) {
-    const pv = campo("perfil-vacio"); pv.hidden = tiles.length > 0 || !vacio;
+    const pv = campo("perfil-vacio"); pv.hidden = tiles.length > 0 || !vacio || !!(otro && otro.cargando);
     // vacío como en IG: un ícono en un círculo y el texto grande; abajo, en tu perfil, cómo agregarlas
     const esCc = perfilTab === "ccs";
     const ico = esCc ? ICONOS_TAB.ccs : '<svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8.5A1.5 1.5 0 0 1 5.5 7h2.2l1.4-2h5.8l1.4 2h2.2A1.5 1.5 0 0 1 20 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17.5z"/><circle cx="12" cy="12.5" r="3.4"/></svg>';
@@ -855,14 +893,189 @@ campo("perfil-mas").addEventListener("click", e => {
   e.stopPropagation();
   const m = campo("perfil-menu"); m.hidden = !m.hidden;
   campo("perfil-mas").setAttribute("aria-expanded", !m.hidden);
-  campo("pm-nft").textContent = pt("nft_list"); campo("pm-link").textContent = pt("copiar");
+  campo("pm-nft").textContent = pt("nft_list"); campo("pm-link").textContent = ntx("Dar regalo", "Send a gift");
+  if (!m.hidden && otroPerfil) pedirNft(quienOtro()); // la NFT list se empieza a pedir apenas abrís el menú
 });
+campo("perfil-mas").addEventListener("pointerenter", () => { if (otroPerfil) pedirNft(quienOtro()); }, { passive: true });
+campo("perfil-mas").addEventListener("touchstart", () => { if (otroPerfil) pedirNft(quienOtro()); }, { passive: true });
 document.addEventListener("click", e => { const m = campo("perfil-menu"); if (!m.hidden && !m.contains(e.target)) { m.hidden = true; campo("perfil-mas").setAttribute("aria-expanded", "false"); } });
 campo("pm-nft").addEventListener("click", () => { const q = quienOtro(); location.hash = "nft"; setTimeout(() => verOtroNft(q), 80); });
+// "Dar regalo": te lleva a las membresías para regalarle una a esta persona
+var regaloPara = "";
 campo("pm-link").addEventListener("click", () => {
-  campo("perfil-menu").hidden = true;
-  const link = location.origin + location.pathname + "?perfil=" + encodeURIComponent(otroPerfil.usuario) + "#perfil";
-  (navigator.clipboard ? navigator.clipboard.writeText(link) : Promise.reject()).then(() => { campo("perfil-msg").textContent = pt("copiado"); }, () => { campo("perfil-msg").textContent = link; });
+  campo("perfil-menu").hidden = true; campo("perfil-mas").setAttribute("aria-expanded", "false");
+  abrirRegalo();
+});
+// DAR REGALO (como /transfer en Discord): elegir cartas, paquetes y Cowons para regalarle a esta persona
+var rgSel = new Map(), rgPag = 1, rgPara = null, rgPaso = "elegir", rgEnviando = false;
+const rgDlg = campo("rg-dlg");
+function rgCartas() { return inventario.filter(c => c[10] && c[10].codigo && !c[9] && !c[10].enVenta); }
+function rgPacks() { return ((window.misItems && misItems.packs) || []).filter(p => p && p.codigo); }
+function rgMonedas() { return Number(DEMO.monedas) || 0; }
+function rgCoins() { const n = Math.floor(Number(campo("rg-coins").value) || 0); return Math.max(0, n); }
+function abrirRegalo() {
+  const s = sesionDiscord();
+  if (!otroPerfil) return;
+  if (!enPrueba() && !(s && s.tok)) { campo("perfil-msg").textContent = ntx("Inicia sesión con Discord para mandar regalos.", "Log in with Discord to send gifts."); return; }
+  rgPara = { id: otroPerfil.id, usuario: otroPerfil.usuario || otroPerfil.nombre };
+  rgSel = new Map(); rgPag = 1; rgEnviando = false;
+  for (const id of ["rg-idol", "rg-grupo", "rg-era", "rg-evento", "rg-coins"]) campo(id).value = "";
+  campo("rg-rareza").value = ""; campo("rg-orden").value = "new"; campo("rg-tipo").value = "c";
+  campo("rg-coin-ico").src = ICO_COWONS;
+  // textos (español / inglés)
+  campo("rg-t").textContent = ntx(`Un regalo para ${rgPara.usuario}`, `A gift for ${rgPara.usuario}`);
+  campo("rg-l-tipo").textContent = ntx("Tipo", "Type"); campo("rg-l-grupo").textContent = ntx("Grupos", "Groups"); campo("rg-l-era").textContent = "Eras"; campo("rg-l-evento").textContent = ntx("Eventos", "Events"); campo("rg-l-rareza").textContent = ntx("Rareza", "Rarity"); campo("rg-l-orden").textContent = ntx("Ordenar por", "Sort by");
+  const t = campo("rg-tipo").options; t[0].text = ntx("Cartas", "Cards"); t[1].text = ntx("Paquetes", "Packs");
+  const o = campo("rg-orden").options; o[0].text = ntx("Más recientes", "Newest"); o[1].text = ntx("Más antiguas", "Oldest"); o[2].text = ntx("Rareza", "Rarity"); o[3].text = ntx("Número de copia", "Copy number");
+  campo("rg-rareza").options[0].text = ntx("Todas", "All");
+  campo("rg-pagina").textContent = ntx("Seleccionar esta página", "Select this page"); campo("rg-quitar").textContent = ntx("Quitar selección", "Clear selection");
+  campo("rg-cancelar").textContent = ntx("Cancelar", "Cancel"); campo("rg-x").ariaLabel = ntx("Cerrar", "Close");
+  campo("rg-ojo").textContent = ntx("Cuando lo envíes, ya no se puede deshacer.", "Once you send it, it can't be undone.");
+  rgIrPaso("elegir");
+  pintarRegalo();
+  rgDlg.showModal();
+}
+function rgIrPaso(p) {
+  rgPaso = p;
+  campo("rg-elegir").hidden = p !== "elegir"; campo("rg-revisar").hidden = p !== "revisar"; campo("rg-listo").hidden = p !== "listo";
+  campo("rg-coins-box").hidden = campo("rg-tienes").hidden = p !== "elegir";
+  campo("rg-cancelar").textContent = p === "revisar" ? ntx("Volver", "Back") : ntx("Cancelar", "Cancel");
+  campo("rg-cancelar").hidden = p === "listo";
+  rgBotones();
+}
+function rgBotones() {
+  const ok = campo("rg-ok"), hay = rgSel.size > 0 || rgCoins() > 0;
+  ok.textContent = rgPaso === "elegir" ? ntx("Revisar regalo", "Review gift") : rgPaso === "revisar" ? (rgEnviando ? ntx("Enviando…", "Sending…") : ntx("Enviar regalo", "Send gift")) : ntx("Listo", "Done");
+  ok.disabled = rgPaso === "elegir" ? !hay || rgCoins() > rgMonedas() : rgPaso === "revisar" ? rgEnviando : false;
+  const a = campo("rg-ayuda");
+  if (rgPaso === "elegir") {
+    a.classList.toggle("mal", rgCoins() > rgMonedas());
+    a.textContent = rgCoins() > rgMonedas() ? ntx("No tienes tantos Cowons.", "You don't have that many Cowons.") : ntx("Toca cartas o paquetes para añadirlos, o escribe una cantidad de Cowons.", "Tap cards or packs to add them, or type an amount of Cowons.");
+  } else if (rgPaso === "listo") { a.classList.remove("mal"); a.textContent = ""; }
+  campo("rg-tienes").innerHTML = `${ntx("Tienes", "You have")} ${fmtNum(rgMonedas())} <img src="${ICO_COWONS}" alt="Cowons">`;
+}
+function rgListaVisible() {
+  const tipo = campo("rg-tipo").value;
+  rgDlg.dataset.tipo = tipo;
+  if (tipo === "p") return rgPacks().slice().sort((a, b) => (b.obtenida || 0) - (a.obtenida || 0)).map(p => ({ clave: "p:" + p.codigo, tipo: "p", p }));
+  const [fi, fg, fe, fv] = ["rg-idol", "rg-grupo", "rg-era", "rg-evento"].map(id => campo(id).value.trim().toLowerCase());
+  const rz = campo("rg-rareza").value, orden = campo("rg-orden").value;
+  const fecha = c => Number(c[10] && c[10].obtenida) || 0;
+  const l = rgCartas().filter(c => (!fi || String(c[0]).toLowerCase().includes(fi)) && (!fg || String(c[1]).toLowerCase().includes(fg)) && (!fe || String(c[2] || "").toLowerCase().includes(fe)) && (!fv || String(c[8] || "").toLowerCase().includes(fv)) && (!rz || String(c[3]) === rz));
+  l.sort((x, y) => orden === "old" ? fecha(x) - fecha(y) : orden === "rareza" ? (y[3] - x[3]) || (fecha(y) - fecha(x)) : orden === "idol" ? String(x[0]).localeCompare(String(y[0])) || (fecha(y) - fecha(x)) : orden === "copia" ? (Number(x[4]) || 0) - (Number(y[4]) || 0) : fecha(y) - fecha(x));
+  return l.map(c => ({ clave: "c:" + c[10].codigo, tipo: "c", c }));
+}
+function rgTile(x) {
+  const b = document.createElement("button");
+  b.type = "button"; b.className = "fv-it" + (x.tipo === "p" ? " rg-pack" : ""); b.setAttribute("aria-pressed", rgSel.has(x.clave));
+  if (x.tipo === "c") {
+    const c = x.c, u = mini(c[7]);
+    b.style.setProperty("--a", c[5]); b.style.setProperty("--b", c[6]);
+    b.innerHTML = `<i${u ? ` style="background-image:url('${String(u).replace(/'/g, "%27")}')"` : ""}></i><span class="fv-n">#${apEsc(c[4])}</span><span class="fv-o">✓</span><b>${apEsc(c[0])}</b><small>${apEsc(c[1])}</small>`;
+  } else {
+    const { nombre, foto } = infoPack(x.p.tipo);
+    b.innerHTML = `<i${foto ? ` style="background-image:url('${String(foto).replace(/'/g, "%27")}')"` : ""}></i><span class="fv-o">✓</span><b>${apEsc(nombre)}</b><small>${apEsc(x.p.codigo)}</small>`;
+  }
+  b.addEventListener("click", () => {
+    if (rgSel.has(x.clave)) rgSel.delete(x.clave); else rgSel.set(x.clave, x);
+    b.setAttribute("aria-pressed", rgSel.has(x.clave));
+    rgCuenta();
+  });
+  return b;
+}
+var rgVisibles = [];
+function pintarRegalo(irA) {
+  if (typeof irA === "number") rgPag = irA;
+  const lista = rgListaVisible();
+  const POR = matchMedia("(max-width:700px)").matches ? 18 : 24;
+  const paginas = Math.max(1, Math.ceil(lista.length / POR)); rgPag = Math.min(paginas, Math.max(1, rgPag));
+  rgVisibles = lista.slice((rgPag - 1) * POR, rgPag * POR);
+  const items = rgVisibles.map(rgTile);
+  if (!items.length) {
+    const p = document.createElement("p"); p.className = "fv-vacio";
+    const tipo = campo("rg-tipo").value;
+    p.textContent = tipo === "p" ? ntx("No tienes paquetes para regalar.", "You don't have packs to give.") : rgCartas().length ? ntx("No encontré cartas con esos filtros.", "No cards match those filters.") : ntx("No tienes cartas para regalar.", "You don't have cards to give.");
+    items.push(p);
+  }
+  campo("rg-grid").replaceChildren(...items);
+  campo("rg-grid").scrollTop = 0;
+  rgDlg._total = lista.length;
+  armarPaginas(campo("rg-pag"), rgPag, paginas, pintarRegalo);
+  rgCuenta();
+}
+function rgCuenta() {
+  const tipo = campo("rg-tipo").value, n = rgDlg._total || 0;
+  const txt = tipo === "p" ? ntx(`${fmtNum(n)} paquetes que puedes regalar`, `${fmtNum(n)} packs you can give`) : ntx(`${fmtNum(n)} cartas que puedes regalar`, `${fmtNum(n)} cards you can give`);
+  campo("rg-cuenta").textContent = txt + (rgSel.size ? ntx(` · ${rgSel.size} elegidas`, ` · ${rgSel.size} picked`) : "");
+  campo("rg-quitar").disabled = !rgSel.size;
+  campo("rg-pagina").disabled = !rgVisibles.length || rgVisibles.every(x => rgSel.has(x.clave));
+  rgBotones();
+}
+for (const id of ["rg-idol", "rg-grupo", "rg-era", "rg-evento"]) campo(id).addEventListener("input", () => pintarRegalo(1));
+for (const id of ["rg-tipo", "rg-rareza", "rg-orden"]) campo(id).addEventListener("change", () => pintarRegalo(1));
+campo("rg-coins").addEventListener("input", () => rgBotones());
+campo("rg-pagina").addEventListener("click", () => { for (const x of rgVisibles) rgSel.set(x.clave, x); pintarRegalo(); });
+campo("rg-quitar").addEventListener("click", () => { rgSel.clear(); pintarRegalo(); });
+const cerrarRegalo = () => { if (!rgEnviando) rgDlg.close(); };
+campo("rg-x").addEventListener("click", cerrarRegalo);
+rgDlg.addEventListener("click", e => { if (e.target === rgDlg) cerrarRegalo(); });
+rgDlg.addEventListener("cancel", e => { if (rgEnviando) e.preventDefault(); });
+campo("rg-cancelar").addEventListener("click", () => { if (rgPaso === "revisar") { if (!rgEnviando) rgIrPaso("elegir"); } else cerrarRegalo(); });
+function rgPartes() {
+  const sel = [...rgSel.values()], nc = sel.filter(x => x.tipo === "c").length, np = sel.length - nc, m = rgCoins();
+  const p = [];
+  if (nc) p.push(ntx(`${fmtNum(nc)} carta${nc === 1 ? "" : "s"}`, `${fmtNum(nc)} card${nc === 1 ? "" : "s"}`));
+  if (np) p.push(ntx(`${fmtNum(np)} paquete${np === 1 ? "" : "s"}`, `${fmtNum(np)} pack${np === 1 ? "" : "s"}`));
+  if (m) p.push(`${fmtNum(m)} Cowons`);
+  return p.length > 1 ? p.slice(0, -1).join(", ") + ntx(" y ", " and ") + p.at(-1) : p[0] || "";
+}
+function rgRevisar() {
+  const sel = [...rgSel.values()], m = rgCoins();
+  campo("rg-resumen").innerHTML = ntx(`Vas a regalarle a <b>@${apEsc(rgPara.usuario)}</b>: ${apEsc(rgPartes())}.`, `You're giving <b>@${apEsc(rgPara.usuario)}</b>: ${apEsc(rgPartes())}.`);
+  const minis = sel.map(x => {
+    const d = document.createElement("div");
+    if (x.tipo === "c") { const u = mini(x.c[7]); d.className = "rg-mini"; d.style.setProperty("--a", x.c[5]); d.style.setProperty("--b", x.c[6]); if (u) d.style.backgroundImage = `url('${String(u).replace(/'/g, "%27")}')`; d.innerHTML = `<span>#${apEsc(x.c[4])}</span>`; d.setAttribute("aria-label", `${x.c[0]} #${x.c[4]}`); }
+    else { const { nombre, foto } = infoPack(x.p.tipo); d.className = "rg-mini rg-pack"; if (foto) d.style.backgroundImage = `url('${String(foto).replace(/'/g, "%27")}')`; d.setAttribute("aria-label", nombre); }
+    return d;
+  });
+  if (m) { const d = document.createElement("div"); d.className = "rg-mon"; d.innerHTML = `<img src="${ICO_COWONS}" alt=""><span>${fmtNum(m)}</span>`; minis.unshift(d); }
+  campo("rg-lista").replaceChildren(...minis);
+  campo("rg-ayuda").classList.remove("mal"); campo("rg-ayuda").textContent = "";
+  rgIrPaso("revisar");
+}
+async function rgEnviar() {
+  const sel = [...rgSel.values()], m = rgCoins();
+  const cartasR = sel.filter(x => x.tipo === "c").map(x => x.c[10].codigo), packsR = sel.filter(x => x.tipo === "p").map(x => x.p.codigo);
+  rgEnviando = true; rgBotones();
+  try {
+    let j;
+    if (enPrueba()) { await new Promise(ok => setTimeout(ok, 500)); j = { ok: true, coins: rgMonedas() - m }; }
+    else j = await apPost("/api/regalo", { para: String(rgPara.id), cartas: cartasR, packs: packsR, coins: m });
+    // se saca de lo tuyo al toque (después se vuelve a pedir al bot para quedar igual)
+    const fuera = new Set(cartasR);
+    for (let k = inventario.length - 1; k >= 0; k--) if (inventario[k][10] && fuera.has(inventario[k][10].codigo)) inventario.splice(k, 1);
+    if (window.misItems && misItems.packs) misItems.packs = misItems.packs.filter(p => !packsR.includes(p.codigo));
+    DEMO.monedas = j && typeof j.coins === "number" ? j.coins : rgMonedas() - m;
+    if (perfilYo) { perfilYo.coins = DEMO.monedas; if (Array.isArray(perfilYo.cartas)) perfilYo.cartas = perfilYo.cartas.filter(c => !fuera.has(c.codigo)); }
+    try { repintarTodo(); } catch {}
+    try { if (typeof pintarSesion === "function") pintarSesion(); } catch {}
+    campo("rg-listo-t").textContent = ntx("¡Regalo enviado!", "Gift sent!");
+    campo("rg-listo-p").textContent = ntx(`@${rgPara.usuario} ya tiene ${rgPartes()}.`, `@${rgPara.usuario} now has ${rgPartes()}.`);
+    rgEnviando = false; rgIrPaso("listo");
+    if (!enPrueba()) setTimeout(() => { try { cargarYo(true); } catch {} }, 600);
+  } catch (e) {
+    rgEnviando = false; rgBotones();
+    const a = campo("rg-ayuda"); a.classList.add("mal");
+    a.textContent = e && e.message && e.message !== "viejo" && !/^HTTP/.test(e.message) ? e.message : ntx("No se pudo mandar el regalo. Prueba de nuevo en un rato.", "Couldn't send the gift. Try again in a bit.");
+  }
+}
+campo("rg-ok").addEventListener("click", () => {
+  if (rgPaso === "elegir") rgRevisar();
+  else if (rgPaso === "revisar") rgEnviar();
+  else rgDlg.close();
+});
+// al salir de las membresías se olvida para quién era el regalo
+addEventListener("hashchange", () => { if (location.hash !== "#membresias" && regaloPara) { regaloPara = ""; campo("regalo-para").hidden = true; } 
 });
 campo("perfil-b2").addEventListener("click", () => {
   const s = sesionDiscord(), u = otroPerfil ? otroPerfil.usuario : s ? s.usuario : "";
@@ -1130,17 +1343,21 @@ async function pedirSegYa(id, tipo) {
     return gente;
   }
 }
+// lo que ya sabemos de una persona (nombre y foto) para mostrar su perfil al instante mientras llega el resto
+var perfilPista = new Map();
 function pintarSeg() {
   const f = campo("sg-filtro").value.trim().toLowerCase();
   const l = sgGente.filter(g => !f || String(g.usuario || "").toLowerCase().includes(f));
   campo("sg-msg").textContent = l.length ? "" : (sgGente.length ? ntx("Nadie con ese nombre.", "No one with that name.") : (sgTipo === "seguidores" ? ntx("Todavía no tiene seguidores.", "No followers yet.") : ntx("Todavía no sigue a nadie.", "Not following anyone yet.")));
+  // los primeros de la lista se piden enseguida (cuando tocás uno, ya está)
+  if (!f && !enPrueba()) setTimeout(() => { for (const g of l.slice(0, 12)) if (!g.soyYo) pedirPerfil(g.id, true); }, 150);
   campo("sg-lista").replaceChildren(...l.map(g => {
     const d = document.createElement("div");
     d.className = "sg-fila";
     const foto = g.avatar && /^https:\/\//.test(g.avatar) ? ` style="background-image:url('${String(fotoHD(g.avatar)).replace(/'/g, "%27")}')"` : "";
     d.innerHTML = `<button type="button" class="sg-quien"><i aria-hidden="true"${foto}></i><b>${apEsc(g.usuario || g.id)}</b></button>` +
       (g.soyYo ? "" : `<button type="button" class="sg-b${g.loSigo ? " si" : ""}">${g.loSigo ? ntx("Siguiendo", "Following") : ntx("Seguir", "Follow")}</button>`);
-    if (!g.soyYo) precargarPerfil(d.querySelector(".sg-quien"), g.id);
+    if (!g.soyYo) { precargarPerfil(d.querySelector(".sg-quien"), g.id); perfilPista.set(String(g.id), { usuario: g.usuario, avatar: g.avatar }); }
     d.querySelector(".sg-quien").addEventListener("click", () => {
       cerrarSeg();
       if (g.soyYo) { if (otroPerfil) campo("perfil-atras").click(); return; }
@@ -1165,6 +1382,8 @@ for (const id of ["pn-seg", "pn-sdos"]) {
   el.addEventListener("pointerenter", precargarSeg); el.addEventListener("touchstart", precargarSeg, { passive: true });
 }
 addEventListener("hashchange", () => { if (location.hash === "#perfil") setTimeout(precargarSeg, 900); });
+// cada vez que entrás al perfil arranca en la pestaña principal (donde pusiste tus cartas)
+addEventListener("hashchange", () => { if (location.hash === "#perfil" && perfilTab !== "cartas" && !(history.state && history.state.perfil)) { perfilTab = "cartas"; try { pintarRecientes(); } catch {} } });
 if (location.hash === "#perfil") setTimeout(precargarSeg, 1500);
 for (const b of document.querySelectorAll(".sg-tabs button")) b.addEventListener("click", () => cargarSeg(b.dataset.t));
 campo("sg-filtro").addEventListener("input", pintarSeg);
@@ -1492,7 +1711,17 @@ campo("pe-x").addEventListener("click", () => campo("pe-cancelar").click());
 campo("pe-fondo").addEventListener("click", () => campo("pe-cancelar").click());
 addEventListener("keydown", e => { if (e.key === "Escape" && !campo("perfil-edit").hidden && !campo("perfil-edit").classList.contains("saliendo")) campo("pe-cancelar").click(); });
 campo("pe-seguir").addEventListener("click", () => { campo("pe-descartar").hidden = true; });
-campo("pe-descartar-b").addEventListener("click", () => { campo("pe-descartar").hidden = true; editarAntes = null; abrirEditar(false); pintarRecientes(); });
+// DESCARTAR: todo vuelve a como estaba antes de abrir el editor (colores, fondo, banner, foto y favoritas)
+function descartarEditar() {
+  if (editarAntes) { colorElegido = editarAntes.color; acentoElegido = editarAntes.acento; fondoElegido = editarAntes.fondo; campo("pe-bio").value = editarAntes.bio; }
+  bannerNuevo = undefined; fotoNueva = undefined; fotoArchivo = null;
+  favsEditar = favsPerfil().slice(0, FAVS_EXTRA);
+  editarAntes = null;
+  abrirEditar(false);
+  const repintar = () => { try { aplicarFondoPerfil(fondoActual()); pintarRecientes(); if (typeof pintarSesion === "function") pintarSesion(); } catch {} };
+  repintar(); setTimeout(repintar, 260);
+}
+campo("pe-descartar-b").addEventListener("click", () => { campo("pe-descartar").hidden = true; descartarEditar(); });
 // SELECTOR DE COLOR (borde de la foto y fondo del perfil): cuadro de saturación, tono, gotero, código y colores listos
 var cpModo = "borde", cpH = 200, cpS = 0, cpV = 0;
 const CP_PRED = []; // sin colores predefinidos: solo los recomendados de tu foto y banner
@@ -1669,7 +1898,7 @@ function pintarFondos() {
 campo("pe-bio").addEventListener("input", () => { campo("pe-cuenta").textContent = campo("pe-bio").value.length + "/190"; });
 campo("pe-cancelar").addEventListener("click", () => {
   if (hayCambiosEditar()) { campo("pe-descartar").hidden = false; return; }
-  editarAntes = null; abrirEditar(false); pintarRecientes();
+  descartarEditar();
 });
 campo("perfil-edit").addEventListener("submit", e => {
   e.preventDefault();
@@ -1692,7 +1921,10 @@ function guardarPerfilWeb(cambios, callado) {
   if ("acento" in cambios) web.acento = cambios.acento;
   if ("fondo" in cambios) web.fondo = cambios.fondo;
   web.favs = favsPerfil().slice(0, 30);
+  if (!cambios.reenvio) web.favsT = favsT(Date.now()); else web.favsT = favsT();
   perfilYo.web = web;
+  // lo que quedó guardado de /api/yo también se actualiza, así no vuelven las favoritas viejas al recargar
+  try { if (ultimoYo && ultimoYo.datos) { ultimoYo.datos.web = { ...(ultimoYo.datos.web || {}), favs: web.favs, favsT: web.favsT }; ultimoYo.texto = JSON.stringify(ultimoYo.datos); if (s) guardarGrande("yo_" + s.id, ultimoYo.texto); } } catch {}
   if ("bio" in cambios) perfilYo.bio = cambios.bio;
   try { localStorage.setItem("perfil_web_" + (enPrueba() ? "prueba" : s ? s.id : "anon"), JSON.stringify({ bio: perfilYo.bio || "", color: web.color || "", acento: web.acento || "", fondo: web.fondo || "" })); } catch {}
   if ("foto" in cambios && enPrueba()) {
@@ -1705,7 +1937,7 @@ function guardarPerfilWeb(cambios, callado) {
   pintarRecientes();
   const msg = campo("perfil-msg");
   if (s && s.tok && !enPrueba()) {
-    const cuerpo = { bio: perfilYo.bio || "", color: web.color || "", acento: web.acento || "", fondo: web.fondo || "", modo: modoTema(), favs: web.favs };
+    const cuerpo = { bio: perfilYo.bio || "", color: web.color || "", acento: web.acento || "", fondo: web.fondo || "", modo: modoTema(), favs: web.favs, favsT: web.favsT };
     if ("foto" in cambios) cuerpo.foto = cambios.foto;
     if ("banner" in cambios) { cuerpo.banner = cambios.banner; if (cambios.banner) { campo("perfil-banner").hidden = false; campo("perfil-banner").style.backgroundImage = `url("${cambios.banner}")`; campo("perfil").classList.add("con-banner"); } }
     // un GIF se convierte recién acá (no traba la página mientras editás) y avisa que está subiendo
@@ -1794,17 +2026,42 @@ function genteDemo(tab, pag) {
   if (tab === "siguiendo") l = l.filter(x => x.loSigo);
   return { total: l.length, pag: 1, paginas: 1, perfiles: l, decorados: l.length, yoDecorado: true };
 }
+// DESCUBRIR más rápido: cada página que ves queda guardada en este navegador (aparece al instante, también después de recargar)
+// y mientras miras una se piden en silencio la siguiente y la 1.ª de las otras pestañas
+const claveGente = k => "gente_" + ((sesionDiscord() || {}).id || "anon") + "_" + k;
+function genteGuardada(k) { try { const g = JSON.parse(localStorage.getItem(claveGente(k)) || "null"); return g && g.d && Date.now() - g.t < 864e5 ? g.d : null; } catch { return null; } }
+function guardarGente(k, d) {
+  try { localStorage.setItem(claveGente(k), JSON.stringify({ t: Date.now(), d })); }
+  catch { try { for (const x of Object.keys(localStorage)) if (x.startsWith("gente_")) localStorage.removeItem(x); } catch {} }
+}
+const genteEnCamino = new Map();
+function pedirGente(tab, pag) {
+  const k = tab + ":" + pag, m = genteDatos.get(k);
+  if (m && m.t > 1 && Date.now() - m.t < 60e3) return Promise.resolve(m.d);
+  if (genteEnCamino.has(k)) return genteEnCamino.get(k);
+  const p = (enPrueba() ? Promise.resolve(genteDemo(tab, pag)) : api(`/api/descubrir?orden=${tab}&pag=${pag}`, true))
+    .then(d => { genteDatos.set(k, { t: Date.now(), d }); if (!enPrueba()) guardarGente(k, d); return d; })
+    .finally(() => genteEnCamino.delete(k));
+  genteEnCamino.set(k, p);
+  return p;
+}
+function precargarGente(tab, pag) {
+  if (enPrueba()) return;
+  const tabs = [...campo("gente-tabs").children].map(b => b.dataset.gt).filter(t => t && t !== "parati");
+  const sigue = () => { if (tab !== "parati" && pag >= 1) pedirGente(tab, pag + 1).catch(() => {}); for (const t of tabs) if (t !== tab && !genteDatos.get(t + ":1")) pedirGente(t, 1).catch(() => {}); };
+  setTimeout(() => window.requestIdleCallback ? requestIdleCallback(sigue, { timeout: 1500 }) : sigue(), 300);
+}
 async function cargarGenteTab() {
-  if (genteTab === "parati") { cargarJugadores(); pintarGente(); return; }
-  const k = genteTab + ":" + gentePag, m = genteDatos.get(k);
-  if (m && m.t && Date.now() - m.t < 60e3) { pintarGente(); return; }
-  if (!m) pintarGente();
+  if (genteTab === "parati") { cargarJugadores(); pintarGente(); precargarGente("parati", 0); return; }
+  const k = genteTab + ":" + gentePag;
+  let m = genteDatos.get(k);
+  if (!m && !enPrueba()) { const g = genteGuardada(k); if (g) { m = { t: 1, d: g }; genteDatos.set(k, m); } }
+  pintarGente();
+  if (m && m.t > 1 && Date.now() - m.t < 60e3) { precargarGente(genteTab, gentePag); return; }
   const tab = genteTab, pag = gentePag;
-  try {
-    const d = enPrueba() ? genteDemo(tab, pag) : await api(`/api/descubrir?orden=${tab}&pag=${pag}`, true);
-    genteDatos.set(k, { t: Date.now(), d });
-  } catch (e) { console.warn("API /api/descubrir:", e); if (!m) genteDatos.set(k, { t: 0, d: { error: true, perfiles: [] } }); }
-  if (genteTab === tab && gentePag === pag) pintarGente();
+  try { await pedirGente(tab, pag); }
+  catch (e) { console.warn("API /api/descubrir:", e); if (!m) genteDatos.set(k, { t: 0, d: { error: true, perfiles: [] } }); }
+  if (genteTab === tab && gentePag === pag) { pintarGente(); const d = (genteDatos.get(k) || {}).d; if (d && !d.error && (d.paginas || 1) > pag) precargarGente(tab, pag); else precargarGente(tab, -1); }
 }
 function tarjetaGente(x, conX) {
   const c = document.createElement("article");
@@ -1957,10 +2214,31 @@ function pedirPerfil(q, ligero) {
   if (!q || enPrueba() || !(sesionDiscord() && sesionDiscord().tok)) return null;
   const pre = ligero ? "~" : "", k = pre + q.toLowerCase(), m = perfilMemo.get(k);
   if (m && Date.now() - m.t < 120e3) return m.p;
-  const p = api("/api/perfil/" + encodeURIComponent(q) + (ligero ? "?ligero=1" : ""), true).then(d => { const e = perfilMemo.get(k); if (e) e.d = d; if (d && d.id) perfilMemo.set(pre + String(d.id), { t: Date.now(), p, d }); return d; });
+  const p = api("/api/perfil/" + encodeURIComponent(q) + (ligero ? "?ligero=1" : ""), true).then(d => { const e = perfilMemo.get(k); if (e) e.d = d; if (d && d.id) perfilMemo.set(pre + String(d.id), { t: Date.now(), p, d }); guardarPerfilVisto(q, d); return d; });
   perfilMemo.set(k, { t: Date.now(), p });
   p.catch(() => perfilMemo.delete(k));
   return p;
+}
+// PERFILES YA VISTOS: se guardan en este navegador (los últimos 40, con hasta 24 cartas), así al volver a abrirlos
+// aparecen al instante, incluso después de recargar la página; después se actualizan solos con lo que manda el bot
+function perfilesVistos() { try { return JSON.parse(localStorage.getItem("perfiles_vistos") || "{}"); } catch { return {}; } }
+function guardarPerfilVisto(q, d) {
+  if (!d || !d.id || enPrueba()) return;
+  try {
+    const todos = perfilesVistos(), copia = { ...d, cartas: (d.cartas || []).slice(0, 24), nCartas: d.ligero ? d.nCartas : (d.cartas || []).length, ligero: true, t: Date.now() };
+    todos[String(d.id)] = copia;
+    const alias = todos._alias || (todos._alias = {});
+    for (const n of [q, d.usuario, d.nombre]) if (n) alias[String(n).replace(/^@/, "").toLowerCase()] = String(d.id);
+    const ids = Object.keys(todos).filter(x => x !== "_alias").sort((a, b) => (todos[b].t || 0) - (todos[a].t || 0));
+    for (const x of ids.slice(40)) delete todos[x];
+    for (const [n, id] of Object.entries(alias)) if (!todos[id]) delete alias[n];
+    localStorage.setItem("perfiles_vistos", JSON.stringify(todos));
+  } catch {}
+}
+function perfilVisto(q) {
+  const t = perfilesVistos(), k = String(q || "").replace(/^@/, "").toLowerCase();
+  const id = t[k] ? k : t._alias && t._alias[k];
+  return id && t[id] && Date.now() - (t[id].t || 0) < 7 * 864e5 ? t[id] : null;
 }
 // al pasar el mouse o apoyar el dedo, ya se empieza a pedir (cuando haces click ya llegó)
 function precargarPerfil(el, q) {
@@ -1978,6 +2256,21 @@ async function verOtroPerfil(q, desdeHistoria) {
   const qk = q.replace(/^@/, "").toLowerCase(), ya = perfilMemo.get(qk), yaL = perfilMemo.get("~" + qk);
   msg.textContent = (ya && ya.d) || (yaL && yaL.d) ? "" : tr("idx_buscando");
   verOtroPerfil.n = (verOtroPerfil.n || 0) + 1; const turno = verOtroPerfil.n;
+  // si todavía no llegó nada pero sabemos su nombre y foto (ej. desde tus seguidores), el perfil se abre ya mismo y se completa solo
+  const visto = !enPrueba() && !(ya && ya.d) && !(yaL && yaL.d) && perfilVisto(qk);
+  const pista = !visto && !enPrueba() && !(ya && ya.d) && !(yaL && yaL.d) && perfilPista.get(qk);
+  if (visto) {
+    // ya lo abriste antes: aparece al instante con lo guardado y después se actualiza
+    const d = visto, cartas = (d.cartas || []).map(c => { const [a, b] = coloresDe(c.id); return [c.idol, c.grupo, c.era, c.rareza, c.copia, a, b, imgApi(c.img), c.evento, c.nft, c]; });
+    otroPerfil = { id: d.id, usuario: d.usuario || d.nombre, nombre: d.nombre || d.usuario, avatar: d.avatar, coins: d.coins || 0, tinkets: d.tinkets || 0, racha: d.racha || 0, bio: d.bio || "",
+      favorita: d.favorita || null, ccFavorita: d.ccFavorita || null, ccs: new Set((d.ccs || []).map(String)), cartas, web: d.web || {},
+      seguidores: d.seguidores || 0, seguidos: d.seguidos || 0, loSigo: !!d.loSigo, meSigue: !!d.meSigue, nCartas: d.nCartas, q };
+    msg.textContent = "";
+    perfilTab = "cartas"; scrollTo({ top: 0 }); try { pintarRecientes(); } catch {}
+  } else if (pista) {
+    otroPerfil = { id: qk, usuario: pista.usuario || qk, nombre: pista.usuario || qk, avatar: pista.avatar, coins: 0, tinkets: 0, racha: 0, bio: "", favorita: null, ccFavorita: null, ccs: new Set(), cartas: [], web: {}, seguidores: 0, seguidos: 0, loSigo: false, meSigue: false, nCartas: 0, q, cargando: true };
+    perfilTab = "cartas"; scrollTo({ top: 0 }); try { pintarRecientes(); } catch {}
+  }
   try {
     let d;
     if (enPrueba()) { const p = datosPrueba(), sigo = (() => { try { return JSON.parse(localStorage.getItem("sigo_prueba") || "[]"); } catch { return []; } })(), qq = q.replace(/^@/, "");
@@ -2177,6 +2470,7 @@ campo("xLimpiar").addEventListener("click", () => {
   pintarIdx(1);
 });
 pintarIdx(1);
+deslizarPaginas(campo("cartas-idx"), campo("paginas"), () => pagina);
 // sugerencias: solo muestra lo que combina con los otros dos filtros (sirve para el inventario y para el Index)
 function sugerencias(columnas, datos, alElegir) {
   for (const [id, col] of Object.entries(columnas)) {
@@ -2457,9 +2751,12 @@ function idCarta(d) {
 }
 // datos de cada copia (de ejemplo, siempre los mismos para la misma copia). CAMBIÁ ESTO por los datos reales del bot.
 // el circulito del dueño: su foto de Discord si la hay, si no la inicial con un color
-function iconoDueno(nombre, foto) {
+function iconoDueno(nombre, foto, id) {
   foto = fotoHD(foto);
-  const f = foto && /^https:\/\/cdn\.discordapp\.com\//.test(foto) ? `;background:url('${foto}') center/cover, var(--c);color:transparent` : "";
+  // con id: primero la foto que la persona se puso en su perfil de la página; si no tiene, la de Discord abajo
+  const propia = id && /^\d{15,21}$/.test(String(id)) && !enPrueba() ? `url('${API}/api/foto/${id}?v=${Math.floor(Date.now() / 36e5)}') center/cover, ` : "";
+  const disc = foto && /^https:\/\/cdn\.discordapp\.com\//.test(foto) ? `url('${foto}') center/cover, ` : "";
+  const f = propia || disc ? `;background:${propia}${disc}var(--c);color:transparent` : "";
   return `<i style="--c:${colorDe(nombre)}${f}" aria-hidden="true">${(nombre || "?")[0].toUpperCase()}</i>`;
 }
 function datosCopia(d) {
@@ -2494,7 +2791,7 @@ function pintarDetalle() {
   const quien = idHecha && DISENADORES[idHecha];
   const credito = String((quien && quien.nombre) || (d.meta && d.meta.credito) || prueba).replace(/^@/, "");
   const creditoId = idHecha || prueba;
-  if (credito) filas.push([tr("d_hecha"), `<a href="#perfil" class="dueno creador" data-perfil="${apEsc(creditoId)}">${iconoDueno(credito, (quien && quien.avatar) || (d.meta && d.meta.creditoAvatar))}<span>${apEsc(credito)}</span></a>`]);
+  if (credito) filas.push([tr("d_hecha"), `<a href="#perfil" class="dueno creador" data-perfil="${apEsc(creditoId)}">${iconoDueno(credito, (quien && quien.avatar) || (d.meta && d.meta.creditoAvatar), idHecha)}<span>${apEsc(credito)}</span></a>`]);
   campo("det-datos").innerHTML = filas.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("");
   // en la Búsqueda no se vende; a las copias de otros (si no son NFT) se les puede enviar una oferta
   const ajena = !!d.dueno && !d.tuya, oferta = ajena && !d.nft;
@@ -2515,7 +2812,7 @@ function pintarDetalle() {
       const k = d.clave, fechas = inventario.filter(x => claveInv(x) === k).map(x => x[10] && Number(x[10].obtenida)).filter(Boolean);
       if (fechas.length) filas.push([tr("d_primera"), new Date(Math.min(...fechas)).toLocaleDateString(idioma === "en" ? "en-GB" : "es-AR", { day: "2-digit", month: "2-digit", year: "numeric" })]);
     }
-    if (credito) filas.push([tr("d_hecha"), `<a href="#perfil" class="dueno creador" data-perfil="${apEsc(creditoId)}">${iconoDueno(credito, (quien && quien.avatar) || (d.meta && d.meta.creditoAvatar))}<span>${apEsc(credito)}</span></a>`]);
+    if (credito) filas.push([tr("d_hecha"), `<a href="#perfil" class="dueno creador" data-perfil="${apEsc(creditoId)}">${iconoDueno(credito, (quien && quien.avatar) || (d.meta && d.meta.creditoAvatar), idHecha)}<span>${apEsc(credito)}</span></a>`]);
     campo("det-datos").innerHTML = filas.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("");
     campo("det-pie").hidden = true; campo("det-fav").hidden = true;
     detalle.classList.add("mas"); pintarMas(); // los datos ya abiertos
@@ -2756,7 +3053,31 @@ const COLOR_BASE = "#d8f23c";
 const COMBINA = { "#ef4444": "#1e3a8a", "#f97316": "#6b21a8", "#fbbf24": "#6d28d9", "#d8f23c": "#1c3fb8", "#4ade80": "#1d4ed8", "#2dd4bf": "#6d28d9",
   "#38bdf8": "#be185d", "#3b82f6": "#9d174d", "#8b5cf6": "#be185d", "#d946ef": "#4338ca", "#f472b6": "#6d28d9" };
 function leerTema() { try { return JSON.parse(localStorage.getItem("tema") || "{}"); } catch { return {}; } }
-function guardarTema(cambio) { const t = { ...leerTema(), ...cambio }; try { localStorage.setItem("tema", JSON.stringify(t)); } catch {} aplicarTema(t); if ("oscuro" in cambio) { aplicarModoPerfil.mandado = false; try { aplicarModoPerfil(); } catch {} } }
+// tus ajustes (modo claro/oscuro, color e idioma) se guardan en el bot, así son iguales en la compu y en el celu
+function subirAjustes() {
+  clearTimeout(subirAjustes.t);
+  subirAjustes.t = setTimeout(() => {
+    const s = sesionDiscord(); if (!s || !s.tok || enPrueba()) return;
+    const t = leerTema(); let iT = 0; try { iT = Number(localStorage.getItem("idioma_t")) || 0; } catch {}
+    apPost("/api/perfil", { tema: { oscuro: t.oscuro !== false, color: t.color || "" }, temaT: t.t || Date.now(), idioma, idiomaT: iT || Date.now(), modo: t.oscuro === false ? "claro" : "oscuro" }).catch(() => {});
+  }, 700);
+}
+function bajarAjustes(w) {
+  if (!w || enPrueba()) return;
+  const t = leerTema(); let subir = false;
+  if (w.tema && (Number(w.temaT) || 0) > (Number(t.t) || 0)) {
+    const n = { ...t, oscuro: w.tema.oscuro !== false, color: w.tema.color || "", t: Number(w.temaT) };
+    if (!n.color) delete n.color;
+    try { localStorage.setItem("tema", JSON.stringify(n)); } catch {} aplicarTema(n);
+  } else if ((Number(t.t) || 0) > (Number(w.temaT) || 0) || (!w.tema && Object.keys(t).length)) subir = true;
+  let iT = 0; try { iT = Number(localStorage.getItem("idioma_t")) || 0; } catch {}
+  if ((w.idioma === "es" || w.idioma === "en") && (Number(w.idiomaT) || 0) > iT) {
+    if (w.idioma !== idioma) { idioma = w.idioma; try { localStorage.setItem("idioma", idioma); } catch {} aplicarIdioma(); }
+    try { localStorage.setItem("idioma_t", String(w.idiomaT)); } catch {}
+  } else if (iT > (Number(w.idiomaT) || 0) || (!w.idioma && (() => { try { return !!localStorage.getItem("idioma"); } catch { return false; } })())) subir = true;
+  if (subir) subirAjustes();
+}
+function guardarTema(cambio) { const t = { ...leerTema(), ...cambio, t: Date.now() }; subirAjustes(); try { localStorage.setItem("tema", JSON.stringify(t)); } catch {} aplicarTema(t); if ("oscuro" in cambio) { aplicarModoPerfil.mandado = false; try { aplicarModoPerfil(); } catch {} } }
 function aplicarTema(t = leerTema()) {
   const raiz = document.documentElement;
   const tuyo = /^#[0-9a-f]{6}$/i.test(t.color || "") ? t.color.toLowerCase() : COLOR_BASE;
@@ -3127,6 +3448,16 @@ async function cargarYo(forzar) {
     guardarGrande(clave, texto);
   } catch (e) { console.warn("API /api/yo:", e); if (!guardado) aplicarYo(null); }
 }
+// en el celu la pestaña queda abierta de fondo: cuando volvés a la página se traen tus datos de nuevo (lo que cambiaste en la compu aparece solo)
+function refrescarAlVolver() {
+  const s = sesionDiscord();
+  if (document.visibilityState !== "visible" || !modoReal || enPrueba() || !(s && s.tok)) return;
+  if (ultimoYo && Date.now() - ultimoYo.t < 20e3) return;
+  cargarYo(true).catch(() => {});
+}
+document.addEventListener("visibilitychange", refrescarAlVolver);
+addEventListener("pageshow", e => { if (e.persisted) refrescarAlVolver(); });
+addEventListener("focus", refrescarAlVolver);
 function aplicarYo(datos) {
   const s = sesionDiscord();
   inventario.length = 0;
@@ -3141,9 +3472,18 @@ function aplicarYo(datos) {
   DEMO.dueno = s ? s.usuario : "usuario";
   misItems = { packs: (datos && datos.items && datos.items.packs) || [], otros: (datos && datos.items && datos.items.otros) || [] };
   perfilYo = datos;
+  try { if (perfilYo) bajarAjustes(perfilYo.web); } catch {}
   if (perfilYo) {
     // tus favoritas salen del bot (así son las mismas en la compu y en el celu); lo guardado en este navegador es solo por si el bot no responde
-    if (perfilYo.web && Array.isArray(perfilYo.web.favs) && (perfilYo.web.favs.length || !enPrueba())) guardarFavs(perfilYo.web.favs.slice(0, 30));
+    if (perfilYo.web && Array.isArray(perfilYo.web.favs) && (perfilYo.web.favs.length || !enPrueba())) {
+      const st = Number(perfilYo.web.favsT) || 0, lt = favsT(), mias = favsPerfil();
+      if (st >= lt || !lt) { guardarFavs(perfilYo.web.favs.slice(0, 30)); if (st) favsT(st); }
+      else if (mias.join("|") !== perfilYo.web.favs.join("|")) {
+        // las de este navegador son más nuevas (el bot no se enteró): se quedan y se le vuelven a mandar
+        perfilYo.web = { ...perfilYo.web, favs: mias, favsT: lt };
+        if (!enPrueba()) { clearTimeout(aplicarYo.reenvio); aplicarYo.reenvio = setTimeout(() => { try { guardarPerfilWeb({ reenvio: true }, true); } catch {} }, 1500); }
+      }
+    }
     if (enPrueba()) { if (perfilYo.seguidores == null) { perfilYo.seguidores = 140; perfilYo.seguidos = 755; } try { const n = localStorage.getItem("perfil_nota_prueba"); if (n) perfilYo.web = { ...(perfilYo.web || {}), nota: n }; const c = localStorage.getItem("perfil_cancion_prueba"); if (c) perfilYo.web = { ...(perfilYo.web || {}), cancion: JSON.parse(c) }; const nc = localStorage.getItem("perfil_notacolor_prueba"); if (nc) perfilYo.web = { ...(perfilYo.web || {}), notaColor: nc }; } catch {} }
     if (enPrueba()) { const w = webLocal(); if (w.bio) perfilYo.bio = w.bio; if (w.color) perfilYo.web = { ...(perfilYo.web || {}), color: w.color }; if (w.acento) perfilYo.web = { ...(perfilYo.web || {}), acento: w.acento }; if (w.fondo) perfilYo.web = { ...(perfilYo.web || {}), fondo: w.fondo }; }
   }
@@ -3297,6 +3637,7 @@ function usarCatalogo(lista) {
   }
   modoReal = true;
   llenarMuro();
+  try { pintarInicio(); } catch {}
 }
 // pared de inicio: cartas al azar de todo el bot (eras y eventos), distintas en cada visita.
 // Cada columna repite sus 3 cartas para que el movimiento no se corte. Cada carta aparece cuando su foto ya cargó
@@ -3545,6 +3886,18 @@ function tituloNft() {
   document.querySelector("#nft .nft-pagina").classList.toggle("solo-lista", !!otroNft); // la lista de otro va a lo ancho
   if (otroNft) campo("nft-msg").textContent = tr("nft_viendo", { q: otroNft.usuario });
 }
+// la NFT list de otra persona queda guardada un ratito: si ya se pidió (al abrir el menú ⋯), aparece al instante
+var nftMemo = new Map();
+function pedirNft(q) {
+  q = String(q || "").trim().replace(/^@/, "");
+  if (!q || enPrueba() || !(sesionDiscord() && sesionDiscord().tok)) return null;
+  const k = q.toLowerCase(), m = nftMemo.get(k);
+  if (m && Date.now() - m.t < 120e3) return m.p;
+  const p = api("/api/nft/" + encodeURIComponent(q), true);
+  nftMemo.set(k, { t: Date.now(), p });
+  p.catch(() => nftMemo.delete(k));
+  return p;
+}
 async function verOtroNft(q) {
   q = q.trim();
   const msg = campo("nft-msg");
@@ -3557,7 +3910,7 @@ async function verOtroNft(q) {
       const gs = [...new Set(catalogo.map(c => c[1]).filter(Boolean))], evs = [...new Set(catalogo.map(c => c[4]).filter(Boolean))];
       const idols = catalogo.filter(() => Math.random() < .15).map(c => c[0]);
       d = { id: "0", nombre: q.replace(/^@/, ""), avatar: null, nft: { groups: gs.filter(() => Math.random() < .2), idols: [...new Set(idols)].slice(0, 8), eras: [], eventos: evs.filter(() => Math.random() < .5) } };
-    } else d = await api("/api/nft/" + encodeURIComponent(q), true);
+    } else d = await pedirNft(q);
     otroNft = { id: d.id, nombre: d.nombre || d.usuario, usuario: d.usuario || d.nombre || q.replace(/^@/, ""), avatar: d.avatar, lista: nftDeListas(d.nft || {}) };
     campo("nft-buscar").value = "";
     pintarNft();
@@ -3764,12 +4117,104 @@ function aplicarIdioma() {
   textoSeguir(); pintarCuenta(); pintarSesion();
   if (detalle.open) pintarDetalle();
 }
+// INICIO: "Cómo se juega", "Nuevas en el Índice" y las membresías
+var inPaso = 0;
+const IN_PASOS = [
+  { cmd: "/drop", canal: "drop", ico: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="5" y="3" width="11" height="16" rx="2.4" transform="rotate(-10 10.5 11)"/><path d="M15 6.5l3.5.9a2 2 0 0 1 1.4 2.4L17 20"/></svg>',
+    n: ["Drop", "Drop"], p: ["Usa /drop en Discord y recibe una carta al azar de tus idols. Cada carta tiene su número de copia, así que la tuya es única.", "Use /drop on Discord and get a random card of your idols. Every card has its own copy number, so yours is unique."],
+    msg: ["¡Conseguiste una carta nueva!", "You got a new card!"], a: ["Ver comandos", "See commands"], href: "#comandos" },
+  { cmd: "/intercambiar", canal: "intercambios", ico: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h14M14 4l4 4-4 4M20 16H6M10 12l-4 4 4 4"/></svg>',
+    n: ["Intercambia", "Trade"], p: ["Cambia cartas con tus amigos para completar tus eras, o regálales cartas y Cowons desde su perfil.", "Swap cards with your friends to complete your eras, or gift them cards and Cowons from their profile."],
+    msg: ["Intercambio listo: las dos partes aceptaron.", "Trade done: both sides accepted."], a: ["Ver tu inventario", "See your inventory"], href: "#inventario" },
+  { cmd: "/index", canal: "colección", ico: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="4" y="4" width="7" height="7" rx="1.6"/><rect x="13" y="4" width="7" height="7" rx="1.6"/><rect x="4" y="13" width="7" height="7" rx="1.6"/><path d="M14 16.5l2 2 4-4" stroke-linecap="round"/></svg>',
+    n: ["Colecciona", "Collect"], p: ["Completa eras enteras para ganar su CC (Completion Card) y mira en el Índice qué te falta.", "Complete whole eras to earn their CC (Completion Card) and check the Index for what you're missing."],
+    msg: ["Te falta 1 carta para completar esta era.", "You're 1 card away from completing this era."], a: ["Abrir el Índice", "Open the Index"], href: "#index" },
+  { cmd: "/perfil", canal: "general", ico: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><circle cx="12" cy="8.5" r="4"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0" stroke-linecap="round"/></svg>',
+    n: ["Tu perfil", "Your profile"], p: ["Decora tu perfil en la página con tu banner, tu foto y tus cartas favoritas, y sigue a otras personas.", "Decorate your profile on the site with your banner, photo and favorite cards, and follow other people."],
+    msg: ["Este es tu perfil de Martin.", "This is your Martin profile."], a: ["Ir a mi perfil", "Go to my profile"], href: "#perfil" },
+];
+function inCartaAzar() {
+  const pool = catalogo.filter(c => !c[9] && c[7] && String(c[1]).toLowerCase() !== "staff");
+  return pool.length ? pool[Math.floor(Math.random() * pool.length)] : null;
+}
+function pintarPasoInicio(k, sinCarta) {
+  inPaso = k; const x = IN_PASOS[k], en = idioma === "en" ? 1 : 0;
+  for (const b of campo("in-pasos").children) b.setAttribute("aria-pressed", +b.dataset.k === k);
+  campo("in-paso-p").textContent = x.p[en];
+  campo("in-paso-a").textContent = x.a[en]; campo("in-paso-a").href = x.href;
+  campo("in-dc-canal").textContent = x.canal; campo("in-dc-cmd").textContent = x.cmd;
+  const s = sesionDiscord(); campo("in-dc-quien").textContent = s ? s.usuario : ntx("tú", "you"); campo("in-dc-uso").textContent = ntx("usó", "used");
+  campo("in-dc-hora").textContent = new Date().toLocaleTimeString(en ? "en" : "es-AR", { hour: "2-digit", minute: "2-digit" });
+  campo("in-dc-texto").textContent = x.msg[en];
+  if (sinCarta && campo("in-dc-carta").firstChild) return;
+  const c = inCartaAzar(), caja = campo("in-dc-carta");
+  if (!c) return caja.replaceChildren();
+  const t = crearCarta({ nombre: c[0], r: c[3], a: c[5], b: c[6], img: c[7], evento: c[4], lineas: `<small class="grupo">${apEsc(c[1])}</small>` });
+  const art = t.querySelector(".carta"); if (art && art._poner) { if (arteCarta.obs) arteCarta.obs.unobserve(art); art._poner(); art._poner = null; }
+  caja.replaceChildren(t);
+  caja.classList.remove("entra"); void caja.offsetWidth; caja.classList.add("entra");
+}
+function pintarInicio() {
+  if (!campo("in-pasos")) return;
+  const en = idioma === "en" ? 1 : 0;
+  campo("in-como-t").textContent = ntx("Cómo se juega", "How to play");
+  if (!campo("in-pasos").children.length) {
+    campo("in-pasos").replaceChildren(...IN_PASOS.map((x, k) => { const b = document.createElement("button"); b.type = "button"; b.dataset.k = k; b.innerHTML = x.ico + "<span></span>"; b.addEventListener("click", () => pintarPasoInicio(k)); return b; }));
+  }
+  [...campo("in-pasos").children].forEach((b, k) => { b.querySelector("span").textContent = IN_PASOS[k].n[en]; });
+  pintarPasoInicio(inPaso, true);
+  // nuevas en el Índice: las últimas cartas que se agregaron al bot
+  campo("in-nuevas-chip").textContent = ntx("Recién agregadas", "Just added");
+  campo("in-nuevas-t").textContent = ntx("Nuevas en el Índice", "New in the Index");
+  campo("in-ver-idx").textContent = ntx("Ver Índice", "See Index");
+  const nuevas = catalogo.filter(c => !c[9] && c[7] && String(c[1]).toLowerCase() !== "staff").slice(-18).reverse();
+  campo("in-nuevas-p").textContent = catalogo.length ? ntx(`${fmtNum(catalogo.length)} cartas para coleccionar`, `${fmtNum(catalogo.length)} cards to collect`) : "";
+  const fila = campo("in-fila");
+  if (!nuevas.length) { if (!fila.children.length) fila.innerHTML = '<span class="carga"></span>'.repeat(6); }
+  else {
+    const firma = nuevas.map(c => c[8]).join("|") + en;
+    if (fila.dataset.firma !== firma) {
+      fila.dataset.firma = firma;
+      fila.replaceChildren(...nuevas.map(c => {
+        const t = crearCarta({ nombre: c[0], r: c[3], a: c[5], b: c[6], img: c[7], evento: c[4], lineas: `<small class="grupo">${apEsc(c[1])}</small>` });
+        t.addEventListener("click", () => { location.hash = "index"; });
+        // son pocas: se cargan ya (no esperan a aparecer en pantalla), así deslizar es instantáneo
+        const art = t.querySelector(".carta"); if (art && art._poner) { if (arteCarta.obs) arteCarta.obs.unobserve(art); art._poner(); art._poner = null; }
+        return t;
+      }));
+      fila.scrollLeft = 0;
+    }
+  }
+  inFlechas();
+  // membresías
+  campo("in-planes-t").textContent = ntx("Hazte miembro", "Become a member");
+  campo("in-planes-p").textContent = ntx("Apoya a Martin y sácale más jugo a cada drop.", "Support Martin and get more out of every drop.");
+  campo("in-planes-a").textContent = ntx("Ver todas las ventajas", "See all perks");
+  campo("in-planes").replaceChildren(...membresias.map((m, k) => {
+    const a = document.createElement("a");
+    a.href = "#membresias"; a.className = "in-plan" + (k === DESTACADA ? " dest" : "");
+    a.style.setProperty("--c1", m[3]); a.style.setProperty("--c2", m[4]);
+    const ventajas = (m[6] || []).slice(0, 3).map(v => `<li>${apEsc(L(v))}</li>`).join("");
+    a.innerHTML = `<span class="in-plan-foto"${m[5] ? ` style="background-image:url('${String(m[5]).replace(/'/g, "%27")}')"` : ""}></span><b>${apEsc(m[0])}</b><span class="pr"><strong>${apEsc(m[1])}</strong> ${ntx("al mes", "per month")}</span><ul>${ventajas}</ul>`;
+    return a;
+  }));
+}
+function inFlechas() { const f = campo("in-fila"); campo("in-ant").disabled = f.scrollLeft < 8; campo("in-sig").disabled = f.scrollLeft + f.clientWidth >= f.scrollWidth - 8; }
+campo("in-fila").addEventListener("scroll", inFlechas, { passive: true });
+campo("in-ant").addEventListener("click", () => { const f = campo("in-fila"); f.scrollBy({ left: -f.clientWidth, behavior: "smooth" }); });
+campo("in-sig").addEventListener("click", () => { const f = campo("in-fila"); f.scrollBy({ left: f.clientWidth, behavior: "smooth" }); });
+addEventListener("resize", () => { try { inFlechas(); } catch {} }, { passive: true });
+// color de la barra del navegador en el celu: el del fondo de la página (cambia con el modo claro/oscuro)
+function pintarColorBarra() { try { const m = campo("color-barra"); if (m) m.content = getComputedStyle(document.documentElement).getPropertyValue("--noche").trim() || "#000000"; } catch {} }
+new MutationObserver(pintarColorBarra).observe(document.documentElement, { attributes: true, attributeFilter: ["class", "style"] });
+pintarColorBarra();
 function cambiarIdioma(v) {
   idioma = v === "en" ? "en" : "es";
-  try { localStorage.setItem("idioma", idioma); } catch {}
-  aplicarIdioma();
+  try { localStorage.setItem("idioma", idioma); localStorage.setItem("idioma_t", String(Date.now())); } catch {}
+  aplicarIdioma(); subirAjustes(); try { pintarInicio(); } catch {}
 }
 aplicarIdioma();
+try { pintarInicio(); } catch (e) { console.warn(e); }
 
 // el botón ✦ de Acciones: va pegado abajo (sticky, sin JS al scrollear) y se frena solo en la línea del pie.
 // Queda siempre en el mismo lugar en todas las páginas: al lado de donde empieza el contenido más ancho (Index/Inventario, 1680 px), así nunca tapa cartas

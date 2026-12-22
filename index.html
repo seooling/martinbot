@@ -2,10 +2,15 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" id="color-barra" content="#000000">
+<script>
+// en iPhone/iPad, tocar un campo con letra chica hace zoom y queda así: esto lo evita (igual se puede pellizcar para hacer zoom)
+if (window.CSS && CSS.supports("-webkit-touch-callout", "none")) document.querySelector('meta[name="viewport"]').content += ", maximum-scale=1";
+</script>
 <title>Martin Bot</title>
 <meta name="claude:search" content="Sitio web en español del bot de Discord Martin, para coleccionar e intercambiar cartas. Tiene comandos, perfil, inventario, índice de cartas, búsqueda y membresías, con un menú de cuenta para iniciar sesión con Discord. Estilo oscuro con acentos lima y azul.">
-<link rel="stylesheet" href="css/martin.css?v=49c148c162">
+<link rel="stylesheet" href="css/martin.css?v=fb3d17fcc7">
 <script>
 // tema guardado (claro/oscuro y color) antes de dibujar la página, así no parpadea
 (function () {
@@ -34,6 +39,34 @@
   <div class="fv-grid" id="fv-grid"></div>
   <div class="fv-pie1"><small id="fv-cuenta"></small><div class="paginas" id="fv-pag" role="navigation" hidden></div><button type="button" class="fv-quitar" id="fv-quitar">Quitar selección</button></div>
   <div class="fv-pie2"><small id="fv-ayuda">Elige hasta 8 cartas. Se muestran en el orden en que las eliges.</small><div class="fv-bts"><button type="button" id="fv-cancelar">Cancelar</button><button type="button" class="primario" id="fv-usar">Usar estas cartas</button></div></div>
+</dialog>
+<dialog id="rg-dlg" class="fv-dlg rg-dlg" aria-labelledby="rg-t">
+  <div class="fv-cab"><h2 id="rg-t">Un regalo</h2><button type="button" class="fv-x" id="rg-x" aria-label="Cerrar">✕</button></div>
+  <div class="rg-elegir" id="rg-elegir">
+    <div class="fv-filtros rg-filtros">
+      <label><span id="rg-l-tipo">Tipo</span><select id="rg-tipo"><option value="c">Cartas</option><option value="p">Paquetes</option></select></label>
+      <label class="rg-solo-c"><span>Idols</span><input id="rg-idol" maxlength="40" autocomplete="off" placeholder="Chaewon"></label>
+      <label class="rg-solo-c"><span id="rg-l-grupo">Grupos</span><input id="rg-grupo" maxlength="40" autocomplete="off" placeholder="LE SSERAFIM"></label>
+      <label class="rg-solo-c"><span id="rg-l-era">Eras</span><input id="rg-era" maxlength="40" autocomplete="off" placeholder="Fearless"></label>
+      <label class="rg-solo-c"><span id="rg-l-evento">Eventos</span><input id="rg-evento" maxlength="40" autocomplete="off" placeholder="Pride"></label>
+      <label class="rg-solo-c"><span id="rg-l-rareza">Rareza</span><select id="rg-rareza"><option value="">Todas</option><option value="1">1</option><option value="2">2</option><option value="3">3</option></select></label>
+      <label class="rg-solo-c"><span id="rg-l-orden">Ordenar por</span><select id="rg-orden"><option value="new">Más recientes</option><option value="old">Más antiguas</option><option value="rareza">Rareza</option><option value="copia">Número de copia</option><option value="idol">Idol</option></select></label>
+    </div>
+    <div class="fv-grid" id="rg-grid"></div>
+    <div class="fv-pie1"><small id="rg-cuenta"></small><div class="paginas" id="rg-pag" role="navigation" hidden></div><div class="rg-selb"><button type="button" class="fv-quitar" id="rg-pagina">Seleccionar esta página</button><button type="button" class="fv-quitar" id="rg-quitar">Quitar selección</button></div></div>
+  </div>
+  <div class="rg-revisar" id="rg-revisar" hidden>
+    <p class="rg-resumen" id="rg-resumen"></p>
+    <div class="rg-lista" id="rg-lista"></div>
+    <p class="rg-ojo" id="rg-ojo">Cuando lo envíes, ya no se puede deshacer.</p>
+  </div>
+  <div class="rg-listo" id="rg-listo" hidden><div class="rg-caja" aria-hidden="true"></div><b id="rg-listo-t">¡Regalo enviado!</b><p id="rg-listo-p"></p></div>
+  <div class="fv-pie2 rg-pie">
+    <label class="rg-coins" id="rg-coins-box"><span>Cowons</span><span class="rg-in"><input id="rg-coins" type="number" min="0" step="1" inputmode="numeric" placeholder="0"><img id="rg-coin-ico" alt=""></span></label>
+    <small class="rg-tienes" id="rg-tienes"></small>
+    <small class="rg-ayuda" id="rg-ayuda"></small>
+    <div class="fv-bts"><button type="button" id="rg-cancelar">Cancelar</button><button type="button" class="primario" id="rg-ok" disabled>Revisar regalo</button></div>
+  </div>
 </dialog>
 <dialog id="abrir-pack" class="abrir-pack"><button type="button" class="ap-cerrar" aria-label="Cerrar">✕</button><div class="ap-cuerpo"></div></dialog>
 
@@ -102,6 +135,36 @@
     </div>
     <div class="muro" id="muro"></div>
   </section>
+  <section class="in-sec in-como" aria-labelledby="in-como-t">
+    <div class="in-como-txt">
+      <h2 class="in-t" id="in-como-t">Cómo se juega</h2>
+      <div class="in-pasos" id="in-pasos" role="group"></div>
+      <p class="in-paso-p" id="in-paso-p" aria-live="polite"></p>
+      <a class="in-link" id="in-paso-a" href="#comandos"></a>
+    </div>
+    <div class="in-dc" aria-hidden="true">
+      <div class="in-dc-cab"><span>#</span><b id="in-dc-canal">drop</b></div>
+      <div class="in-dc-msg">
+        <p class="in-dc-uso"><b id="in-dc-quien">tú</b> <span id="in-dc-uso">usó</span> <code id="in-dc-cmd">/drop</code></p>
+        <div class="in-dc-autor"><i class="in-dc-av">M</i><b>Martin</b><span class="in-dc-app">APP</span><time id="in-dc-hora"></time></div>
+        <p class="in-dc-texto" id="in-dc-texto"></p>
+        <div class="in-dc-carta" id="in-dc-carta"></div>
+      </div>
+    </div>
+  </section>
+  <section class="in-sec in-nuevas" aria-labelledby="in-nuevas-t">
+    <div class="in-cab">
+      <div><span class="in-chip"><i></i><span id="in-nuevas-chip">Recién agregadas</span></span><h2 class="in-t" id="in-nuevas-t">Nuevas en el Índice</h2><p class="in-sub" id="in-nuevas-p"></p></div>
+      <div class="in-acc"><button type="button" class="in-flecha" id="in-ant" aria-label="Anteriores" disabled>‹</button><button type="button" class="in-flecha" id="in-sig" aria-label="Siguientes">›</button><a class="btn lleno" href="#index" id="in-ver-idx">Ver Índice</a></div>
+    </div>
+    <div class="in-fila" id="in-fila"></div>
+  </section>
+  <section class="in-sec in-planes" aria-labelledby="in-planes-t">
+    <h2 class="in-t" id="in-planes-t">Hazte miembro</h2>
+    <p class="in-sub" id="in-planes-p"></p>
+    <div class="in-planes-grid" id="in-planes"></div>
+    <a class="in-link" href="#membresias" id="in-planes-a">Ver todas las ventajas</a>
+  </section>
 </main>
 
 <main class="vista" id="comandos">
@@ -119,7 +182,7 @@
     <button type="button" id="perfil-atras" aria-label="Volver a mi perfil" title="Volver a mi perfil"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
     <h2 id="perfil-top-u">usuario</h2>
     <button type="button" id="perfil-mas" aria-label="Más opciones" title="Más opciones" aria-expanded="false"><svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button>
-    <div class="ig-menu" id="perfil-menu" hidden><button type="button" id="pm-nft">NFT list</button><button type="button" id="pm-link">Copiar link del perfil</button></div>
+    <div class="ig-menu" id="perfil-menu" hidden><button type="button" id="pm-nft">NFT list</button><button type="button" id="pm-link">Dar regalo</button></div>
   </div>
   <div class="pf-caja" id="perfil-caja">
   <div class="ig-banner" id="perfil-banner" hidden></div>
@@ -384,6 +447,7 @@
     <button type="button" role="tab" id="tab-gen" aria-selected="false" aria-controls="panel-gen" tabindex="-1" data-i18n="a_gen">Generates</button>
   </div>
   <section class="panel-apoyo" id="panel-planes" role="tabpanel" aria-labelledby="tab-planes">
+    <p class="regalo-para" id="regalo-para" hidden></p>
     <div class="planes" id="planes"></div>
     <p id="plan-aviso" role="status"></p>
   </section>
@@ -492,6 +556,6 @@
   <div class="pie-bajo"><span>© 2026 Martin Bot</span></div>
 </footer>
 
-<script src="js/martin.js?v=467b6af809"></script>
+<script src="js/martin.js?v=d8a229601b"></script>
 </body>
 </html>
