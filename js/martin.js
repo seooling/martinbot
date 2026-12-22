@@ -196,7 +196,10 @@ addEventListener("hashchange", mostrar);
 mostrar();
 // historial del perfil: cada perfil que abres es un paso, así las flechas del navegador te llevan y te traen
 var perfilHashT = 0;
-addEventListener("hashchange", () => { perfilHashT = Date.now(); });
+addEventListener("hashchange", () => { perfilHashT = Date.now(); hashVisto = location.hash; });
+// volver con la flecha a una dirección que además cambia el ?perfil=… : el navegador no avisa el cambio de #, así que se avisa acá
+var hashVisto = location.hash;
+addEventListener("popstate", () => { if (location.hash !== hashVisto) { hashVisto = location.hash; dispatchEvent(new HashChangeEvent("hashchange")); } });
 function volverAMiPerfil() { if (/[?&]perfil=/.test(location.search)) try { history.replaceState(null, "", urlPerfil(null)); } catch {} otroPerfil = null; perfilTab = "cartas"; campo("perfil-msg").textContent = ""; pintarRecientes(); scrollTo({ top: 0 }); }
 addEventListener("popstate", () => setTimeout(() => {
   if (location.hash !== "#perfil") return;
@@ -924,7 +927,11 @@ campo("perfil-b1").addEventListener("click", () => {
   }
   abrirEditar(campo("perfil-edit").hidden);
 });
-campo("perfil-atras").addEventListener("click", () => { if (history.state && history.state.perfil) history.back(); else volverAMiPerfil(); });
+campo("perfil-atras").addEventListener("click", () => {
+  if (history.state && history.state.perfil && history.state.aca) return history.back();
+  // entraste directo con el link de su perfil: la flecha te lleva al tuyo (no te saca de la página)
+  history.pushState(null, "", urlPerfil(null)); hashVisto = location.hash; volverAMiPerfil();
+});
 campo("perfil-mas").addEventListener("click", e => {
   e.stopPropagation();
   const m = campo("perfil-menu"); m.hidden = !m.hidden;
@@ -2336,7 +2343,7 @@ async function verOtroPerfil(q, desdeHistoria) {
       seguidores: d.seguidores || 0, seguidos: d.seguidos || 0, loSigo: !!d.loSigo, meSigue: !!d.meSigue, notaPrueba: d.notaPrueba, nCartas: d.ligero ? d.nCartas : null, q };
     if (!desdeHistoria && location.hash === "#perfil" && !(history.state && history.state.perfil === q)) {
       // si recién entraste al perfil para abrir este (ej. desde "Hecha por"), se usa ese mismo paso
-      const url = urlPerfil(otroPerfil.usuario && otroPerfil.usuario.trim() ? otroPerfil.usuario : q), st = { perfil: q };
+      const url = urlPerfil(otroPerfil.usuario && otroPerfil.usuario.trim() ? otroPerfil.usuario : q), st = { perfil: q, aca: 1 }; // aca: lo abriste desde la página (la flecha vuelve a donde estabas)
       if (!(history.state && history.state.perfil) && Date.now() - perfilHashT < 1500) history.replaceState(st, "", url); else history.pushState(st, "", url);
     }
     perfilTab = "cartas";
