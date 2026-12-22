@@ -7,6 +7,9 @@
 html.claro{--slot:#e2e4ea;--slot-h:#d9dbe2;--noche:#f1f2f6;--blanco:#15161a;--panel:#ffffff;--gris:#5b5e68;--gris2:#767985;--gris3:#3d4049;
   --l08:#00000010;--l10:#00000014;--l12:#00000019;--l13:#0000001c;--l15:#00000021;--l18:#00000029;--l33:#00000047;--lima-txt:color-mix(in srgb,var(--lima) 55%,#000);color-scheme:light}
 *{box-sizing:border-box;margin:0;padding:0}
+/* mientras carga la página: con sesión no se ve "Iniciar sesión" ni los carteles de entrar; sin sesión no se ve tu foto */
+html.con-sesion #nav-entrar,html.con-sesion .inv-login{display:none!important}
+html.sin-sesion nav a.yo,html.sin-sesion nav a.campana{display:none!important}
 body{background:var(--noche);color:var(--blanco);font-family:Verdana,system-ui,sans-serif;line-height:1.5}
 body::after{content:none}
 /* modo blanco: puntitos del color que elegiste + un brillo suave en dos esquinas */

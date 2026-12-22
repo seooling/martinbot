@@ -630,7 +630,7 @@ function pintar(irA) {
     return t;
   }));
   armarPaginas(campo("pag-inv"), pintar.pag, totalPag, pintar);
-  precargar(lista.slice(pintar.pag * POR_PAGINA, (pintar.pag + 1) * POR_PAGINA).map(c => [c[7], c[3]]));
+  precargar(lista.slice(Math.max(0, pintar.pag - 2) * POR_PAGINA, (pintar.pag + 3) * POR_PAGINA).map(c => [c[7], c[3]]));
   if (!lista.length) campo("cartas-inv").textContent = tr("sin_res");
   campo("cuenta").textContent = tr("x_de_y", { a: lista.length, b: fuente.length });
 }
@@ -2224,7 +2224,7 @@ function pedirPerfil(q, ligero) {
   if (!q || enPrueba() || !(sesionDiscord() && sesionDiscord().tok)) return null;
   const pre = ligero ? "~" : "", k = pre + q.toLowerCase(), m = perfilMemo.get(k);
   if (m && Date.now() - m.t < 10e3) return m.p; // más de 10 segundos: se vuelve a pedir (lo viejo se muestra al toque mientras llega), así los cambios de la otra persona se ven enseguida
-  const p = api("/api/perfil/" + encodeURIComponent(q) + (ligero ? "?ligero=1" : ""), true).then(d => { const e = perfilMemo.get(k); if (e) e.d = d; if (d && d.id) perfilMemo.set(pre + String(d.id), { t: Date.now(), p, d }); guardarPerfilVisto(q, d); return d; });
+  const p = api("/api/perfil/" + encodeURIComponent(q) + (ligero ? "?ligero=1" : ""), true).then(d => { const e = perfilMemo.get(k); if (e) e.d = d; if (d && d.id) perfilMemo.set(pre + String(d.id), { t: Date.now(), p, d }); guardarPerfilVisto(q, d); if (!ligero && d) precargarLote("perfil", (d.cartas || []).map(c => [imgApi(c.img), c.rareza]), 600); return d; });
   perfilMemo.set(k, { t: Date.now(), p });
   p.catch(() => perfilMemo.delete(k));
   return p;
@@ -2464,7 +2464,7 @@ function pintarIdx(irA) {
       lineas: `<small>${apEsc(grupo)}${evento ? " · " + apEsc(evento) : ""}</small>` + // abajo del nombre: el grupo (y el evento si es de evento)
         `<small class="estado${n ? " tengo" : ""}">${n ? tr("tengo") : tr("falta")}</small>` });
   }));
-  precargar(lista.slice(pagina * PAGINA, (pagina + 1) * PAGINA).map(c => [c[7], c[3]]));
+  precargar(lista.slice(Math.max(0, pagina - 2) * PAGINA, (pagina + 3) * PAGINA).map(c => [c[7], c[3]])); // las 3 páginas que siguen y la anterior, así al pasar ya están
   if (!visibles.length) campo("cartas-idx").textContent = coinciden.length ? tr("ninguna") : tr("sin_res");
   campo("idx-cuenta").textContent = tr("x_de_y", { a: lista.length, b: catalogo.length });
   armarPaginas(campo("paginas"), pagina, paginas, pintarIdx);
@@ -2681,7 +2681,7 @@ function pintarBusqueda(irA) {
     return t;
   }));
   armarPaginas(campo("pag-bus"), pintarBusqueda.pag, totalPag, pintarBusqueda);
-  precargar(lista.slice(pintarBusqueda.pag * POR_PAGINA, (pintarBusqueda.pag + 1) * POR_PAGINA).map(cp => [catalogo[cp.i][7], catalogo[cp.i][3]]));
+  precargar(lista.slice(Math.max(0, pintarBusqueda.pag - 2) * POR_PAGINA, (pintarBusqueda.pag + 3) * POR_PAGINA).map(cp => [catalogo[cp.i][7], catalogo[cp.i][3]]));
   if (!lista.length) campo("cartas-bus").textContent = tr("sin_res");
   campo("s-cuenta").textContent = tr("x_de_y", { a: lista.length, b: copias.length });
 }
@@ -3343,6 +3343,7 @@ function pintarSesion() {
     el.style.backgroundSize = fondo ? "cover" : "";
   }
   tituloIdx(); tituloInv();
+  document.documentElement.classList.remove("con-sesion", "sin-sesion"); // de acá en más manda lo de arriba
 }
 for (const id of ["cu-entrar", "nav-entrar"]) campo(id).addEventListener("click", e => {
   if (!/^\d{15,22}$/.test(DISCORD_CLIENT_ID)) {
@@ -3516,6 +3517,22 @@ function aplicarYo(datos) {
   nftDelBot = datos && datos.nft && !enPrueba() ? nftDeListas(datos.nft) : null;
   marcarMisCopias();
   repintarTodo();
+  precargarInventario();
+}
+// todas las fotos chiquitas de tu inventario se van bajando de a poco en segundo plano: así al filtrar por grupo, era, etc. ya están y aparecen al toque
+function precargarInventario() { if (!enPrueba()) precargarLote("inv", inventario.map(c => [c[7], c[3]]), 3000); }
+// baja de a poco (de a 12, cuando la página está tranquila) una lista de fotos chiquitas; cada lista con su nombre, así una nueva reemplaza a la vieja
+function precargarLote(nombre, lista, max) {
+  const lotes = precargarLote.l || (precargarLote.l = {});
+  clearTimeout(lotes[nombre]);
+  const fotos = lista.filter(([u]) => u && !yaPrecargadas.has(mini(u))).slice(0, max || 600);
+  let i = 0;
+  const tanda = () => {
+    if (i >= fotos.length || document.hidden) return;
+    precargar(fotos.slice(i, i + 12)); i += 12;
+    lotes[nombre] = setTimeout(() => window.requestIdleCallback ? requestIdleCallback(tanda, { timeout: 1000 }) : tanda(), 350);
+  };
+  lotes[nombre] = setTimeout(tanda, 1500); // primero carga lo que estás viendo
 }
 // CCs (Completion Cards): se consiguen al completar una era. ccsTodas = todas las del bot; misCcs = las tuyas
 var ccsTodas = [];

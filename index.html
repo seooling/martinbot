@@ -10,8 +10,14 @@ if (window.CSS && CSS.supports("-webkit-touch-callout", "none")) document.queryS
 </script>
 <title>Martin Bot</title>
 <meta name="claude:search" content="Sitio web en español del bot de Discord Martin, para coleccionar e intercambiar cartas. Tiene comandos, perfil, inventario, índice de cartas, búsqueda y membresías, con un menú de cuenta para iniciar sesión con Discord. Estilo oscuro con acentos lima y azul.">
-<link rel="stylesheet" href="css/martin.css?v=236825e905">
+<link rel="stylesheet" href="css/martin.css?v=1e00cf25c4">
 <script>
+// ¿ya iniciaste sesión? se sabe antes de dibujar la página, así no aparece un ratito como si no hubieras entrado
+(function () {
+  let ok = false;
+  try { const s = JSON.parse(localStorage.getItem("discord") || "null"); ok = !!(s && s.vence > Date.now() && /^\d+$/.test(s.id)) || localStorage.getItem("modo_prueba") === "1"; } catch {}
+  document.documentElement.classList.add(ok ? "con-sesion" : "sin-sesion");
+})();
 // tema guardado (claro/oscuro y color) antes de dibujar la página, así no parpadea
 (function () {
   try {
@@ -557,6 +563,20 @@ if (window.CSS && CSS.supports("-webkit-touch-callout", "none")) document.queryS
   <div class="pie-bajo"><span>© 2026 Martin Bot</span></div>
 </footer>
 
-<script src="js/martin.js?v=2935df79d4"></script>
+<script>
+// con sesión, tu nombre y tu foto aparecen ya mismo (sin esperar a que cargue todo el resto de la página)
+(function () {
+  try {
+    const s = JSON.parse(localStorage.getItem("discord") || "null");
+    if (!(s && s.vence > Date.now() && /^\d+$/.test(s.id)) || localStorage.getItem("modo_prueba") === "1") return;
+    const url = s.avatar && /^(a_)?[0-9a-f]+$/.test(s.avatar) ? "https://cdn.discordapp.com/avatars/" + s.id + "/" + s.avatar + ".webp?size=512" : "";
+    const f = url ? 'url("' + url + '"), linear-gradient(140deg,var(--lima),var(--azul))' : "";
+    for (const el of [document.querySelector("nav a.yo .yo-f"), document.getElementById("cu-foto"), document.querySelector("#perfil .avatar")]) if (el && f) { el.style.backgroundImage = f; el.style.backgroundSize = "cover"; }
+    const t = (id, v) => { const el = document.getElementById(id); if (el && v) el.textContent = v; };
+    t("perfil-nombre", s.nombre); t("perfil-handle", "@" + s.usuario); t("cu-nombre", s.nombre); t("cu-usuario", "@" + s.usuario);
+  } catch {}
+})();
+</script>
+<script src="js/martin.js?v=f37952b5eb"></script>
 </body>
 </html>
