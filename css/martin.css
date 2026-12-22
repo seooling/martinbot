@@ -569,8 +569,8 @@ h2{font-weight:700;letter-spacing:-.01em}
 .tile .carta{margin:0;width:100%}
 .carta.con-img{border:0}
 /* las imágenes de las cartas traen un borde de 1px oscuro y medio transparente (sale al achicarlas): con una máscara de la misma imagen apenas más chica se recorta ese filo */
-.carta.con-img{-webkit-mask:var(--img) center/98.8% 98.9% no-repeat;mask:var(--img) center/98.8% 98.9% no-repeat}
-.tile.item .carta.con-img{-webkit-mask:none;mask:none}
+/* la línea oscura del borde de las fotos: la foto se agranda apenas y el borde queda afuera (antes era con máscara, pero si la foto venía de la caché sin permiso la carta entera desaparecía) */
+.carta.con-img{background-size:101.4% 101.2%!important;background-position:center!important}
 .bus-aviso{grid-column:1/-1;margin:40px 0;text-align:center;color:var(--gris);font-weight:600}
 .muro .carta.vacia{border:0;background:color-mix(in srgb,var(--blanco) 9%,transparent);animation:vaciaLate 1.6s ease-in-out infinite}
 .muro .carta.llega{animation:llegaCarta .5s ease}
