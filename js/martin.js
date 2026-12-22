@@ -125,8 +125,17 @@ for (let c = 0; c < 3; c++) {
   }
   muro.appendChild(col);
 }
+// LINK DE CADA PERFIL: ?perfil=usuario#perfil (lo que se ve en la barra cuando miras el perfil de alguien; sirve para compartir y para recargar)
+function urlPerfil(q) {
+  const p = new URLSearchParams(location.search);
+  if (q) p.set("perfil", String(q).replace(/^@/, "")); else p.delete("perfil");
+  const qs = p.toString();
+  return location.pathname + (qs ? "?" + qs : "") + "#perfil";
+}
 function mostrar() {
   const id = location.hash.slice(1);
+  // fuera del perfil, la dirección ya no lleva el ?perfil=… de nadie
+  if (id !== "perfil" && /[?&]perfil=/.test(location.search)) { const p = new URLSearchParams(location.search); p.delete("perfil"); const qs = p.toString(); try { history.replaceState(history.state, "", location.pathname + (qs ? "?" + qs : "") + location.hash); } catch {} }
   const ids = ["inicio", "comandos", "perfil", "inventario", "ccs", "index", "nft", "buscar", "membresias", "gente"];
   const actual = ids.includes(id) ? id : "inicio";
   // al cambiar de sección, los filtros de la que dejaste vuelven a cero (así no quedan guardados)
@@ -188,7 +197,7 @@ mostrar();
 // historial del perfil: cada perfil que abres es un paso, así las flechas del navegador te llevan y te traen
 var perfilHashT = 0;
 addEventListener("hashchange", () => { perfilHashT = Date.now(); });
-function volverAMiPerfil() { otroPerfil = null; perfilTab = "cartas"; campo("perfil-msg").textContent = ""; pintarRecientes(); scrollTo({ top: 0 }); }
+function volverAMiPerfil() { if (/[?&]perfil=/.test(location.search)) try { history.replaceState(null, "", urlPerfil(null)); } catch {} otroPerfil = null; perfilTab = "cartas"; campo("perfil-msg").textContent = ""; pintarRecientes(); scrollTo({ top: 0 }); }
 addEventListener("popstate", () => setTimeout(() => {
   if (location.hash !== "#perfil") return;
   const q = history.state && history.state.perfil;
@@ -203,7 +212,7 @@ document.addEventListener("click", e => {
   const a = e.target.closest && e.target.closest('a[href="#perfil"]');
   if (!a || a.dataset.perfil || a.dataset.quien || a.classList.contains("creador") || location.hash !== "#perfil" || !otroPerfil) return;
   e.preventDefault();
-  history.pushState(null, "", location.pathname + location.search + "#perfil");
+  history.pushState(null, "", urlPerfil(null));
   dispatchEvent(new HashChangeEvent("hashchange"));
   volverAMiPerfil();
 });
@@ -1106,7 +1115,7 @@ addEventListener("hashchange", () => { if (location.hash !== "#membresias" && re
 });
 campo("perfil-b2").addEventListener("click", () => {
   const s = sesionDiscord(), u = otroPerfil ? otroPerfil.usuario : s ? s.usuario : "";
-  const link = location.origin + location.pathname + (u ? "?perfil=" + encodeURIComponent(u) : "") + "#perfil";
+  const link = location.origin + urlPerfil(u);
   const listo = () => { campo("perfil-msg").textContent = pt("copiado"); };
   (navigator.clipboard ? navigator.clipboard.writeText(link) : Promise.reject()).then(listo, () => { campo("perfil-msg").textContent = link; });
 });
@@ -2311,7 +2320,9 @@ async function verOtroPerfil(q, desdeHistoria) {
     else {
       // si el completo ya está guardado, ese; si no, se piden los dos y se muestra el que llegue primero
       const completo = pedirPerfil(q);
-      if (ya && ya.d) d = ya.d;
+      // si ya está guardado (aunque sea el rápido), se muestra al toque y lo nuevo se completa cuando llega
+      const guardado = (ya && ya.d) || (yaL && yaL.d);
+      if (guardado) { d = guardado; completo.then(full => { if (verOtroPerfil.n === turno && otroPerfil && otroPerfil.id === full.id) completarOtroPerfil(full); }).catch(() => {}); }
       else {
         const rapido = pedirPerfil(q, true).catch(() => completo);
         d = await Promise.race([completo, rapido]);
@@ -2325,7 +2336,7 @@ async function verOtroPerfil(q, desdeHistoria) {
       seguidores: d.seguidores || 0, seguidos: d.seguidos || 0, loSigo: !!d.loSigo, meSigue: !!d.meSigue, notaPrueba: d.notaPrueba, nCartas: d.ligero ? d.nCartas : null, q };
     if (!desdeHistoria && location.hash === "#perfil" && !(history.state && history.state.perfil === q)) {
       // si recién entraste al perfil para abrir este (ej. desde "Hecha por"), se usa ese mismo paso
-      const url = location.pathname + location.search + "#perfil", st = { perfil: q };
+      const url = urlPerfil(otroPerfil.usuario && otroPerfil.usuario.trim() ? otroPerfil.usuario : q), st = { perfil: q };
       if (!(history.state && history.state.perfil) && Date.now() - perfilHashT < 1500) history.replaceState(st, "", url); else history.pushState(st, "", url);
     }
     perfilTab = "cartas";
@@ -2394,7 +2405,8 @@ campo("perfil-buscar").addEventListener("submit", e => {
   abrirDesdeGente(j ? j.id : q);
 });
 // un link compartido (…?perfil=usuario#perfil) abre directo ese perfil
-{ const q = new URLSearchParams(location.search).get("perfil"); if (q) setTimeout(() => verOtroPerfil(q), 600); }
+// entraste con el link del perfil de alguien (?perfil=usuario): se abre ese perfil ya mismo (no el tuyo)
+{ const q = new URLSearchParams(location.search).get("perfil"); if (q && (!location.hash || location.hash === "#perfil")) { if (location.hash !== "#perfil") try { history.replaceState({ perfil: q }, "", urlPerfil(q)); } catch {} else if (!(history.state && history.state.perfil)) try { history.replaceState({ perfil: q }, "", location.href); } catch {} if (!(otroPerfil && otroPerfil.q === q)) { verOtroPerfil.t = Date.now(); verOtroPerfil(q, true); } } }
 // botón seguir (solo maqueta)
 const seguir = campo("seguir");
 function textoSeguir() { seguir.textContent = tr(seguir.classList.contains("activo") ? "p_siguiendo" : "p_seguir"); }
@@ -2822,7 +2834,8 @@ function pintarDetalle() {
   const quien = idHecha && DISENADORES[idHecha];
   const credito = String((quien && quien.nombre) || (d.meta && d.meta.credito) || prueba).replace(/^@/, "");
   const creditoId = idHecha || prueba;
-  if (credito) filas.push([tr("d_hecha"), `<a href="#perfil" class="dueno creador" data-perfil="${apEsc(creditoId || credito)}">${iconoDueno(credito, (quien && quien.avatar) || (d.meta && d.meta.creditoAvatar), idHecha)}<span>${apEsc(credito)}</span></a>`]);
+  if (credito && !enPrueba()) { const s0 = sesionDiscord(), qc = creditoId || credito; if (!(s0 && String(s0.id) === String(qc))) try { const pp = pedirPerfil(qc, true); if (pp) pp.catch(() => {}); } catch {} } // su perfil se pide ya, así al tocarlo abre al instante
+  if (credito) filas.push([tr("d_hecha"), `<a href="${apEsc(urlPerfil(creditoId || credito))}" class="dueno creador" data-perfil="${apEsc(creditoId || credito)}">${iconoDueno(credito, (quien && quien.avatar) || (d.meta && d.meta.creditoAvatar), idHecha)}<span>${apEsc(credito)}</span></a>`]);
   campo("det-datos").innerHTML = filas.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("");
   // en la Búsqueda no se vende; a las copias de otros (si no son NFT) se les puede enviar una oferta
   const ajena = !!d.dueno && !d.tuya, oferta = ajena && !d.nft;
@@ -2843,7 +2856,7 @@ function pintarDetalle() {
       const k = d.clave, fechas = inventario.filter(x => claveInv(x) === k).map(x => x[10] && Number(x[10].obtenida)).filter(Boolean);
       if (fechas.length) filas.push([tr("d_primera"), new Date(Math.min(...fechas)).toLocaleDateString(idioma === "en" ? "en-GB" : "es-AR", { day: "2-digit", month: "2-digit", year: "numeric" })]);
     }
-    if (credito) filas.push([tr("d_hecha"), `<a href="#perfil" class="dueno creador" data-perfil="${apEsc(creditoId || credito)}">${iconoDueno(credito, (quien && quien.avatar) || (d.meta && d.meta.creditoAvatar), idHecha)}<span>${apEsc(credito)}</span></a>`]);
+    if (credito) filas.push([tr("d_hecha"), `<a href="${apEsc(urlPerfil(creditoId || credito))}" class="dueno creador" data-perfil="${apEsc(creditoId || credito)}">${iconoDueno(credito, (quien && quien.avatar) || (d.meta && d.meta.creditoAvatar), idHecha)}<span>${apEsc(credito)}</span></a>`]);
     campo("det-datos").innerHTML = filas.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("");
     campo("det-pie").hidden = true; campo("det-fav").hidden = true;
     detalle.classList.add("mas"); pintarMas(); // los datos ya abiertos
@@ -2931,7 +2944,6 @@ document.addEventListener("click", e => {
   e.preventDefault(); e.stopPropagation();
   // si no sabemos su ID, se busca por su nombre
   const q = a.dataset.perfil || String(a.textContent || "").trim().replace(/^@/, ""), s = sesionDiscord();
-  if (detalle.open) detalle.close();
   const mio = !q || (s && String(s.id) === String(q));
   // el perfil de quien hizo la carta se abre ya mismo con su nombre y su foto (nunca aparece el tuyo un segundo antes)
   if (!mio) {
@@ -2939,9 +2951,21 @@ document.addEventListener("click", e => {
     if (!perfilPista.has(String(q))) perfilPista.set(String(q), { usuario: String(dz.nombre || (/^\d+$/.test(q) ? "" : q)).trim().replace(/^@/, "") || " ", avatar: dz.avatar || null });
     verOtroPerfil.t = Date.now(); perfilHashT = Date.now();
   }
-  if (location.hash !== "#perfil") location.hash = "#perfil";
-  if (mio) return;
-  verOtroPerfil(q);
+  const ir = () => {
+    a.classList.remove("abriendo");
+    if (!mio) { verOtroPerfil.t = Date.now(); perfilHashT = Date.now(); }
+    if (detalle.open) detalle.close();
+    if (location.hash !== "#perfil") location.hash = "#perfil";
+    if (!mio) verOtroPerfil(q);
+  };
+  // si su perfil todavía no llegó, se espera un toque acá (con una ruedita en el link) y recién después se cambia de página:
+  // así no hay pantallazo de un perfil vacío
+  const k = String(q).replace(/^@/, "").toLowerCase(), m1 = perfilMemo.get(k), m2 = perfilMemo.get("~" + k);
+  if (mio || enPrueba() || (m1 && m1.d) || (m2 && m2.d)) return ir();
+  if (a.classList.contains("abriendo")) return;
+  a.classList.add("abriendo");
+  const p = pedirPerfil(q, true);
+  Promise.race([p || Promise.resolve(), new Promise(res => setTimeout(res, 2500))]).catch(() => {}).then(ir);
 }, true);
 document.addEventListener("keydown", e => {
   const a = e.target.closest && e.target.closest('span.dueno[data-quien]:not([data-quien=""])');
@@ -3361,11 +3385,13 @@ function pintarSesion() {
   if (campanita) campanita.hidden = !s;
   campo("cu-nombre").textContent = s ? s.nombre : "";
   campo("cu-usuario").textContent = s ? "@" + s.usuario : "";
-  campo("perfil-nombre").textContent = s ? s.nombre : "usuario";
-  campo("perfil-handle").textContent = "@" + (s ? s.usuario : "usuario");
+  if (!otroPerfil) { // mirando el perfil de otra persona, su nombre no se pisa con el tuyo
+    campo("perfil-nombre").textContent = s ? s.nombre : "usuario";
+    campo("perfil-handle").textContent = "@" + (s ? s.usuario : "usuario");
+  }
   // título del inventario con tu nombre de Discord
   const fondo = s ? avatarDiscord(s) : "";
-  for (const el of [yo.querySelector(".yo-f"), campo("cu-foto"), document.querySelector("#perfil .avatar"), ...document.querySelectorAll(".inv-avatar")]) {
+  for (const el of [yo.querySelector(".yo-f"), campo("cu-foto"), otroPerfil ? null : document.querySelector("#perfil .avatar"), ...document.querySelectorAll(".inv-avatar")]) {
     if (!el) continue;
     el.style.backgroundImage = fondo;
     el.style.backgroundSize = fondo ? "cover" : "";

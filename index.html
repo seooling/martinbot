@@ -10,7 +10,7 @@ if (window.CSS && CSS.supports("-webkit-touch-callout", "none")) document.queryS
 </script>
 <title>Martin Bot</title>
 <meta name="claude:search" content="Sitio web en español del bot de Discord Martin, para coleccionar e intercambiar cartas. Tiene comandos, perfil, inventario, índice de cartas, búsqueda y membresías, con un menú de cuenta para iniciar sesión con Discord. Estilo oscuro con acentos lima y azul.">
-<link rel="stylesheet" href="css/martin.css?v=c0f4de2c51">
+<link rel="stylesheet" href="css/martin.css?v=19df58d93e">
 <script>
 // ¿ya iniciaste sesión? se sabe antes de dibujar la página, así no aparece un ratito como si no hubieras entrado
 (function () {
@@ -569,14 +569,15 @@ if (window.CSS && CSS.supports("-webkit-touch-callout", "none")) document.queryS
   try {
     const s = JSON.parse(localStorage.getItem("discord") || "null");
     if (!(s && s.vence > Date.now() && /^\d+$/.test(s.id)) || localStorage.getItem("modo_prueba") === "1") return;
+    const ajeno = /[?&]perfil=/.test(location.search) && (!location.hash || location.hash === "#perfil"); // abriste el link del perfil de otra persona
     const url = s.avatar && /^(a_)?[0-9a-f]+$/.test(s.avatar) ? "https://cdn.discordapp.com/avatars/" + s.id + "/" + s.avatar + ".webp?size=512" : "";
     const f = url ? 'url("' + url + '"), linear-gradient(140deg,var(--lima),var(--azul))' : "";
-    for (const el of [document.querySelector("nav a.yo .yo-f"), document.getElementById("cu-foto"), document.querySelector("#perfil .avatar")]) if (el && f) { el.style.backgroundImage = f; el.style.backgroundSize = "cover"; }
+    for (const el of [document.querySelector("nav a.yo .yo-f"), document.getElementById("cu-foto"), ajeno ? null : document.querySelector("#perfil .avatar")]) if (el && f) { el.style.backgroundImage = f; el.style.backgroundSize = "cover"; }
     const t = (id, v) => { const el = document.getElementById(id); if (el && v) el.textContent = v; };
-    t("perfil-nombre", s.nombre); t("perfil-handle", "@" + s.usuario); t("cu-nombre", s.nombre); t("cu-usuario", "@" + s.usuario);
+    if (!ajeno) { t("perfil-nombre", s.nombre); t("perfil-handle", "@" + s.usuario); } t("cu-nombre", s.nombre); t("cu-usuario", "@" + s.usuario);
   } catch {}
 })();
 </script>
-<script src="js/martin.js?v=e93b3e3dab"></script>
+<script src="js/martin.js?v=de38a5f627"></script>
 </body>
 </html>
