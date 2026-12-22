@@ -1929,7 +1929,11 @@ html.claro #nd-paleta{border-color:#e2e4ea;background:#ffffff}
 @media(max-width:700px){#gente .gn-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#gente .gn-c{padding:0 10px 10px;border-radius:14px}#gente .gn-ban{height:58px;margin:0 -10px}#gente .gn-av{width:62px;height:62px;margin-top:-31px;border-width:3px}#gente .gn-u{font-size:14px}#gente .gn-bio{font-size:12px}#gente .gn-num{gap:8px;font-size:11.5px;flex-wrap:wrap}#gente .gn-c .ver{height:32px;font-size:13px}#gente .gn-yo{flex-wrap:wrap}#gente .gn-yo button{width:100%}#gente .gn-cab h2{font-size:21px}#gente .gn-cab p{font-size:13px}}
 #perfil .cc-mini{aspect-ratio:1754/1240}
 /* las CCs traen un marco blanco con esquinas transparentes: se agrandan apenas para que la foto llene todo el lugar */
-#perfil .cc-mini i,#perfil .vt-ccb i{background-size:107% 109%!important;background-position:center!important}
+/* las CCs se ven enteras, con su propio marco blanco (como las cartas del inicio), y sin texto encima */
+#perfil .cc-mini i,#perfil .vt-ccb i{background-size:100% 100%!important;background-position:center!important}
+#perfil .cc-mini{background:transparent!important;box-shadow:none!important;border-radius:4.5%/6.4%!important}
+#perfil .cc-mini span{display:none!important}
+#perfil .cc-mini:hover i{transform:scale(1.03)}
 #perfil .vt-ccb{aspect-ratio:1754/1240;min-height:0}
 /* vitrina grande: un solo panel, fondo borroso de tu carta, carta a la izquierda y CC a la derecha */
 #perfil .vt-cajas{position:relative;isolation:isolate;overflow:hidden;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:30px;align-items:center;margin:18px auto 8px;padding:28px 30px;border-radius:26px;border:1px solid var(--l12);background:var(--panel)}

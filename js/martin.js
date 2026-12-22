@@ -2043,7 +2043,7 @@ function guardarGente(k, d) {
 const genteEnCamino = new Map();
 function pedirGente(tab, pag) {
   const k = tab + ":" + pag, m = genteDatos.get(k);
-  if (m && m.t > 1 && Date.now() - m.t < 60e3) return Promise.resolve(m.d);
+  if (m && m.t > 1 && Date.now() - m.t < 15e3) return Promise.resolve(m.d);
   if (genteEnCamino.has(k)) return genteEnCamino.get(k);
   const p = (enPrueba() ? Promise.resolve(genteDemo(tab, pag)) : api(`/api/descubrir?orden=${tab}&pag=${pag}`, true))
     .then(d => { genteDatos.set(k, { t: Date.now(), d }); if (!enPrueba()) guardarGente(k, d); return d; })
@@ -2219,7 +2219,7 @@ function pedirPerfil(q, ligero) {
   q = String(q || "").trim().replace(/^@/, "");
   if (!q || enPrueba() || !(sesionDiscord() && sesionDiscord().tok)) return null;
   const pre = ligero ? "~" : "", k = pre + q.toLowerCase(), m = perfilMemo.get(k);
-  if (m && Date.now() - m.t < 120e3) return m.p;
+  if (m && Date.now() - m.t < 10e3) return m.p; // más de 10 segundos: se vuelve a pedir (lo viejo se muestra al toque mientras llega), así los cambios de la otra persona se ven enseguida
   const p = api("/api/perfil/" + encodeURIComponent(q) + (ligero ? "?ligero=1" : ""), true).then(d => { const e = perfilMemo.get(k); if (e) e.d = d; if (d && d.id) perfilMemo.set(pre + String(d.id), { t: Date.now(), p, d }); guardarPerfilVisto(q, d); return d; });
   perfilMemo.set(k, { t: Date.now(), p });
   p.catch(() => perfilMemo.delete(k));
