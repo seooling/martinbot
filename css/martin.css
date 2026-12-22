@@ -581,6 +581,7 @@ h2{font-weight:700;letter-spacing:-.01em}
 /* las imágenes de las cartas traen un borde de 1px oscuro y medio transparente (sale al achicarlas): con una máscara de la misma imagen apenas más chica se recorta ese filo */
 /* la línea oscura del borde de las fotos: la foto se agranda apenas y el borde queda afuera (antes era con máscara, pero si la foto venía de la caché sin permiso la carta entera desaparecía) */
 .carta.con-img{background-size:101.4% 101.2%!important;background-position:center!important}
+#det-carta-box .carta.con-img{background-size:100% 100%!important} /* en el detalle, la carta entera: sin recortar los bordes (ej. el muñeco de las de Navidad) */
 .bus-aviso{grid-column:1/-1;margin:40px 0;text-align:center;color:var(--gris);font-weight:600}
 .muro .carta.vacia{border:0;background:color-mix(in srgb,var(--blanco) 9%,transparent);animation:vaciaLate 1.6s ease-in-out infinite}
 .muro .carta.llega{animation:llegaCarta .5s ease}

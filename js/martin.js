@@ -2873,11 +2873,19 @@ function pintarDetalle() {
   cajaCarta.replaceChildren(arte);
   const hd = fotoGrande(d.img);
   if (hd && hd !== mini(d.img)) {
-    const grande = pedirGrande(hd) || Object.assign(new Image(), { src: hd });
-    // se decodifica aparte y recién ahí se cambia, así no traba la animación de apertura
-    (grande.decode ? grande.decode() : new Promise(r => grande.onload = r)).then(() => {
-      if (arte.isConnected) { arte.style.setProperty("--img", `url("${rutaEntera(hd)}")`); arte.style.backgroundImage = "var(--img)"; }
-    }, () => {});
+    // se carga aparte y recién ahí se cambia, así no traba la animación de apertura.
+    // si la de 800 falla, se prueba de nuevo y después con la original: nunca queda la chica (borrosa)
+    const poner = u => { if (arte.isConnected) { arte.style.setProperty("--img", `url("${rutaEntera(u)}")`); arte.style.backgroundImage = "var(--img)"; } };
+    const cargar = (u, fresca) => new Promise((ok, mal) => {
+      const im = (!fresca && pedirGrande(u)) || new Image();
+      const listo = () => (im.decode ? im.decode().catch(() => {}) : Promise.resolve()).then(() => ok(im.src || u));
+      if (im.complete && im.naturalWidth) return listo();
+      im.addEventListener("load", listo, { once: true }); im.addEventListener("error", mal, { once: true });
+      if (fresca || !im.src) im.src = u + (fresca ? (u.includes("?") ? "&" : "?") + "r=" + Date.now() % 1e6 : "");
+      if (im.complete && !im.naturalWidth && im.src) mal();
+    });
+    const original = hd.replace(/[?&]w=800$/, "");
+    cargar(hd).catch(() => cargar(hd, true)).catch(() => original !== hd ? cargar(original) : Promise.reject()).then(poner, () => {});
   }
   // de paso, adelanta las fotos grandes de la carta anterior y la siguiente
   for (const k of [pos - 1, pos + 1]) {
