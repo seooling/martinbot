@@ -323,12 +323,15 @@ function arteCarta(r, a, b, img) {
   d.style.setProperty("--a", a);
   d.style.setProperty("--b", b);
   if (img) {
+    d._img = rutaEntera(img);
     // la imagen se baja recién cuando la carta está por aparecer en pantalla (así la página no se traba)
     d._poner = () => {
       d.style.setProperty("--img", `url("${rutaEntera(img)}")`);
       // el brillo usa la imagen como máscara; va con otra dirección para que el navegador la pida aparte (si no, reusa la copia guardada sin permiso y el brillo no se ve)
       d.style.setProperty("--mask", `url("${rutaEntera(img)}${img.includes("?") ? "&" : "?"}m=1")`);
       d.style.backgroundImage = "var(--img)";
+      // la foto de lo que estás viendo se pide primero, antes que las que se bajan de fondo
+      try { const u = rutaEntera(img), im = new Image(); im.fetchPriority = "high"; im.decoding = "async"; im.onload = () => fotosListas.add(u); im.src = u; } catch {}
     };
     if ("IntersectionObserver" in window) {
       arteCarta.obs = arteCarta.obs || new IntersectionObserver(es => {
@@ -338,6 +341,21 @@ function arteCarta(r, a, b, img) {
     } else d._poner();
   }
   return d;
+}
+// AL BUSCAR O CAMBIAR DE PÁGINA: las cartas nuevas aparecen recién cuando sus fotos ya bajaron (máximo 3 segundos),
+// así no se ven cuadros vacíos que se van llenando. Mientras, queda lo de antes con una ruedita encima.
+const fotosListas = new Set(); // fotos que ya terminaron de bajar
+function cambiarCuandoCarguen(caja, ...hijos) {
+  const tok = caja._tok = (caja._tok || 0) + 1;
+  const urls = [];
+  for (const h of hijos) for (const c of (h.matches && h.matches(".carta") ? [h] : h.querySelectorAll ? h.querySelectorAll(".carta") : [])) if (c._img && !esLocal(c._img) && !fotosListas.has(c._img)) urls.push(c._img);
+  const poner = () => { if (caja._tok !== tok) return; caja.classList.remove("esperando-fotos"); caja.replaceChildren(...hijos); };
+  if (!urls.length || enPrueba()) return poner();
+  caja.classList.add("esperando-fotos");
+  let listo = false;
+  const fin = () => { if (!listo) { listo = true; poner(); } };
+  Promise.all(urls.map(u => new Promise(res => { const im = new Image(); im.fetchPriority = "high"; im.onload = () => { fotosListas.add(u); res(); }; im.onerror = res; im.src = u; }))).then(fin);
+  setTimeout(fin, 3000);
 }
 // imagen chiquita (miniatura) para las listas; el detalle usa la grande
 // las fotos que vienen con la página (img/…) con la dirección entera, así andan también dentro de variables de CSS
@@ -352,7 +370,7 @@ function precargar(cartas) {
     const u = mini(img);
     if (!u || esLocal(u) || yaPrecargadas.has(u)) continue;
     yaPrecargadas.add(u);
-    const im = new Image(); im.decoding = "async"; im.src = u;
+    const im = new Image(); im.decoding = "async"; im.fetchPriority = "low"; im.onload = () => fotosListas.add(u); im.src = u;
     if (r === 3) { const m = new Image(); m.crossOrigin = "anonymous"; m.src = u + (u.includes("?") ? "&" : "?") + "m=1"; } // el brillo de las r3
   }
 }
@@ -623,7 +641,7 @@ function pintar(irA) {
   const posInv = new Map(fuente.map((c, k) => [c, k]));
   const totalPag = Math.max(1, Math.ceil(lista.length / POR_PAGINA));
   pintar.pag = Math.min(totalPag, pintar.pag);
-  campo("cartas-inv").replaceChildren(...lista.slice((pintar.pag - 1) * POR_PAGINA, pintar.pag * POR_PAGINA).map(c => {
+  cambiarCuandoCarguen(campo("cartas-inv"), ...lista.slice((pintar.pag - 1) * POR_PAGINA, pintar.pag * POR_PAGINA).map(c => {
     const [nombre, , , r, n, a, b, img] = c;
     const t = crearCarta({ nombre, r, a, b, img, evento: c[8], ref: (otroInv ? "oinv:" : "inv:") + posInv.get(c) });
     t.insertAdjacentHTML("afterbegin", `<span class="copia-n">#${n}</span>`); // número de copia en la esquina, como en la Búsqueda
@@ -631,6 +649,8 @@ function pintar(irA) {
   }));
   armarPaginas(campo("pag-inv"), pintar.pag, totalPag, pintar);
   precargar(lista.slice(Math.max(0, pintar.pag - 2) * POR_PAGINA, (pintar.pag + 3) * POR_PAGINA).map(c => [c[7], c[3]]));
+  // lo que filtraste va primero en la fila de fotos que se bajan de fondo (así las de ese grupo, era… aparecen al toque)
+  if (!enPrueba()) precargarLote("inv", lista.slice(0, 1500).concat(fuente.slice(0, 2500)).map(c => [c[7], c[3]]), 4000);
   if (!lista.length) campo("cartas-inv").textContent = tr("sin_res");
   campo("cuenta").textContent = tr("x_de_y", { a: lista.length, b: fuente.length });
 }
@@ -2269,7 +2289,7 @@ async function verOtroPerfil(q, desdeHistoria) {
   verOtroPerfil.n = (verOtroPerfil.n || 0) + 1; const turno = verOtroPerfil.n;
   // si todavía no llegó nada pero sabemos su nombre y foto (ej. desde tus seguidores), el perfil se abre ya mismo y se completa solo
   const visto = !enPrueba() && !(ya && ya.d) && !(yaL && yaL.d) && perfilVisto(qk);
-  const pista = !visto && !enPrueba() && !(ya && ya.d) && !(yaL && yaL.d) && perfilPista.get(qk);
+  const pista = !visto && !enPrueba() && !(ya && ya.d) && !(yaL && yaL.d) && (perfilPista.get(qk) || { usuario: /^\d+$/.test(qk) ? " " : qk }); // sin nada guardado igual se abre su perfil vacío (no el tuyo) mientras llega
   if (visto) {
     // ya lo abriste antes: aparece al instante con lo guardado y después se actualiza
     const d = visto, cartas = (d.cartas || []).map(c => { const [a, b] = coloresDe(c.id); return [c.idol, c.grupo, c.era, c.rareza, c.copia, a, b, imgApi(c.img), c.evento, c.nft, c]; });
@@ -2457,7 +2477,7 @@ function pintarIdx(irA) {
   const paginas = Math.max(1, Math.ceil(lista.length / PAGINA));
   pagina = Math.min(paginas, Math.max(1, irA ?? pagina));
   const visibles = lista.slice((pagina - 1) * PAGINA, pagina * PAGINA);
-  campo("cartas-idx").replaceChildren(...visibles.map(c => {
+  cambiarCuandoCarguen(campo("cartas-idx"), ...visibles.map(c => {
     const [nombre, grupo, , r, evento, a, b, img] = c;
     const n = mias.get(clave(c)) || 0;
     return crearCarta({ nombre, r, a, b, img, evento, falta: !n, nft: nfts.has(clave(c)), ref: "idx:" + (pintarIdx.pos.get(c) ?? catalogo.indexOf(c)),
@@ -2670,7 +2690,7 @@ function pintarBusqueda(irA) {
   lista.sort((x, y) => (cmp ? cmp(x, y) : 0) || x.n - y.n || ordenAbc(catalogo[x.i], catalogo[y.i], 4));
   const totalPag = Math.max(1, Math.ceil(lista.length / POR_PAGINA));
   pintarBusqueda.pag = Math.min(totalPag, pintarBusqueda.pag);
-  campo("cartas-bus").replaceChildren(...lista.slice((pintarBusqueda.pag - 1) * POR_PAGINA, pintarBusqueda.pag * POR_PAGINA).map(cp => {
+  cambiarCuandoCarguen(campo("cartas-bus"), ...lista.slice((pintarBusqueda.pag - 1) * POR_PAGINA, pintarBusqueda.pag * POR_PAGINA).map(cp => {
     const { i, n, dueno, nft } = cp;
     const [nombre, , era, r, evento, a, b, img] = catalogo[i];
     const t = crearCarta({ nombre, r, a, b, img, nft, evento, ref: "cop:" + posCop.get(cp),
@@ -2911,9 +2931,16 @@ document.addEventListener("click", e => {
   e.preventDefault(); e.stopPropagation();
   const q = a.dataset.perfil, s = sesionDiscord();
   if (detalle.open) detalle.close();
+  const mio = !q || (s && String(s.id) === String(q));
+  // el perfil de quien hizo la carta se abre ya mismo con su nombre y su foto (nunca aparece el tuyo un segundo antes)
+  if (!mio) {
+    const dz = (typeof DISENADORES === "object" && DISENADORES[q]) || {};
+    if (!perfilPista.has(String(q))) perfilPista.set(String(q), { usuario: String(dz.nombre || a.textContent || "").trim().replace(/^@/, "") || " ", avatar: dz.avatar || null });
+    verOtroPerfil.t = Date.now(); perfilHashT = Date.now();
+  }
   if (location.hash !== "#perfil") location.hash = "#perfil";
-  if (!q || (s && String(s.id) === String(q))) return;
-  setTimeout(() => verOtroPerfil(q), 60);
+  if (mio) return;
+  verOtroPerfil(q);
 }, true);
 document.addEventListener("keydown", e => {
   const a = e.target.closest && e.target.closest('span.dueno[data-quien]:not([data-quien=""])');

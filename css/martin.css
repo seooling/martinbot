@@ -7,6 +7,11 @@
 html.claro{--slot:#e2e4ea;--slot-h:#d9dbe2;--noche:#f1f2f6;--blanco:#15161a;--panel:#ffffff;--gris:#5b5e68;--gris2:#767985;--gris3:#3d4049;
   --l08:#00000010;--l10:#00000014;--l12:#00000019;--l13:#0000001c;--l15:#00000021;--l18:#00000029;--l33:#00000047;--lima-txt:color-mix(in srgb,var(--lima) 55%,#000);color-scheme:light}
 *{box-sizing:border-box;margin:0;padding:0}
+/* mientras bajan las fotos de lo que buscaste: lo de antes queda apagado y una ruedita arriba */
+.esperando-fotos{position:relative;min-height:160px}
+.esperando-fotos>*{opacity:.35;transition:opacity .15s}
+.esperando-fotos::before{content:"";position:absolute;z-index:3;left:50%;top:60px;width:34px;height:34px;margin-left:-17px;border:3px solid var(--l18);border-top-color:var(--lima);border-radius:50%;animation:ef-gira .7s linear infinite}
+@keyframes ef-gira{to{transform:rotate(360deg)}}
 /* mientras carga la página: con sesión no se ve "Iniciar sesión" ni los carteles de entrar; sin sesión no se ve tu foto */
 html.con-sesion #nav-entrar,html.con-sesion .inv-login{display:none!important}
 html.sin-sesion nav a.yo,html.sin-sesion nav a.campana{display:none!important}
