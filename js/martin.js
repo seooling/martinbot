@@ -193,7 +193,8 @@ addEventListener("popstate", () => setTimeout(() => {
   if (location.hash !== "#perfil") return;
   const q = history.state && history.state.perfil;
   if (q && !(otroPerfil && otroPerfil.q === q)) verOtroPerfil(q, true);
-  else if (!q && otroPerfil) volverAMiPerfil();
+  // (si recién abriste un perfil desde Descubrir u otro lado, el cambio de dirección no te tiene que devolver al tuyo)
+  else if (!q && otroPerfil && Date.now() - (verOtroPerfil.t || 0) > 800) volverAMiPerfil();
 }, 0));
 // si recargas la página mirando el perfil de otra persona, sigues en ese perfil (no te manda al tuyo)
 if (location.hash === "#perfil" && history.state && history.state.perfil) setTimeout(() => { const q = history.state && history.state.perfil; if (q && !(otroPerfil && otroPerfil.q === q)) verOtroPerfil(q, true); }, 0);
@@ -2090,6 +2091,9 @@ function tarjetaGente(x, conX) {
   c.querySelector(".ver").addEventListener("click", () => seguirJug(x));
   const xb = c.querySelector(".x"); if (xb) xb.addEventListener("click", () => ocultarJug(x));
   precargarPerfil(c, x.id);
+  // al tocarla, el perfil se abre ya mismo con lo que ya sabemos (nombre, foto, bio…) y se completa solo cuando llega el resto
+  if (x.id) perfilPista.set(String(x.id), { usuario: x.usuario, nombre: x.nombre, avatar: x.avatar, bio: x.bio, seguidores: x.seguidores, seguidos: x.seguidos, loSigo: x.loSigo,
+    web: { color: x.color || "", acento: x.acento || "", fondo: x.fondo || "", nota: x.nota || "", bannerV: x.bannerV || null } });
   return c;
 }
 function pintarGente() {
@@ -2256,6 +2260,7 @@ function precargarPerfil(el, q) {
 }
 async function verOtroPerfil(q, desdeHistoria) {
   q = String(q || "").trim();
+  if (!desdeHistoria) verOtroPerfil.t = Date.now();
   const msg = campo("perfil-msg");
   if (!q) return;
   if (!enPrueba() && !(sesionDiscord() && sesionDiscord().tok)) { msg.textContent = tr("idx_login"); return; }
@@ -2274,7 +2279,7 @@ async function verOtroPerfil(q, desdeHistoria) {
     msg.textContent = "";
     perfilTab = "cartas"; scrollTo({ top: 0 }); try { pintarRecientes(); } catch {}
   } else if (pista) {
-    otroPerfil = { id: qk, usuario: pista.usuario || qk, nombre: pista.usuario || qk, avatar: pista.avatar, coins: 0, tinkets: 0, racha: 0, bio: "", favorita: null, ccFavorita: null, ccs: new Set(), cartas: [], web: {}, seguidores: 0, seguidos: 0, loSigo: false, meSigue: false, nCartas: 0, q, cargando: true };
+    otroPerfil = { id: qk, usuario: pista.usuario || qk, nombre: pista.nombre || pista.usuario || qk, avatar: pista.avatar, coins: 0, tinkets: 0, racha: 0, bio: pista.bio || "", favorita: null, ccFavorita: null, ccs: new Set(), cartas: [], web: pista.web || {}, seguidores: pista.seguidores || 0, seguidos: pista.seguidos || 0, loSigo: !!pista.loSigo, meSigue: false, nCartas: 0, q, cargando: true }; msg.textContent = "";
     perfilTab = "cartas"; scrollTo({ top: 0 }); try { pintarRecientes(); } catch {}
   }
   try {
