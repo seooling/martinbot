@@ -285,13 +285,17 @@ const inventario = [
 inventario.length = 0; // nunca se ven cartas inventadas: en el modo prueba se llena con cartas reales del bot
 const campo = id => document.getElementById(id);
 // filtros de texto: varias cosas separadas por coma ("CORTIS, BTS") y con ! adelante para sacar ("!BTS" = todo menos BTS)
+const APODOS = (() => { const m = new Map(); for (const [g, a] of Object.entries({ ...{"twicetagram": "ttg", "supernatural": "sn", "map of the soul: 7": "mots7,mots", "minisode 2: thursday's child": "tc,m2tc,thursdays child", "the name chapter: temptation": "tnc", "the star chapter: together": "tsc", "the chase": "tch", "born pink": "bp", "dark blood": "db", "fe3o4: stick out": "stick out,fe3o4", "hot:dr": "hotdr", "re:": "re", "1x1=1 (to be one)": "tbo,to be one", "1-1=0 nothing without you": "nwy", "19.99": "1999", "the world ep.fin: will": "will,ep fin", "5-star": "5star", "oddinary": "odd", "i'm nayeon": "imnayeon", "season of glass": "sog", "from our 20's": "fo20", "illusion": "ilsn", "the album": "ta", "bloom*iz": "bloomiz", "lalisa": "lisa", "rosie": "rose", "the war": "war", "the firstfruit": "tff", "love 119": "119", "growing pain pt.1: free": "gp1,growing pain", "dimension : dilemma": "dd", "border : day one": "bdo", "border : carnival": "bc", "heart byte: legacy": "hb", "xo, my cyberlove": "xomc", "eve: romance": "eve", "romance: untold": "ru", "sequence 01: curiosity": "curiosity", "profiles of the future (λ) : 70%": "potf"}, ...{"&team": "andteam", "2ne1": "21", "aespa": "aes", "akmu": "akdong", "all(h)ours": "allhours", "allday project": "adp,allday", "apink": "pink", "artms": "artemis", "astro": "aroha", "ateez": "atz", "baby dont cry": "bdc", "babymonster": "bm,bmon,baemon", "badvillain": "bv", "bigbang": "bb", "billlie": "bil", "blackpink": "bp,bpink", "blackswan": "bs", "boynextdoor": "bnd", "btob": "btob", "bts": "bangtan", "bugaboo": "bgb", "cherry bullet": "cb", "close your eyes": "cye", "cortis": "crts", "cravity": "crv", "day6": "d6", "dkz": "dongkiz", "dreamcatcher": "dc,dcat", "enhypen": "en-,enha", "everglow": "egl", "exo-sc": "sc", "fifty fifty": "ff,5050", "fromis_9": "f9,fromis", "gfriend": "gf,gfr", "golden child": "gnc", "got the beat": "gtb", "got7": "g7", "gwsn": "gwsn", "h1-key": "h1key", "hearts2hearts": "h2h", "i-dle": "gidle,(g)i-dle,idle", "i.o.i": "ioi", "illit": "ilt", "irene&seulgi": "seulrene", "itzy": "itz", "iz*one": "izone,iz1", "jinjin&rocky": "jinrocky", "jj project": "jjp", "katseye": "ktsy,katse", "kep1er": "kep", "kickflip": "kf", "kiiikiii": "kiki,k3", "kiss of life": "kiof,kol", "le sserafim": "lsf,sserafim", "lightsum": "ls", "loona": "loona,lo", "loossemble": "lsb", "lovelyz": "lvz", "mamamoo": "mmm", "mark&haechan": "markhyuck", "meovv": "meow", "misamo": "msm", "momoland": "mml", "monsta x": "mx,msx", "moonbin&sanha": "binsan", "nct dojaejung": "djj", "nct dream": "dream,ncd", "nct jnjm": "jnjm", "nct u": "nctu", "nct wish": "wish", "nct127": "127", "newjeans": "nj,nwjns", "nexz": "nxz", "nmixx": "nmx", "oh my girl": "omg", "omega x": "omx", "oneus": "onus", "onlyoneof": "ooo", "p1harmony": "p1h", "pentagon": "ptg", "purple kiss": "pk", "red velvet": "rv", "red velvet x aespa": "rvxaespa", "rescene": "rsc", "riize": "rz", "rocket punch": "rp,rcpc", "say my name": "smn", "seventeen": "svt", "shinee": "shawols", "sistar": "sst", "snsd": "gg,girls generation,girls' generation", "stayc": "styc", "stray kids": "skz", "superm": "sm", "t-ara": "tara", "tempest": "tpst", "the boyz": "tbz", "treasure": "tsr,trsr", "trendz": "tdz", "tri.be": "tribe", "triples": "sss,tps", "tvxq!": "tvxq,dbsk", "twice": "twc", "tws": "tws", "txt": "tomorrow x together,tbt", "verivery": "vrvr", "viviz": "vvz", "wanna one": "w1", "wayv": "wv", "weeekly": "wkly", "weki meki": "wkmk", "winner": "wnr", "wjsn": "cosmic girls,uj", "wonder girls": "wg", "woo!ah!": "wooah", "xdinary heroes": "xh,xdh", "xikers": "xkrs", "zb1": "zerobaseone,zb"} })) m.set(g, a.split(",")); return m; })();
 function filtroTexto(valor, texto, igual) {
   if (!texto) return true;
   const v = String(valor || "").toLowerCase(), si = [], no = [];
   for (let t of texto.split(",")) { t = t.trim().toLowerCase(); if (!t || t === "!") continue; t[0] === "!" ? no.push(t.slice(1).trim()) : si.push(t); }
-  // también por iniciales: "cotl" = Color Outside The Lines, "rv" = Red Velvet
-  const ini = /\s/.test(v.trim()) ? v.split(/[\s\-_:]+/).filter(Boolean).map(w => w[0]).join("") : "";
-  const pega = t => (igual ? v === t : v.includes(t)) || (!igual && ini.length > 1 && t.length > 1 && !/\s/.test(t) && ini.startsWith(t));
+  // los apodos de siempre de cada grupo (lo que escribe la gente: "h2h", "kiof", "skz"…)
+// también por iniciales: "cotl" = Color Outside The Lines, "rv" = Red Velvet
+  const pal = v.split(/[\s\-_:.,/&()+!?#*]+/).map(w => w.replace(/[^\p{L}\p{N}]/gu, "")).filter(Boolean);
+  const ini = pal.length > 1 ? pal.map(w => w[0]).join("") : "";
+  const apodos = igual ? null : APODOS.get(v.trim());
+  const pega = t => (igual ? v === t : v.includes(t)) || (!igual && ini.length > 1 && t.length > 1 && !/\s/.test(t) && ini.startsWith(t)) || !!(apodos && apodos.includes(t));
   return !no.some(pega) && (!si.length || si.some(pega));
 }
 const coincide = (valor, texto) => filtroTexto(valor, texto, false);
@@ -3373,6 +3377,10 @@ campo("cu-salir").addEventListener("click", () => {
     if (!tok) throw new Error("Discord respondió: " + (h.get("error_description") || h.get("error")));
     // si no quedó guardado el código de control (pasa en algunos navegadores) se sigue igual; si quedó y no coincide, se corta
     if (st && h.get("state") !== st) throw new Error("estado distinto");
+    // tus cartas se piden YA, al mismo tiempo que tu nombre de Discord (antes esperaba a Discord y después al catálogo)
+    await null; // (deja terminar de leer la página, así ya existe la dirección de la API)
+    const yoYa = fetch(API + "/api/yo", { headers: { Authorization: "Bearer " + tok } }).then(x => { if (!x.ok) throw new Error("/api/yo " + x.status); return x.json(); });
+    yoEnCamino = yoYa; yoYa.catch(() => {}).finally(() => setTimeout(() => { if (yoEnCamino === yoYa) yoEnCamino = null; }, 0));
     const r = await fetch("https://discord.com/api/users/@me", { headers: { Authorization: "Bearer " + tok } });
     if (!r.ok) throw new Error(r.status);
     const u = await r.json();
@@ -3427,7 +3435,8 @@ function pedirYo() {
 // tu inventario, tus monedas y tus tinkets (hace falta haber iniciado sesión con Discord)
 async function cargarYo(forzar) {
   pintarBotonPrueba();
-  if (!modoReal) return;
+  // con sesión ya se muestran tus cartas aunque el catálogo todavía no haya llegado
+  if (!modoReal && !(!enPrueba() && sesionDiscord() && sesionDiscord().tok)) return;
   const s = sesionDiscord();
   if (enPrueba()) return aplicarYo(datosPrueba());
   if (!(s && s.tok)) return aplicarYo(null);

@@ -350,7 +350,7 @@ html.pe-abierto{overflow:hidden}
 /* fila de cowons, tinkets, racha y cartas */
 #perfil .ig-vitrina{max-width:980px;margin:0 auto;padding:22px 10px;border-bottom:1px solid var(--l12);display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
 /* la pestaña de CCs del perfil: pocas, prolijas, en tarjetitas */
-#perfil #recientes.es-ccs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:14px;max-width:760px;margin:16px auto 0;padding:0 10px}
+#perfil #recientes.es-ccs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:14px;max-width:none;margin:16px 0 0;padding:0}
 #perfil .cc-mini{position:relative;aspect-ratio:4/5;border:0;padding:0;border-radius:16px;overflow:hidden;background:var(--panel);box-shadow:0 0 0 1px var(--l12);cursor:pointer;text-align:left;color:#fff;font:inherit}
 #perfil .cc-mini i{position:absolute;inset:0;background:center/cover no-repeat;transition:transform .35s ease}
 #perfil .cc-mini:hover i{transform:scale(1.05)}
@@ -361,7 +361,7 @@ html.pe-abierto{overflow:hidden}
 #perfil button.cc-mas{cursor:pointer}#perfil button.cc-mas:hover{border-color:var(--lima);color:var(--blanco)}
 #perfil .es-fav-bot{position:relative}#perfil .fav-bot{position:absolute;top:8px;left:50%;transform:translateX(-50%);white-space:nowrap;z-index:3;padding:2px 8px;border-radius:99px;background:var(--lima);color:var(--sobre);font-size:11px;font-weight:800;pointer-events:none}
 #perfil .cc-mas b{font-size:15px;color:var(--blanco)}
-@media(max-width:700px){#perfil #recientes.es-ccs{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:5px;padding:0 2px;margin-top:10px}#perfil .cc-mini{border-radius:10px}#perfil .cc-mini span{padding:18px 6px 6px}#perfil .cc-mini b{font-size:11px}#perfil .cc-mini small{display:none}}
+@media(max-width:700px){#perfil #recientes.es-ccs{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px;padding:0;margin-top:10px}#perfil .cc-mini{border-radius:12px}#perfil .cc-mini span{padding:20px 9px 8px}#perfil .cc-mini b{font-size:12.5px}#perfil .cc-mini small{font-size:10.5px}}
 #perfil .vt-cajas{max-width:980px;margin:0 auto;padding:18px 10px 8px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:stretch}
 #perfil .vt-cajas[hidden]{display:none}
 #perfil .ig-stats{--st-gap:12px;align-content:stretch}
@@ -1730,7 +1730,7 @@ nav a.yo .yo-flecha{display:none}
 #perfil .tab-izq{animation:tabIzq .32s cubic-bezier(.2,.8,.2,1)}
 #perfil .ig-tabs button{transition:color .2s ease,border-color .25s ease,transform .2s ease}
 #perfil .ig-tabs button:active{transform:scale(.88)}
-@media(max-width:700px){#perfil #recientes.es-favs,#perfil #recientes.es-ccs{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
+@media(max-width:700px){#perfil #recientes.es-favs{grid-template-columns:repeat(3,minmax(0,1fr))!important}#perfil #recientes.es-ccs{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
 @media(prefers-reduced-motion:reduce){#perfil .tab-der,#perfil .tab-izq{animation:none}}
 #perfil #recientes>.cc-mas{grid-column:1/-1}
 
@@ -1928,6 +1928,8 @@ html.claro #nd-paleta{border-color:#e2e4ea;background:#ffffff}
 #gente .gn{max-width:1000px}
 @media(max-width:700px){#gente .gn-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#gente .gn-c{padding:0 10px 10px;border-radius:14px}#gente .gn-ban{height:58px;margin:0 -10px}#gente .gn-av{width:62px;height:62px;margin-top:-31px;border-width:3px}#gente .gn-u{font-size:14px}#gente .gn-bio{font-size:12px}#gente .gn-num{gap:8px;font-size:11.5px;flex-wrap:wrap}#gente .gn-c .ver{height:32px;font-size:13px}#gente .gn-yo{flex-wrap:wrap}#gente .gn-yo button{width:100%}#gente .gn-cab h2{font-size:21px}#gente .gn-cab p{font-size:13px}}
 #perfil .cc-mini{aspect-ratio:1754/1240}
+/* las CCs traen un marco blanco con esquinas transparentes: se agrandan apenas para que la foto llene todo el lugar */
+#perfil .cc-mini i,#perfil .vt-ccb i{background-size:107% 109%!important;background-position:center!important}
 #perfil .vt-ccb{aspect-ratio:1754/1240;min-height:0}
 /* vitrina grande: un solo panel, fondo borroso de tu carta, carta a la izquierda y CC a la derecha */
 #perfil .vt-cajas{position:relative;isolation:isolate;overflow:hidden;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:30px;align-items:center;margin:18px auto 8px;padding:28px 30px;border-radius:26px;border:1px solid var(--l12);background:var(--panel)}
