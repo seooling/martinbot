@@ -3785,7 +3785,7 @@ addEventListener("click", e => {
   if (e.target.closest(".campana")) {
     e.preventDefault();
     notis.hidden = !notis.hidden;
-    if (!notis.hidden) { menuCel(false); abrirCuenta(false); }
+    if (!notis.hidden) { menuCel(false); abrirCuenta(false); pintarNotis(); notisVistas(); cargarNotis().then(() => { if (!notis.hidden) notisVistas(); }); }
   } else if (e.target.closest("a.yo")) {
     e.preventDefault();
     abrirCuenta(menuCuenta.hidden);
@@ -3906,7 +3906,73 @@ addEventListener("hashchange", () => aplicarTema()); // al salir del perfil vuel
 campo("cu-notif").addEventListener("click", () => {
   const b = campo("cu-notif");
   b.setAttribute("aria-pressed", b.getAttribute("aria-pressed") !== "true");
+  // apagadas: la campanita no muestra el numerito rojo (las notificaciones se siguen guardando)
+  try { localStorage.setItem("notis_off", b.getAttribute("aria-pressed") === "true" ? "0" : "1"); } catch {}
+  try { pintarNotis(); } catch {}
 });
+try { if (localStorage.getItem("notis_off") === "1") campo("cu-notif").setAttribute("aria-pressed", "false"); } catch {}
+// ===== CAMPANITA: notificaciones de verdad (te siguieron, te regalaron algo, te compraron algo del mercado) =====
+var notisDatos = null;
+const NOTIS_PRUEBA = () => { const a = Date.now(); return { nuevas: 2, lista: [
+  { t: "venta", de: "1", usuario: "wienn", que: "Karina", precio: 2790, f: a - 5 * 60e3, nueva: true },
+  { t: "sigue", de: "2", usuario: "keo", f: a - 60 * 60e3, nueva: true },
+  { t: "regalo", de: "3", usuario: "perla", cartas: 2, packs: 1, coins: 0, f: a - 3 * 3600e3 } ] }; };
+function haceCuanto(f) {
+  const en = idioma === "en", s = Math.max(0, (Date.now() - f) / 1000);
+  const p = (n, u1, u2, e1, e2) => en ? `${n} ${n === 1 ? e1 : e2} ago` : `hace ${n} ${n === 1 ? u1 : u2}`;
+  if (s < 60) return en ? "just now" : "recién";
+  if (s < 3600) return p(Math.floor(s / 60), "minuto", "minutos", "minute", "minutes");
+  if (s < 86400) return p(Math.floor(s / 3600), "hora", "horas", "hour", "hours");
+  return p(Math.floor(s / 86400), "día", "días", "day", "days");
+}
+function textoNoti(n) {
+  const en = idioma === "en", partes = [];
+  if (n.t === "sigue") return en ? "started following you" : "empezó a seguirte";
+  if (n.t === "venta") return en ? `bought your ${n.pack ? "pack" : "card"} ${n.que || ""} for ${fmtNum(n.precio || 0)} Cowons` : `te compró ${n.pack ? "el pack" : "la carta"} ${n.que || ""} por ${fmtNum(n.precio || 0)} Cowons`;
+  if (n.cartas) partes.push(en ? `${n.cartas} card${n.cartas === 1 ? "" : "s"}` : `${n.cartas} carta${n.cartas === 1 ? "" : "s"}`);
+  if (n.packs) partes.push(en ? `${n.packs} pack${n.packs === 1 ? "" : "s"}` : `${n.packs} pack${n.packs === 1 ? "" : "s"}`);
+  if (n.coins) partes.push(`${fmtNum(n.coins)} Cowons`);
+  return (en ? "sent you a gift" : "te mandó un regalo") + (partes.length ? `: ${partes.join(", ")}` : "");
+}
+function pintarNotis() {
+  const d = notisDatos || { nuevas: 0, lista: [] }, en = idioma === "en";
+  const n = campo("campana-n");
+  const apagadas = (() => { try { return localStorage.getItem("notis_off") === "1"; } catch { return false; } })();
+  n.hidden = !d.nuevas || apagadas; n.textContent = d.nuevas > 9 ? "9+" : d.nuevas;
+  const ul = campo("notis-lista");
+  if (!d.lista.length) { ul.innerHTML = `<li class="notis-vacio">${en ? "No notifications yet. When someone follows you, sends you a gift or buys something from you, it shows up here." : "Todavía no tienes notificaciones. Cuando alguien te siga, te mande un regalo o te compre algo, aparece aquí."}</li>`; }
+  else ul.innerHTML = d.lista.slice(0, 30).map((x, i) => {
+    const ico = x.t === "venta" ? "$" : x.t === "regalo" ? "🎁" : "✦";
+    const foto = x.avatar ? ` style="background-image:url('${String(fotoHD(x.avatar, 64)).replace(/'/g, "%27")}')"` : "";
+    return `<li class="${x.nueva ? "nueva" : ""}" data-i="${i}"><i class="av"${foto}>${apEsc((x.usuario || "?")[0])}<em>${ico}</em></i><p><b>@${apEsc(x.usuario || "")}</b> <span>${apEsc(textoNoti(x))}</span><small>${haceCuanto(x.f)}</small></p></li>`;
+  }).join("");
+  campo("notis-nota").textContent = enPrueba() ? (en ? "Test mode: these are examples ✿" : "Modo prueba: son de ejemplo ✿") : "";
+}
+async function cargarNotis() {
+  const s = sesionDiscord();
+  if (enPrueba()) { if (!notisDatos) notisDatos = NOTIS_PRUEBA(); return pintarNotis(); }
+  if (!(s && s.tok) || document.hidden) return;
+  try { notisDatos = await api("/api/notis", true); pintarNotis(); } catch { /* si el bot no tiene esto todavía, la campanita queda vacía */ if (!notisDatos) { notisDatos = { nuevas: 0, lista: [] }; pintarNotis(); } }
+}
+// al abrir la campanita: se pintan y dejan de ser nuevas
+function notisVistas() {
+  if (!notisDatos || !notisDatos.nuevas) return;
+  notisDatos.nuevas = 0;
+  campo("campana-n").hidden = true;
+  setTimeout(() => { for (const x of notisDatos.lista) x.nueva = false; }, 0);
+  if (!enPrueba()) apPost("/api/notis/vistas", {}).catch(() => {});
+}
+campo("notis-lista").addEventListener("click", e => {
+  const li = e.target.closest("li[data-i]"); if (!li || !notisDatos) return;
+  const x = notisDatos.lista[+li.dataset.i]; if (!x) return;
+  notis.hidden = true;
+  if (x.t === "venta") location.hash = "#mercado";
+  else if (x.t === "regalo") location.hash = "#inventario";
+  else if (/^\d{15,21}$/.test(String(x.de))) { if (!perfilPista.has(String(x.de))) perfilPista.set(String(x.de), { usuario: x.usuario, avatar: x.avatar }); irAlDueno(String(x.de)); }
+});
+cargarNotis(); setTimeout(cargarNotis, 2500); // al entrar (y de nuevo cuando ya cargó tu sesión)
+setInterval(cargarNotis, 60e3); // cada minuto se fija si hay nuevas
+document.addEventListener("visibilitychange", () => { if (!document.hidden) cargarNotis(); });
 // ===== LOGIN CON DISCORD (OAuth2, implicit grant: no necesita servidor ni Client Secret) =====
 // Rome: pega aquí el CLIENT ID de tu app (Developer Portal > OAuth2). Es público. NUNCA pongas aquí el Client Secret ni el token del bot.
 const DISCORD_CLIENT_ID = "1470110318721237153";
