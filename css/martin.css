@@ -2152,7 +2152,8 @@ html.claro #mk-inv .filtros .mk-check{background:#fff;border-color:#0000001a}
 #menu-cuenta .cu-idioma select,.cu-idioma select{padding-right:38px!important;background-position:right 13px center!important}
 /* campanita: el numerito rojo y la lista de verdad */
 nav a.campana{position:relative}
-.campana-n{position:absolute;top:-5px;right:-5px;min-width:19px;height:19px;padding:0 5px;border-radius:99px;background:#ff4d6d;color:#fff;font-size:11px;font-weight:800;line-height:19px;text-align:center;box-shadow:0 0 0 2px var(--noche);pointer-events:none}
+/* un puntito rojo (sin número) justo sobre la esquina redondeada de arriba a la derecha */
+nav .campana-n{position:absolute;top:-2px;right:-2px;margin:0;width:12px;height:12px;padding:0;border-radius:50%;background:#ff4d6d;font-size:0;color:transparent;overflow:hidden;box-shadow:0 0 0 2.5px var(--noche);pointer-events:none}
 .campana-n[hidden]{display:none}
 #notis li{align-items:flex-start;cursor:pointer;border-radius:12px;margin:0 -8px;padding:12px 8px}
 #notis li:hover{background:var(--l10,#ffffff14)}

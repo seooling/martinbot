@@ -3928,6 +3928,7 @@ function haceCuanto(f) {
 function textoNoti(n) {
   const en = idioma === "en", partes = [];
   if (n.t === "sigue") return en ? "started following you" : "empezó a seguirte";
+  if (n.t === "hola") return en ? "Hi! Here you'll see when someone follows you, sends you a gift or buys something from you." : "¡Hola! Aquí vas a ver cuando alguien te siga, te mande un regalo o te compre algo.";
   if (n.t === "venta") return en ? `bought your ${n.pack ? "pack" : "card"} ${n.que || ""} for ${fmtNum(n.precio || 0)} Cowons` : `te compró ${n.pack ? "el pack" : "la carta"} ${n.que || ""} por ${fmtNum(n.precio || 0)} Cowons`;
   if (n.cartas) partes.push(en ? `${n.cartas} card${n.cartas === 1 ? "" : "s"}` : `${n.cartas} carta${n.cartas === 1 ? "" : "s"}`);
   if (n.packs) partes.push(en ? `${n.packs} pack${n.packs === 1 ? "" : "s"}` : `${n.packs} pack${n.packs === 1 ? "" : "s"}`);
@@ -3942,7 +3943,7 @@ function pintarNotis() {
   const ul = campo("notis-lista");
   if (!d.lista.length) { ul.innerHTML = `<li class="notis-vacio">${en ? "No notifications yet. When someone follows you, sends you a gift or buys something from you, it shows up here." : "Todavía no tienes notificaciones. Cuando alguien te siga, te mande un regalo o te compre algo, aparece aquí."}</li>`; }
   else ul.innerHTML = d.lista.slice(0, 30).map((x, i) => {
-    const ico = x.t === "venta" ? "$" : x.t === "regalo" ? "🎁" : "✦";
+    const ico = x.t === "venta" ? "$" : x.t === "regalo" ? "🎁" : x.t === "hola" ? "🔔" : "✦";
     const foto = x.avatar ? ` style="background-image:url('${String(fotoHD(x.avatar, 64)).replace(/'/g, "%27")}')"` : "";
     return `<li class="${x.nueva ? "nueva" : ""}" data-i="${i}"><i class="av"${foto}>${apEsc((x.usuario || "?")[0])}<em>${ico}</em></i><p><b>@${apEsc(x.usuario || "")}</b> <span>${apEsc(textoNoti(x))}</span><small>${haceCuanto(x.f)}</small></p></li>`;
   }).join("");
@@ -3968,6 +3969,7 @@ campo("notis-lista").addEventListener("click", e => {
   notis.hidden = true;
   if (x.t === "venta") location.hash = "#mercado";
   else if (x.t === "regalo") location.hash = "#inventario";
+  else if (x.t === "hola") return;
   else if (/^\d{15,21}$/.test(String(x.de))) { if (!perfilPista.has(String(x.de))) perfilPista.set(String(x.de), { usuario: x.usuario, avatar: x.avatar }); irAlDueno(String(x.de)); }
 });
 cargarNotis(); setTimeout(cargarNotis, 2500); // al entrar (y de nuevo cuando ya cargó tu sesión)
@@ -4367,6 +4369,7 @@ function aplicarYo(datos) {
   marcarMisCopias();
   repintarTodo();
   try { pintarSesion(); } catch {} // tu foto de la página, en todos lados
+  try { cargarNotis(); } catch {} // la campanita (en el modo prueba, el numerito sale al toque)
   precargarInventario();
 }
 // todas las fotos chiquitas de tu inventario se van bajando de a poco en segundo plano: así al filtrar por grupo, era, etc. ya están y aparecen al toque
