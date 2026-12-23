@@ -192,6 +192,13 @@ function limpiarSeccion(id) {
 }
 // cómo empieza cada interruptor de los filtros (para volver a eso)
 for (const t of document.querySelectorAll(".filtros .toggle[aria-pressed]")) t.dataset.def = t.getAttribute("aria-pressed");
+// al cambiar de sección (con las flechas del navegador o un link de adentro) no queda una ventanita abierta encima
+var seccionAntes = (location.hash || "#inicio").split("?")[0];
+addEventListener("hashchange", () => {
+  const ahora = (location.hash || "#inicio").split("?")[0];
+  if (ahora !== seccionAntes) for (const d of document.querySelectorAll("dialog[open]")) { try { d.close(); } catch {} }
+  seccionAntes = ahora;
+});
 addEventListener("hashchange", mostrar);
 mostrar();
 // historial del perfil: cada perfil que abres es un paso, así las flechas del navegador te llevan y te traen
@@ -472,8 +479,24 @@ const INFO_PACK = {
 };
 function infoPack(tipo) {
   const k = String(tipo || "");
-  const [nombre, foto, pide] = INFO_PACK[k] || INFO_PACK[k.toLowerCase()] || [k.replace(/_/g, " "), k.toLowerCase().replace(/[^a-z0-9]/g, "")];
-  return { nombre, foto: FOTOS_PACK[foto] || "", pide: pide || "" };
+  const conocido = INFO_PACK[k] || INFO_PACK[k.toLowerCase()];
+  const [nombre, foto, pide] = conocido || [k.replace(/_/g, " "), k.toLowerCase().replace(/[^a-z0-9]/g, "")];
+  const v = packsVistos()[k] || {}; // los álbumes y packs nuevos: nombre y foto (el emoji del bot) que mandó el bot
+  return { nombre: conocido ? nombre : v.nombre || nombre, foto: FOTOS_PACK[foto] || v.img || "", pide: pide || "" };
+}
+// nombre y foto de cada tipo de pack o álbum que ya vimos (del inventario o de la tienda), guardados en el navegador
+function packsVistos() {
+  if (!packsVistos.m) { try { packsVistos.m = JSON.parse(localStorage.getItem("packs_vistos") || "{}") || {}; } catch { packsVistos.m = {}; } }
+  return packsVistos.m;
+}
+function anotarPacks(lista) {
+  const m = packsVistos(); let cambio = false;
+  for (const p of lista || []) {
+    const k = p && (p.tipo || p.key); if (!k || !(p.img || p.nombre)) continue;
+    const v = m[k] || {}, n = { nombre: p.nombre || v.nombre || "", img: /^https:\/\//.test(p.img || "") ? p.img : v.img || "" };
+    if (n.nombre !== v.nombre || n.img !== v.img) { m[k] = n; cambio = true; }
+  }
+  if (cambio) try { localStorage.setItem("packs_vistos", JSON.stringify(m)); } catch {}
 }
 function pintarItems() {
   const misItems = otroInv ? otroInv.items : window.misItems;
@@ -744,7 +767,7 @@ function ccFavorita() {
 }
 const fmtNum = n => Number(n || 0).toLocaleString(idioma === "en" ? "en" : "es-AR");
 const ICO_RACHA = '<svg viewBox="0 0 24 24"><defs><linearGradient id="gRa" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#ff5a1f"/><stop offset="1" stop-color="#ffc83d"/></linearGradient></defs><path fill="url(#gRa)" d="M12 2.5c.6 3.2-1.3 5-3 6.9C7.4 11.2 6 13 6 15.6A6 6 0 0 0 18 15.6c0-2.6-1.2-4.4-2.4-5.6.1 1.6-.5 2.8-1.6 3.4.4-3.9-.8-8.4-2-10.9z"/><path fill="#fff3c4" opacity=".85" d="M12 21a2.8 2.8 0 0 1-2.8-2.8c0-1.6 1.3-2.6 2.2-3.8.3 1 .9 1.5 1.6 1.7.9.4 1.8 1.1 1.8 2.3A2.8 2.8 0 0 1 12 21z"/></svg>';
-const ICO_CARTAS = '<svg viewBox="0 0 24 24"><rect x="3.2" y="5" width="11" height="15" rx="2.2" transform="rotate(-12 8.7 12.5)" fill="#c9b8ff" stroke="#7c5cff" stroke-width="1.3"/><rect x="9.2" y="3.6" width="11" height="15" rx="2.2" transform="rotate(9 14.7 11.1)" fill="#ffd1ec" stroke="#ff5fb8" stroke-width="1.3"/><path d="M14.9 8.4l.9 1.9 2 .3-1.5 1.4.4 2-1.8-1-1.8 1 .4-2-1.5-1.4 2-.3z" fill="#ff5fb8"/></svg>';
+const ICO_CARTAS = '<svg viewBox="0 0 24 24"><rect x="3.2" y="5" width="11" height="15" rx="2.2" transform="rotate(-12 8.7 12.5)" fill="#c9b8ff" stroke="#7c5cff" stroke-width="1.3"/><rect x="9.2" y="3.6" width="11" height="15" rx="2.2" transform="rotate(9 14.7 11.1)" fill="#ffd1ec" stroke="#ff5fb8" stroke-width="1.3"/><path d="M0.00 -3.10L0.76 -1.05L2.95 -0.96L1.24 0.40L1.82 2.51L0.00 1.30L-1.82 2.51L-1.24 0.40L-2.95 -0.96L-0.76 -1.05z" transform="translate(14.7 11.35) rotate(9)" fill="#ff5fb8" stroke="#ff5fb8" stroke-width=".4" stroke-linejoin="round"/></svg>';
 const ICO_COWONS = "img/984e0eeb4910.webp", ICO_TINKETS = "img/32f5c6d700ff.webp";
 function pintarRecientes() {
   if (!campo("pn-cartas")) return;
@@ -2812,6 +2835,8 @@ function idCarta(d) {
 // datos de cada copia (de ejemplo, siempre los mismos para la misma copia). CAMBIÁ ESTO por los datos reales del bot.
 // el circulito del dueño: su foto de Discord si la hay, si no la inicial con un color
 function iconoDueno(nombre, foto, id) {
+  const yo = sesionDiscord();
+  if (yo && id && String(id) === String(yo.id) && !enPrueba()) { const m = miFotoPropia(); if (m) return `<i style="--c:${colorDe(nombre)};background:url('${m}') center/cover, url('${fotoDiscordDe(yo)}') center/cover, var(--c);color:transparent" aria-hidden="true">${(nombre || "?")[0].toUpperCase()}</i>`; }
   foto = fotoHD(foto);
   // con id: primero la foto que la persona se puso en su perfil de la página; si no tiene, la de Discord abajo
   const propia = id && /^\d{15,21}$/.test(String(id)) && !enPrueba() ? `url('${API}/api/foto/${id}?v=${Math.floor(Date.now() / 36e5)}') center/cover, ` : "";
@@ -3433,6 +3458,14 @@ async function mkQuitar(x) {
   try { await apPost("/api/mercado/quitar", { codigo: x.codigo }); cacheMk.clear(); if (detalle.open) detalle.close(); try { cargarYo(true); } catch {} pintarMercado(pintarMercado.pag); }
   catch (e) { campo(detalle.open ? "det-aviso" : "mk-cuenta").textContent = e && e.status === 404 ? (en ? "The market isn't connected to the bot yet." : "El mercado todavía no está conectado con el bot.") : (e && e.message) || ""; }
 }
+// lo que compraste en la tienda aparece en tu inventario (Ítems) al toque; después el bot lo confirma
+function sumarAlInv(p) {
+  if (!window.misItems) window.misItems = { packs: [], otros: [] };
+  if (!misItems.packs.some(y => y.codigo === p.codigo)) misItems.packs.push({ codigo: p.codigo, tipo: p.tipo, nombre: p.nombre, img: p.img });
+  try { anotarPacks([p]); } catch {}
+  try { if (perfilYo && perfilYo.items) perfilYo.items.packs = misItems.packs; } catch {}
+  try { pintar(); } catch {}
+}
 // TIENDA: los packs de la shop y los álbumes del bot
 var tiendaDatos = null;
 const TIENDA_PRUEBA = { packs: [{ id: "NORMAL", nombre: "Pack normal", img: "", precio: 1000, moneda: "coins" }, { id: "EVENTO", nombre: "Pack de evento", img: "", precio: 40, moneda: "tinkets" }],
@@ -3444,7 +3477,7 @@ async function pintarTienda(soloFiltro) {
   if (soloFiltro === true && tiendaDatos) {}
   else if (mkReal()) {
     if (!tiendaDatos) { campo("mk-t-albumes").innerHTML = `<p class="mk-t-vacio">${en ? "Loading…" : "Cargando…"}</p>`; campo("mk-t-packs").innerHTML = ""; }
-    try { tiendaDatos = await api("/api/tienda", true); if (typeof tiendaDatos.coins === "number") { DEMO.monedas = tiendaDatos.coins; DEMO.tickets = tiendaDatos.tinkets; mkSaldo(); } }
+    try { tiendaDatos = await api("/api/tienda", true); try { anotarPacks(tiendaDatos.albumes); } catch {} if (typeof tiendaDatos.coins === "number") { DEMO.monedas = tiendaDatos.coins; DEMO.tickets = tiendaDatos.tinkets; mkSaldo(); } }
     catch (e) { if (!tiendaDatos) { campo("mk-t-albumes").innerHTML = `<p class="mk-t-vacio">${/404/.test(String(e && e.message)) ? (en ? "The shop isn't connected to the bot yet. Coming very soon 👀" : "La tienda todavía no está conectada con el bot. ¡Muy pronto! 👀") : (en ? "The bot didn't answer. Try again." : "El bot no respondió. Prueba de nuevo.")}</p>`; return; } }
   } else tiendaDatos = TIENDA_PRUEBA;
   const precio = x => `<span class="mk-precio"><img src="${x.moneda === "tinkets" ? ICO_TINKETS : ICO_COWONS}" alt="${x.moneda === "tinkets" ? "Tinkets" : "Cowons"}">${fmtNum(x.precio)}</span>`;
@@ -3470,6 +3503,7 @@ campo("mk-tienda").addEventListener("click", async e => {
   if (!mkReal()) {
     if (SIN_DEMO && !enPrueba()) { msg.className = "mk-msg mal"; msg.textContent = en ? "Log in with Discord to buy." : "Inicia sesión con Discord para comprar."; return; }
     if (x.moneda === "tinkets") DEMO.tickets = (DEMO.tickets || 0) - x.precio; else DEMO.monedas = rgMonedas() - x.precio;
+    sumarAlInv({ codigo: "PRUEBA." + Math.random().toString(36).slice(2, 6).toUpperCase(), tipo: esAlbum ? x.key : x.tipo || x.id, nombre: x.nombre, img: x.img });
     mkSaldo(); msg.className = "mk-msg ok"; msg.textContent = en ? `You bought ${x.nombre}! (Test mode: nothing was saved.)` : `¡Compraste ${x.nombre}! (Modo prueba: no se guardó nada).`;
     return;
   }
@@ -3478,7 +3512,8 @@ campo("mk-tienda").addEventListener("click", async e => {
     const r = await apPost(esAlbum ? "/api/tienda/album" : "/api/tienda/pack", esAlbum ? { key: x.key } : { id: x.id });
     if (typeof r.coins === "number") DEMO.monedas = r.coins;
     if (typeof r.tinkets === "number") DEMO.tickets = r.tinkets;
-    mkSaldo(); try { cargarYo(true); } catch {}
+    if (r.codigo) sumarAlInv({ codigo: r.codigo, tipo: r.tipo || (esAlbum ? x.key : x.tipo || x.id), nombre: r.nombre || x.nombre, img: r.img || x.img });
+    mkSaldo(); setTimeout(() => { try { cargarYo(true); } catch {} }, 1500);
     msg.className = "mk-msg ok"; msg.textContent = en ? `You bought ${x.nombre}! It's in your inventory (Items). Code: ${r.codigo || ""}` : `¡Compraste ${x.nombre}! Ya está en tu inventario (Ítems). Código: ${r.codigo || ""}`;
   } catch (err) {
     msg.className = "mk-msg mal";
@@ -3887,6 +3922,7 @@ function ponerPrueba(si) { pruebaMem = si; try { si ? localStorage.setItem("modo
 // las fotos de Discord vienen chiquitas (64px): se piden más grandes para que se vean nítidas
 function fotoHD(u, tam = 256) {
   u = u == null ? "" : String(u);
+  if (esFotoMia(u) && typeof perfilYo !== "undefined") { const m = miFotoPropia(); if (m) return m; }
   return /^https:\/\/(cdn|media)\.discordapp\.(com|net)\//.test(u) ? (/[?&]size=\d+/.test(u) ? u.replace(/([?&])size=\d+/, "$1size=" + tam) : u + (u.includes("?") ? "&" : "?") + "size=" + tam) : u;
 }
 function sesionDiscord() {
@@ -3903,14 +3939,33 @@ function miFotoPropia() {
   if (fotoRecienSubida && !enPrueba()) return fotoRecienSubida;
   if (enPrueba()) { try { return localStorage.getItem("perfil_foto_prueba") || ""; } catch { return ""; } }
   const s = sesionDiscord(), w = perfilYo && perfilYo.web;
-  return s && w && w.fotoV ? `${API}/api/foto/${s.id}?v=${w.fotoV}` : "";
+  if (!s) return "";
+  const clave = "mi_foto:" + s.id;
+  if (w && "fotoV" in w) { // el bot ya contestó: manda lo suyo y queda guardado para la próxima
+    const u = w.fotoV ? `${API}/api/foto/${s.id}?v=${w.fotoV}` : "";
+    try { if (u) localStorage.setItem(clave, u); else localStorage.removeItem(clave); } catch {}
+    return u;
+  }
+  try { return localStorage.getItem(clave) || ""; } catch { return ""; }
+}
+// la foto de Discord de alguien (sin la de la página)
+function fotoDiscordDe(s) {
+  return s.avatar && /^(a_)?[0-9a-f]+$/.test(s.avatar)
+    ? `https://cdn.discordapp.com/avatars/${s.id}/${s.avatar}.webp?size=512`
+    : `https://cdn.discordapp.com/embed/avatars/${Number((BigInt(s.id) >> 22n) % 6n)}.png`;
+}
+// ¿esta foto es tuya? (la de Discord o la de la página): así en todos lados sale la misma, la de tu perfil
+function esFotoMia(u) {
+  const s = sesionDiscord();
+  if (!s || !u) return false;
+  u = String(u);
+  return u.includes(`/avatars/${s.id}/`) || u.includes(`/api/foto/${s.id}`);
 }
 function avatarDiscord(s, soloDiscord) {
   const propia = !soloDiscord && typeof perfilYo !== "undefined" && miFotoPropia();
-  if (propia) return `url("${propia}"), linear-gradient(140deg,var(--lima),var(--azul))`;
-  const url = s.avatar && /^(a_)?[0-9a-f]+$/.test(s.avatar)
-    ? `https://cdn.discordapp.com/avatars/${s.id}/${s.avatar}.webp?size=512`
-    : `https://cdn.discordapp.com/embed/avatars/${Number((BigInt(s.id) >> 22n) % 6n)}.png`;
+  const url = fotoDiscordDe(s);
+  // si tu foto de la página no carga, abajo queda la de Discord (y abajo de todo el degradé)
+  if (propia) return `url("${propia}"), url("${url}"), linear-gradient(140deg,var(--lima),var(--azul))`;
   return `url("${url}"), linear-gradient(140deg,var(--lima),var(--azul))`; // si la foto no carga queda el degradé
 }
 // Index de otra persona: buscas por usuario o ID de Discord y se pinta su Index (lo que le falta queda gris)
@@ -4063,6 +4118,8 @@ function pintarSesion() {
     el.style.backgroundSize = fondo ? "cover" : "";
   }
   tituloIdx(); tituloInv();
+  try { tituloNft(); } catch {}
+  if (s) for (const id of ["gente-yo-f", "nd-av", "cj-av"]) { const el = campo(id); if (el && el.style.backgroundImage) el.style.backgroundImage = fondo; }
   document.documentElement.classList.remove("con-sesion", "sin-sesion"); // de acá en más manda lo de arriba
 }
 for (const id of ["cu-entrar", "nav-entrar"]) campo(id).addEventListener("click", e => {
@@ -4213,6 +4270,7 @@ function aplicarYo(datos) {
   if (enPrueba()) for (const c of ccsTodas) if (Math.random() < .5) misCcs.add(c.id);
   DEMO.dueno = s ? s.usuario : "usuario";
   misItems = { packs: (datos && datos.items && datos.items.packs) || [], otros: (datos && datos.items && datos.items.otros) || [] };
+  try { anotarPacks(misItems.packs); } catch {}
   perfilYo = datos;
   try { if (perfilYo) bajarAjustes(perfilYo.web); } catch {}
   if (perfilYo) {
@@ -4242,6 +4300,7 @@ function aplicarYo(datos) {
   nftDelBot = datos && datos.nft && !enPrueba() ? nftDeListas(datos.nft) : null;
   marcarMisCopias();
   repintarTodo();
+  try { pintarSesion(); } catch {} // tu foto de la página, en todos lados
   precargarInventario();
 }
 // todas las fotos chiquitas de tu inventario se van bajando de a poco en segundo plano: así al filtrar por grupo, era, etc. ya están y aparecen al toque
