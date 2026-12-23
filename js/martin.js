@@ -3018,8 +3018,11 @@ detalle.addEventListener("click", e => { if (e.target.matches("#detalle, .det-cu
 const MK_TX = {
   titulo: ["Mercado", "Market"], sub: ["Compra cartas que otras personas pusieron en venta y paga con Cowons.", "Buy cards other people put up for sale and pay with Cowons."],
   v_t: ["¿Quieres vender tus cartas?", "Want to sell your cards?"], v_p: ["Elige cartas de tu inventario, ponles precio y publícalas.", "Pick cards from your inventory, set a price and list them."],
+  v_t_pk: ["¿Quieres vender tus packs?", "Want to sell your packs?"], v_p_pk: ["Elige packs de tus ítems, ponles precio y publícalos.", "Pick packs from your items, set a price and list them."], vender_pk: ["Vender packs", "Sell packs"],
+  v_elige_pk: ["Elige los packs que quieres vender", "Pick the packs you want to sell"], v_buscar_pk: ["Buscar pack", "Search pack"],
   mias: ["Mis publicaciones", "My listings"], vender: ["Vender cartas", "Sell cards"], max: ["Precio máximo", "Max price"], max_ph: ["Sin límite", "No limit"],
   vend: ["Vendedor", "Seller"], vend_ph: ["Usuario o ID", "Username or ID"], orden: ["Ordenar por", "Sort by"],
+  p_cat: ["Categoría de pack", "Pack category"], p_todos: ["Todos los packs", "All packs"], p_evento: ["Packs de evento", "Event packs"], p_album: ["Álbumes", "Albums"], p_pack: ["Pack", "Pack"], p_cualq: ["Cualquier pack", "Any pack"],
   o_barato: ["Precio más bajo", "Lowest price"], o_caro: ["Precio más alto", "Highest price"], o_new: ["Más recientes", "Newest"], o_copia: ["Número de copia", "Copy number"], o_idol: ["Idol", "Idol"],
   faltan: ["Solo las que me faltan", "Only cards I'm missing"], carro: ["Carrito", "Cart"], total: ["Total", "Total"], tienes: ["Tienes", "You have"],
   comprar: ["Comprar", "Buy"], vaciar: ["Vaciar carrito", "Empty cart"], nota: ["Antes de comprar se revisa que cada carta siga en venta y al mismo precio.", "Before buying we check every card is still for sale at the same price."],
@@ -3034,6 +3037,7 @@ function textosMk() {
   for (const el of document.querySelectorAll("[data-mk-ph]")) el.placeholder = mkTx(el.dataset.mkPh);
   campo("mk-carro-b").setAttribute("aria-label", mkTx("carro"));
   campo("mk-saldo-i").src = ICO_COWONS; campo("mk-saldo-ti").src = ICO_TINKETS;
+  if (typeof mkLlenarPacks === "function") try { mkLlenarPacks(); } catch {}
 }
 // pestañas: cartas, customs, packs (que vende la gente) y la tienda (packs y álbumes del bot)
 var mkTipo = "cartas";
@@ -3042,6 +3046,12 @@ campo("mk-tabs").addEventListener("click", e => {
   mkTipo = b.dataset.mkt;
   for (const x of campo("mk-tabs").children) x.setAttribute("aria-selected", x === b);
   campo("mercado").classList.toggle("mk-t-packs", mkTipo === "packs");
+  campo("mercado").classList.toggle("mk-t-tienda", mkTipo === "tienda");
+  for (const o of campo("mOrden").querySelectorAll(".mk-no-pack-op")) o.hidden = mkTipo === "packs";
+  { const pk = mkTipo === "packs" ? "_pk" : ""; campo("mk-vende-t").dataset.mk = "v_t" + pk; campo("mk-vende-p").dataset.mk = "v_p" + pk; campo("mk-vender-b").dataset.mk = "vender" + pk;
+    for (const id of ["mk-vende-t", "mk-vende-p", "mk-vender-b"]) campo(id).textContent = mkTx(campo(id).dataset.mk); }
+  if (mkTipo === "packs" && campo("mOrden").selectedOptions[0] && campo("mOrden").selectedOptions[0].hidden) campo("mOrden").value = "barato";
+  if (mkTipo === "packs") mkLlenarPacks();
   campo("mk-tienda").hidden = mkTipo !== "tienda"; campo("mk-inv").hidden = mkTipo === "tienda";
   if (mkTipo === "tienda") pintarTienda(); else pintarMercado();
 });
@@ -3066,11 +3076,29 @@ function mkPrueba() {
   mkDemo = lista;
   return lista;
 }
-function mkPacksPrueba() {
+function mkPacksPrueba() { return [...mkPacksPrueba0(), ...mkPacksMiosPrueba().map(x => ({ codigo: x.codigo, pack: true, tipo: x.tipo, nombre: mkNombrePack(x.tipo), idol: mkNombrePack(x.tipo), img: mkFotoPack(x.tipo), precio: x.precio, vendedor: (sesionDiscord() && sesionDiscord().usuario) || "tú", mia: true, desde: x.desde }))]; }
+function mkPacksPrueba0() {
   const l = [["easter", "Easter Pack", "1488385813724008548"], ["summer", "Summer Pack", "1538267633374462042"], ["birthday", "Birthday Pack", "1483604472726028532"], ["plushie", "Plushie Pack", "1501042869853749520"]];
   return l.map(([tipo, nombre, emo], k) => ({ codigo: "PK" + k + ".demo", pack: true, tipo, nombre, idol: nombre, img: `https://cdn.discordapp.com/emojis/${emo}.webp?size=128&quality=lossless`, precio: 400 + k * 150, vendedor: DUENOS[k % DUENOS.length], vendedorId: "", desde: Date.now() - k * 864e5, copia: "" }));
 }
 function mkTodasPrueba() { const yo = (sesionDiscord() && sesionDiscord().usuario) || "usuario"; return [...mkMiasPrueba().map(x => ({ ...x, mia: true, vendedor: yo })), ...mkPrueba()]; }
+// los packs que se pueden vender (los mismos nombres que usa el bot)
+const MK_PACKS = [
+  ["birthday", "Birthday Pack", "evento"], ["easter", "Easter Pack", "evento"], ["booster", "Booster Pack", "evento"], ["plushie", "Plushie Pack", "evento"],
+  ["pride", "Pride Pack", "evento"], ["worldcup", "World Cup Pack", "evento"], ["summer", "Summer Pack", "evento"],
+  ["ive_wave", "IVE — WAVE", "album"], ["aespa_lemonade", "aespa — LEMONADE", "album"], ["lesserafim_hot", "LE SSERAFIM — HOT", "album"], ["katseye_wild", "KATSEYE — WILD", "album"],
+  ["h2h_lemontang", "Hearts2Hearts — Lemon Tang", "album"], ["bts_arirang", "BTS — ARIRANG", "album"], ["nct127_2baddies", "NCT127 — 2 Baddies", "album"], ["txt_bluehour", "TXT — Blue Hour", "album"],
+  ["enhypen_tsv", "ENHYPEN — THE SIN : VANISH", "album"], ["seventeen_fml", "SEVENTEEN — FML", "album"],
+  ["lngshot_sc", "LNGSHOT — SHOT CALLERS", "album"], ["team_wof", "&TEAM — We On Fire", "album"], ["p1h_unique", "P1Harmony — UNIQUE", "album"], ["ateez_ghp5", "ATEEZ — Golden Hour Part.5", "album"],
+  ["adp_adp", "ALLDAY PROJECT — ALLDAY PROJECT", "album"], ["kard_re", "KARD — RE:", "album"], ["stayc_2love", "STAYC — 2:LOVE", "album"], ["rv_queendom", "Red Velvet — Queendom", "album"],
+  ["twice_tif", "TWICE — THIS IS FOR", "album"], ["itzy_motto", "ITZY — MOTTO", "album"],
+];
+const mkCatPack = k => { const p = MK_PACKS.find(x => x[0] === k); return p ? p[2] : "evento"; };
+function mkLlenarPacks() {
+  const sel = campo("mPack"), cat = campo("mPCat").value, antes = sel.value;
+  sel.innerHTML = `<option value="">${apEsc(mkTx("p_cualq"))}</option>` + MK_PACKS.filter(p => !cat || p[2] === cat).map(p => `<option value="${p[0]}">${apEsc(p[1])}</option>`).join("");
+  sel.value = [...sel.options].some(o => o.value === antes) ? antes : "";
+}
 const mkF = ["mIdol", "mGrupo", "mEra", "mEvento", "mRareza", "mMax", "mVend", "mOrden"].map(campo);
 function pintarMercado(irA) {
   pintarMercado.pag = typeof irA === "number" ? irA : 1;
@@ -3085,7 +3113,7 @@ function pintarMercado(irA) {
   }
   const [idol, grupo, era, evento, rareza, max, vend, orden] = mkF.map(f => f.value.trim().toLowerCase());
   const faltan = campo("mFaltan").checked, tengo = faltan ? new Set(inventario.map(claveInv)) : null;
-  const lista = (mkTipo === "packs" ? mkPacksPrueba() : mkTipo === "customs" ? [] : mkTodasPrueba()).filter(x => x.pack ? (!grupo || coincide(x.nombre, grupo)) && (!max || x.precio <= +max) && (!vend || String(x.vendedor).toLowerCase().includes(vend.replace(/^@/, ""))) && (!mkSoloMias || x.mia) : mismoIdol(x.idol, idol) && coincide(x.grupo, grupo) && coincide(x.era, era) && coincide(x.evento, evento) &&
+  const lista = (mkTipo === "packs" ? mkPacksPrueba() : mkTipo === "customs" ? [] : mkTodasPrueba()).filter(x => x.pack ? (!campo("mPCat").value || mkCatPack(x.tipo) === campo("mPCat").value) && (!campo("mPack").value || x.tipo === campo("mPack").value) && (!max || x.precio <= +max) && (!vend || String(x.vendedor).toLowerCase().includes(vend.replace(/^@/, ""))) && (!mkSoloMias || x.mia) : mismoIdol(x.idol, idol) && coincide(x.grupo, grupo) && coincide(x.era, era) && coincide(x.evento, evento) &&
     (!rareza || x.rareza == rareza) && (!max || x.precio <= +max) && (!vend || String(x.vendedor).toLowerCase().includes(vend.replace(/^@/, ""))) &&
     (!mkSoloMias || x.mia) && (!tengo || !tengo.has(x.clave)));
   const cmp = { barato: (a, b) => a.precio - b.precio, caro: (a, b) => b.precio - a.precio, new: (a, b) => b.desde - a.desde, copia: (a, b) => a.copia - b.copia, idol: (a, b) => a.idol.localeCompare(b.idol) }[orden] || ((a, b) => a.precio - b.precio);
@@ -3097,7 +3125,7 @@ function pintarMercado(irA) {
 const cacheMk = new Map();
 function pintarMercadoSrv() {
   const [idol, grupo, era, evento, rareza, max, vend, orden] = mkF.map(f => f.value.trim());
-  const q = new URLSearchParams({ idol, grupo, era, evento, rareza, max, vendedor: vend, orden, faltan: campo("mFaltan").checked ? 1 : "", mias: mkSoloMias ? 1 : "", tipo: mkTipo, pag: pintarMercado.pag });
+  const q = new URLSearchParams({ idol, grupo, era, evento, rareza, max, vendedor: vend, orden, faltan: campo("mFaltan").checked ? 1 : "", mias: mkSoloMias ? 1 : "", tipo: mkTipo, cat: mkTipo === "packs" ? campo("mPCat").value : "", pack: mkTipo === "packs" ? campo("mPack").value : "", pag: pintarMercado.pag });
   const clave = q.toString(), n = (pintarMercadoSrv.n || 0) + 1, en = idioma === "en";
   pintarMercadoSrv.n = n;
   const g = cacheMk.get(clave);
@@ -3145,7 +3173,8 @@ function mostrarMk(r) {
     return t;
   }));
   if (!mkLista.length) campo("cartas-mk").textContent = mkSoloMias ? (en ? "You have nothing for sale right now." : "No tienes nada en venta por ahora.") : tr("sin_res");
-  campo("mk-cuenta").textContent = fmtNum(r.total || 0) + (mkTipo === "packs" ? (en ? " packs for sale" : " packs en venta") : mkTipo === "customs" ? (en ? " customs for sale" : " customs en venta") : (en ? " cards for sale" : " cartas en venta"));
+  const uno = (r.total || 0) === 1;
+  campo("mk-cuenta").textContent = fmtNum(r.total || 0) + (mkTipo === "packs" ? (en ? (uno ? " pack for sale" : " packs for sale") : (uno ? " pack en venta" : " packs en venta")) : mkTipo === "customs" ? (en ? " customs for sale" : " customs en venta") : (en ? (uno ? " card for sale" : " cards for sale") : (uno ? " carta en venta" : " cartas en venta")));
   const totalPag = Math.max(1, Math.ceil((r.total || 0) / (r.porPagina || POR_PAGINA)));
   armarPaginas(campo("pag-mk"), Math.min(totalPag, pintarMercado.pag || 1), totalPag, pintarMercado);
 }
@@ -3226,20 +3255,27 @@ async function mkTraerValores(ids) {
   const faltan = [...new Set(ids)].filter(id => id && !mkValores.has(id));
   if (!faltan.length) return;
   if (!mkReal()) {
-    for (const id of faltan) { const l = mkTodasPrueba().filter(x => !x.mia && (x.id === id || x.clave === id)); mkValores.set(id, l.length ? { min: Math.min(...l.map(x => x.precio)), n: l.length } : { min: 0, n: 0 }); }
+    for (const id of faltan) { const l = id.startsWith("pack:") ? mkPacksPrueba().filter(x => !x.mia && "pack:" + x.tipo === id) : mkTodasPrueba().filter(x => !x.mia && (x.id === id || x.clave === id)); mkValores.set(id, l.length ? { min: Math.min(...l.map(x => x.precio)), n: l.length } : { min: 0, n: 0 }); }
     return;
   }
   try { const r = await api("/api/mercado/precios?ids=" + encodeURIComponent(faltan.slice(0, 100).join(",")), true); for (const id of faltan) mkValores.set(id, (r.precios || {})[id] || { min: 0, n: 0 }); }
   catch { for (const id of faltan) mkValores.set(id, { min: 0, n: 0, error: true }); }
 }
-const mkIdDe = c => (c[10] && c[10].id) || claveInv(c);
+const mkIdDe = c => c && c.pk ? "pack:" + c.pk.tipo : (c[10] && c[10].id) || claveInv(c);
+// VENDER PACKS: en la pestaña Packs, el botón vende tus packs en vez de cartas
+var mkVPacks = false;
+const MK_PACKS_DEMO = [["easter", "a1B2"], ["easter", "c3D4"], ["summer", "e5F6"], ["plushie", "g7H8"], ["birthday", "i9J0"]].map(([tipo, k]) => ({ codigo: tipo + "." + k, tipo }));
+function mkMisPacks() { const l = rgPacks(); return l.length || mkReal() ? l : MK_PACKS_DEMO; }
+const mkNombrePack = t => { const p = MK_PACKS.find(x => x[0] === t); return p ? p[1] : infoPack(t).nombre; };
+const mkFotoPack = t => infoPack(t).foto || "";
+function mkPacksMiosPrueba() { try { return JSON.parse(localStorage.getItem("mk_packs_prueba") || "[]"); } catch { return []; } }
 async function irPaso(n, dejarMsg) {
   mkPaso = n;
   const dos = n === 2;
   for (const id of ["mk-v-grid"]) campo(id).hidden = dos;
   document.querySelector("#mk-vender .mk-v-barra").hidden = dos;
   campo("mk-v-sel").hidden = !dos; campo("mk-v-precio").hidden = !dos; campo("mk-v-atras").hidden = !dos;
-  campo("mk-vender-t").textContent = mkTx(dos ? "v_precios" : "v_elige");
+  campo("mk-vender-t").textContent = mkTx(dos ? "v_precios" : mkVPacks ? "v_elige_pk" : "v_elige");
   if (!dejarMsg) campo("mk-v-msg").textContent = "";
   if (dos) {
     campo("mk-v-sel").innerHTML = `<p class="mk-vacio">${idioma === "en" ? "Checking market prices…" : "Mirando los precios del mercado…"}</p>`;
@@ -3254,6 +3290,10 @@ function abrirVender(pre) {
   const en = idioma === "en";
   if (SIN_DEMO && !enPrueba() && !mkReal()) { campo("mk-cuenta").textContent = en ? "Log in with Discord to sell." : "Inicia sesión con Discord para vender."; return; }
   mkSel.clear(); mkPaso = 1;
+  mkVPacks = !pre && mkTipo === "packs";
+  campo("mk-v-rareza").hidden = mkVPacks;
+  document.querySelector("#mk-v-precio [data-mk='v_precio']").textContent = mkVPacks ? (idioma === "en" ? "Price for all" : "Precio para todos") : mkTx("v_precio");
+  campo("mk-v-buscar").placeholder = mkTx(mkVPacks ? "v_buscar_pk" : "v_buscar");
   if (pre && mkPuedeVender(pre)) mkSel.set(mkCodigo(pre), { c: pre, precio: "" });
   campo("mk-v-buscar").value = ""; campo("mk-v-rareza").value = ""; campo("mk-v-todas").value = "";
   campo("mk-v-msg").textContent = ""; campo("mk-v-msg").className = "mk-msg";
@@ -3261,6 +3301,16 @@ function abrirVender(pre) {
 }
 function pintarVender() {
   const en = idioma === "en", q = campo("mk-v-buscar").value.trim().toLowerCase(), r = campo("mk-v-rareza").value;
+  if (mkVPacks) {
+    const enVenta = new Set(mkPacksMiosPrueba().map(x => x.codigo));
+    const lista = mkMisPacks().filter(p => !q || mkNombrePack(p.tipo).toLowerCase().includes(q) || String(p.codigo).toLowerCase().includes(q));
+    campo("mk-v-grid").innerHTML = lista.map(p => {
+      const cod = "pk:" + p.codigo, si = mkSel.has(cod), ya = enVenta.has(p.codigo), f = mkFotoPack(p.tipo);
+      return `<button type="button" class="mk-v-c mk-v-pk" data-cod="${apEsc(cod)}" aria-pressed="${si}"${ya ? ` disabled title="${en ? "Already for sale" : "Ya está en venta"}"` : ""}><i${f ? ` style="background-image:url('${f}')"` : ""}></i><b>${apEsc(mkNombrePack(p.tipo))}</b><small>${apEsc(p.codigo)}</small></button>`;
+    }).join("") || `<p class="mk-vacio" style="grid-column:1/-1">${en ? "You don't have packs to sell." : "No tienes packs para vender."}</p>`;
+    pintarSelVender();
+    return;
+  }
   const lista = inventario.filter(c => c[3] && (!r || c[3] == r) && (!q || [c[0], c[1], c[2], c[8]].some(t => String(t || "").toLowerCase().includes(q))));
   const muestra = lista.slice(0, 150);
   campo("mk-v-grid").innerHTML = muestra.map(c => {
@@ -3277,7 +3327,9 @@ function pintarSelVender() {
       const c = s.c, v = mkValores.get(mkIdDe(c)) || {};
       const val = v.n ? `<small class="mk-v-val">${en ? "Market value" : "Valor de mercado"} ${fmtNum(v.min)} <img src="${ICO_COWONS}" alt="Cowons"></small><small>${v.n === 1 ? (en ? "1 other for sale" : "Hay 1 más en venta") : (en ? `${v.n} others for sale` : `Hay ${v.n} más en venta`)}</small>`
         : `<small>${v.error ? (en ? "Couldn't check the market price" : "No se pudo ver el valor de mercado") : (en ? "No other copy for sale" : "No hay otra en el mercado")}</small>`;
-      return `<div class="mk-v-fila2"><i style="background-image:url('${String(mini(c[7]) || "").replace(/'/g, "%27")}')"></i><div><b>${apEsc(c[0])} #${c[4]}</b><small>${apEsc([c[1], c[8] || c[2], (c[10] && c[10].codigo) || ""].filter(Boolean).join(" · "))}</small>${val}</div>` +
+      const cabeza = c.pk ? `<div class="mk-v-fila2 mk-v-pk"><i${mkFotoPack(c.pk.tipo) ? ` style="background-image:url('${mkFotoPack(c.pk.tipo)}')"` : ""}></i><div><b>${apEsc(mkNombrePack(c.pk.tipo))}</b><small>${apEsc(c.pk.codigo)}</small>${val}</div>`
+        : `<div class="mk-v-fila2"><i style="background-image:url('${String(mini(c[7]) || "").replace(/'/g, "%27")}')"></i><div><b>${apEsc(c[0])} #${c[4]}</b><small>${apEsc([c[1], c[8] || c[2], (c[10] && c[10].codigo) || ""].filter(Boolean).join(" · "))}</small>${val}</div>`;
+      return cabeza +
         `<label>${en ? "Your price" : "Tu precio"}<span class="mk-in"><input type="number" min="1" inputmode="numeric" data-precio="${apEsc(cod)}" value="${apEsc(s.precio)}" placeholder="${v.min ? fmtNum(v.min) : (en ? "Price" : "Precio")}"><img src="${ICO_COWONS}" alt=""></span></label>` +
         `<button type="button" data-sacar="${apEsc(cod)}" aria-label="${en ? "Remove" : "Quitar"}">✕</button></div>`;
     }).join("");
@@ -3290,18 +3342,27 @@ function mkBotonPublicar() {
   const coin = `<img src="${ICO_COWONS}" alt="Cowons">`;
   if (mkPaso === 1) {
     b.disabled = !n;
-    b.textContent = !n ? (en ? "Pick at least one card" : "Elige al menos una carta") : (en ? `Next: set prices (${n})` : `Siguiente: poner precios (${n})`);
-    campo("mk-v-tot").innerHTML = n ? `<span>${en ? "Selected" : "Elegidas"} <b>${n}</b></span>` : "";
+    b.textContent = !n ? (mkVPacks ? (en ? "Pick at least one pack" : "Elige al menos un pack") : (en ? "Pick at least one card" : "Elige al menos una carta")) : (en ? `Next: set prices (${n})` : `Siguiente: poner precios (${n})`);
+    campo("mk-v-tot").innerHTML = n ? `<span>${en ? "Selected" : mkVPacks ? "Elegidos" : "Elegidas"} <b>${n}</b></span>` : "";
     return;
   }
   b.disabled = !n || sinPrecio || !!mkBotonPublicar.enviando;
-  b.textContent = mkBotonPublicar.enviando ? (en ? "Listing…" : "Publicando…") : sinPrecio ? (en ? "Set a price for every card" : "Ponle precio a cada carta") : (en ? `Sell ${n} card${n === 1 ? "" : "s"}` : `Vender ${n} carta${n === 1 ? "" : "s"}`);
+  b.textContent = mkBotonPublicar.enviando ? (en ? "Listing…" : "Publicando…") : sinPrecio ? (mkVPacks ? (en ? "Set a price for every pack" : "Ponle precio a cada pack") : (en ? "Set a price for every card" : "Ponle precio a cada carta")) : mkVPacks ? (en ? `Sell ${n} pack${n === 1 ? "" : "s"}` : `Vender ${n} pack${n === 1 ? "" : "s"}`) : (en ? `Sell ${n} card${n === 1 ? "" : "s"}` : `Vender ${n} carta${n === 1 ? "" : "s"}`);
   campo("mk-v-tot").innerHTML = `<span>${en ? "Total listed" : "Total publicado"} <b>${fmtNum(tot)}</b> ${coin}</span><span>${en ? "Your balance" : "Tu saldo"} <b>${fmtNum(rgMonedas())}</b> ${coin}</span>`;
 }
 async function mkPublicar() {
   const en = idioma === "en", msg = campo("mk-v-msg");
-  const cartas = [...mkSel.entries()].map(([codigo, s]) => ({ codigo, precio: Math.floor(+s.precio) }));
+  const cartas = [...mkSel.entries()].map(([codigo, s]) => ({ codigo: codigo.replace(/^pk:/, ""), precio: Math.floor(+s.precio) }));
   if (!cartas.length || cartas.some(x => !(x.precio >= 1))) return;
+  const qu = (n) => mkVPacks ? (en ? `${n} pack(s)` : `${n} pack(s)`) : (en ? `${n} card(s)` : `${n} carta(s)`);
+  if (!mkReal() && mkVPacks) {
+    const yo = mkPacksMiosPrueba();
+    for (const s of mkSel.values()) yo.push({ codigo: s.c.pk.codigo, tipo: s.c.pk.tipo, precio: Math.floor(+s.precio), desde: Date.now() });
+    try { localStorage.setItem("mk_packs_prueba", JSON.stringify(yo)); } catch {}
+    msg.className = "mk-msg ok"; msg.textContent = en ? `Listed ${qu(cartas.length)}! (Test mode: nothing was saved in the bot.)` : `¡Publicaste ${qu(cartas.length)}! (Modo prueba: no se guardó nada en el bot).`;
+    mkSel.clear(); irPaso(1, true); pintarMercado(pintarMercado.pag);
+    return;
+  }
   if (!mkReal()) {
     const yo = mkMiasPrueba();
     for (const [codigo, s] of mkSel) { const c = s.c; yo.push({ codigo, id: (c[10] && c[10].id) || "", idol: c[0], grupo: c[1], era: c[2], evento: c[8] || "", rareza: c[3], copia: c[4], img: c[7], a: c[5], b: c[6], precio: Math.floor(+s.precio), desde: Date.now(), clave: claveInv(c) }); }
@@ -3312,11 +3373,11 @@ async function mkPublicar() {
   }
   mkBotonPublicar.enviando = true; mkBotonPublicar();
   try {
-    const r = await apPost("/api/mercado/vender", { cartas });
+    const r = await apPost("/api/mercado/vender", mkVPacks ? { packs: cartas } : { cartas });
     const ok = (r.publicadas || []).length, mal = r.fallaron || [];
     msg.className = "mk-msg " + (ok ? "ok" : "mal");
-    msg.textContent = (ok ? (en ? `Listed ${ok} card(s)!` : `¡Publicaste ${ok} carta(s)!`) : "") + (mal.length ? " " + mal.map(m => m.motivo || m.codigo).slice(0, 3).join(" · ") : "");
-    for (const c of r.publicadas || []) mkSel.delete(String(c));
+    msg.textContent = (ok ? (en ? `Listed ${qu(ok)}!` : `¡Publicaste ${qu(ok)}!`) : "") + (mal.length ? " " + mal.map(m => m.motivo || m.codigo).slice(0, 3).join(" · ") : "");
+    for (const c of r.publicadas || []) { mkSel.delete(String(c)); mkSel.delete("pk:" + c); }
     cacheMk.clear(); mkValores.clear();
     try { cargarYo(true); } catch {}
     if (!mkSel.size) irPaso(1, true); else pintarSelVender();
@@ -3328,7 +3389,7 @@ async function mkPublicar() {
 }
 async function mkQuitar(x) {
   const en = idioma === "en";
-  if (!mkReal()) { mkGuardarMiasPrueba(mkMiasPrueba().filter(y => y.codigo !== x.codigo)); if (detalle.open) detalle.close(); pintarMercado(pintarMercado.pag); return; }
+  if (!mkReal()) { mkGuardarMiasPrueba(mkMiasPrueba().filter(y => y.codigo !== x.codigo)); try { localStorage.setItem("mk_packs_prueba", JSON.stringify(mkPacksMiosPrueba().filter(y => y.codigo !== x.codigo))); } catch {} if (detalle.open) detalle.close(); pintarMercado(pintarMercado.pag); return; }
   try { await apPost("/api/mercado/quitar", { codigo: x.codigo }); cacheMk.clear(); if (detalle.open) detalle.close(); try { cargarYo(true); } catch {} pintarMercado(pintarMercado.pag); }
   catch (e) { campo(detalle.open ? "det-aviso" : "mk-cuenta").textContent = e && e.status === 404 ? (en ? "The market isn't connected to the bot yet." : "El mercado todavía no está conectado con el bot.") : (e && e.message) || ""; }
 }
@@ -3377,8 +3438,9 @@ campo("mk-tienda").addEventListener("click", async e => {
   } finally { b.disabled = false; b.textContent = antes; }
 });
 // eventos
-for (const f of [...mkF, campo("mFaltan")]) f.addEventListener("input", () => pintarMercado());
-campo("mLimpiar").addEventListener("click", () => { for (const f of mkF) f.value = f.tagName === "SELECT" ? f.options[0].value : ""; campo("mFaltan").checked = false; pintarMercado(); });
+for (const f of [...mkF, campo("mFaltan"), campo("mPack")]) f.addEventListener("input", () => pintarMercado());
+campo("mPCat").addEventListener("input", () => { mkLlenarPacks(); pintarMercado(); });
+campo("mLimpiar").addEventListener("click", () => { for (const f of mkF) f.value = f.tagName === "SELECT" ? f.options[0].value : ""; campo("mFaltan").checked = false; campo("mPCat").value = ""; campo("mPack").value = ""; mkLlenarPacks(); pintarMercado(); });
 campo("mk-mias").addEventListener("click", () => { mkSoloMias = !mkSoloMias; pintarMercado(); });
 campo("mk-vender-b").addEventListener("click", () => abrirVender());
 campo("mk-carro-b").addEventListener("click", abrirCarro);
@@ -3393,7 +3455,9 @@ campo("mk-v-rareza").addEventListener("input", pintarVender);
 campo("mk-v-grid").addEventListener("click", e => {
   const b = e.target.closest(".mk-v-c"); if (!b || b.disabled) return;
   const cod = b.dataset.cod;
-  if (mkSel.has(cod)) mkSel.delete(cod); else { const c = inventario.find(c => mkCodigo(c) === cod); if (c) mkSel.set(cod, { c, precio: campo("mk-v-todas").value || "" }); }
+  if (mkSel.has(cod)) mkSel.delete(cod);
+  else if (cod.startsWith("pk:")) { const p = mkMisPacks().find(p => "pk:" + p.codigo === cod); if (p) mkSel.set(cod, { c: { pk: p }, precio: campo("mk-v-todas").value || "" }); }
+  else { const c = inventario.find(c => mkCodigo(c) === cod); if (c) mkSel.set(cod, { c, precio: campo("mk-v-todas").value || "" }); }
   b.setAttribute("aria-pressed", mkSel.has(cod)); pintarSelVender();
 });
 campo("mk-v-sel").addEventListener("input", e => { const i = e.target.closest("[data-precio]"); if (i && mkSel.has(i.dataset.precio)) { mkSel.get(i.dataset.precio).precio = i.value; mkBotonPublicar(); } });

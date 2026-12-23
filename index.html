@@ -10,7 +10,7 @@ if (window.CSS && CSS.supports("-webkit-touch-callout", "none")) document.queryS
 </script>
 <title>Martin Bot</title>
 <meta name="claude:search" content="Sitio web en español del bot de Discord Martin, para coleccionar e intercambiar cartas. Tiene comandos, perfil, inventario, índice de cartas, búsqueda y membresías, con un menú de cuenta para iniciar sesión con Discord. Estilo oscuro con acentos lima y azul.">
-<link rel="stylesheet" href="css/martin.css?v=cd4303e212">
+<link rel="stylesheet" href="css/martin.css?v=82c55751c5">
 <script>
 // ¿ya iniciaste sesión? se sabe antes de dibujar la página, así no aparece un ratito como si no hubieras entrado
 (function () {
@@ -439,7 +439,7 @@ if (window.CSS && CSS.supports("-webkit-touch-callout", "none")) document.queryS
     <div class="mk-saldos"><div class="mk-saldo" id="mk-saldo" title="Cowons"><img alt="" id="mk-saldo-i"><b id="mk-saldo-n">0</b></div><div class="mk-saldo" title="Tinkets"><img alt="" id="mk-saldo-ti"><b id="mk-saldo-t">0</b></div></div>
   </div>
   <div class="mk-vende">
-    <div><b data-mk="v_t">¿Quieres vender tus cartas?</b><span data-mk="v_p">Elige cartas de tu inventario, ponles precio y publícalas.</span></div>
+    <div><b id="mk-vende-t" data-mk="v_t">¿Quieres vender tus cartas?</b><span id="mk-vende-p" data-mk="v_p">Elige cartas de tu inventario, ponles precio y publícalas.</span></div>
     <div class="mk-vende-b">
       <button type="button" id="mk-mias" class="mk-sec" data-mk="mias">Mis publicaciones</button>
       <button type="button" id="mk-vender-b" class="mk-pri" data-mk="vender">Vender cartas</button>
@@ -462,14 +462,16 @@ if (window.CSS && CSS.supports("-webkit-touch-callout", "none")) document.queryS
   <div class="inv" id="mk-inv">
     <aside class="filtros">
       <h3 data-i18n="f_filtros">Filtros</h3>
-      <label><span data-i18n="f_grupo">Grupo</span><input id="mGrupo" placeholder="aespa"></label>
+      <label class="mk-no-pack"><span data-i18n="f_grupo">Grupo</span><input id="mGrupo" placeholder="aespa"></label>
+      <label class="mk-solo-pack"><span data-mk="p_cat">Categoría de pack</span><select id="mPCat"><option value="" data-mk="p_todos">Todos los packs</option><option value="evento" data-mk="p_evento">Packs de evento</option><option value="album" data-mk="p_album">Álbumes</option></select></label>
+      <label class="mk-solo-pack"><span data-mk="p_pack">Pack</span><select id="mPack"><option value="" data-mk="p_cualq">Cualquier pack</option></select></label>
       <label class="mk-no-pack"><span data-i18n="f_idol">Idol</span><input id="mIdol" placeholder="Karina, Winter"></label>
       <label class="mk-no-pack"><span data-i18n="f_era">Era</span><input id="mEra" placeholder="Armageddon"></label>
       <label class="mk-no-pack"><span data-i18n="f_evento">Evento</span><input id="mEvento" placeholder="Halloween"></label>
       <label class="mk-no-pack"><span data-i18n="f_rareza">Rareza</span><select id="mRareza"><option value="" data-i18n="f_todas">Todas</option><option value="1">1</option><option value="2">2</option><option value="3">3</option></select></label>
       <label hidden><span data-mk="max">Precio máximo</span><input id="mMax" type="number" min="1" inputmode="numeric" placeholder="Sin límite" data-mk-ph="max_ph"></label>
       <label><span data-mk="vend">Vendedor</span><input id="mVend" maxlength="40" placeholder="Usuario o ID" data-mk-ph="vend_ph"></label>
-      <label><span data-mk="orden">Ordenar por</span><select id="mOrden"><option value="barato" data-mk="o_barato">Precio más bajo</option><option value="caro" data-mk="o_caro">Precio más alto</option><option value="new" data-mk="o_new">Más recientes</option><option value="copia" data-mk="o_copia">Número de copia</option><option value="idol" data-mk="o_idol">Idol</option></select></label>
+      <label><span data-mk="orden">Ordenar por</span><select id="mOrden"><option value="barato" data-mk="o_barato">Precio más bajo</option><option value="caro" data-mk="o_caro">Precio más alto</option><option value="new" data-mk="o_new">Más recientes</option><option value="copia" class="mk-no-pack-op" data-mk="o_copia">Número de copia</option><option value="idol" class="mk-no-pack-op" data-mk="o_idol">Idol</option></select></label>
       <label class="mk-check mk-no-pack" hidden><input type="checkbox" id="mFaltan"><span data-mk="faltan">Solo las que me faltan</span></label>
       <button type="button" id="mLimpiar" data-i18n="f_limpiar">Limpiar filtros</button>
     </aside>
@@ -653,6 +655,6 @@ if (window.CSS && CSS.supports("-webkit-touch-callout", "none")) document.queryS
   } catch {}
 })();
 </script>
-<script src="js/martin.js?v=b6bbb8474c"></script>
+<script src="js/martin.js?v=f944942674"></script>
 </body>
 </html>

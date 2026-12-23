@@ -2124,8 +2124,10 @@ html.claro #mk-inv .filtros .mk-check{background:#fff;border-color:#0000001a}
 .mk-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 16px}
 .mk-tabs button{height:40px;padding:0 18px;border-radius:99px;border:1px solid var(--l18);background:var(--panel);color:var(--blanco);font:inherit;font-weight:800;cursor:pointer}
 .mk-tabs button[aria-selected="true"]{background:var(--lima);color:var(--sobre);border-color:var(--lima)}
-#mercado.mk-t-packs .mk-no-pack{display:none!important}
-#mk-inv[hidden],#mk-tienda[hidden],#mk-inv .filtros label[hidden]{display:none!important}
+#mercado.mk-t-tienda .mk-vende,#mercado.mk-t-packs .mk-no-pack,#mercado:not(.mk-t-packs) .mk-solo-pack,#mk-inv[hidden],#mk-tienda[hidden],#mk-inv .filtros label[hidden]{display:none!important}
+#mercado.mk-t-packs .filtros::after{display:none!important}
+.mk-v-c.mk-v-pk i,.mk-v-fila2.mk-v-pk>i{aspect-ratio:1;background-size:contain!important;background-color:transparent}
+@media(min-width:801px){#mercado.mk-t-packs .filtros>button{grid-row:1}}
 .mk-t-div{height:1px;margin:30px 0 6px;background:var(--l10,#ffffff1a)}
 .mk-tienda h3{margin:22px 0 12px}
 .mk-tienda .mk-sub{margin:0 0 12px}
