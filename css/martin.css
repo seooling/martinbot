@@ -242,6 +242,11 @@ html.claro .fv-filtros select{background-image:url("data:image/svg+xml,%3Csvg xm
 .rg-elegir{flex:1;min-height:0;display:flex;flex-direction:column}
 .rg-dlg .fv-pie1{grid-template-columns:auto 1fr auto}
 .rg-selb .fv-quitar{white-space:nowrap}
+.rg-dlg .fv-pie1 .paginas{flex-wrap:nowrap;gap:6px}
+.rg-dlg .fv-pie1 .paginas button{min-width:36px;height:36px;padding:0 8px;border-radius:10px}
+.rg-dlg .fv-pie1 .paginas .pag-num{height:36px;flex:none;white-space:nowrap;gap:4px;padding:0 10px 0 4px}
+.rg-dlg .fv-pie1 .paginas .pag-num input{width:44px;height:28px}
+.rg-dlg .fv-pie1 .paginas .pag-num span{white-space:nowrap}
 .rg-dlg .fv-it .fv-n{right:auto;left:11px}
 .rg-dlg .fv-it[aria-pressed="true"] i{filter:brightness(.85)}
 .rg-dlg .fv-it.rg-pack i{aspect-ratio:1;background-size:contain;background-repeat:no-repeat;background-color:transparent}
@@ -2125,9 +2130,26 @@ html.claro #mk-inv .filtros .mk-check{background:#fff;border-color:#0000001a}
 .mk-tabs button{height:40px;padding:0 18px;border-radius:99px;border:1px solid var(--l18);background:var(--panel);color:var(--blanco);font:inherit;font-weight:800;cursor:pointer}
 .mk-tabs button[aria-selected="true"]{background:var(--lima);color:var(--sobre);border-color:var(--lima)}
 #mercado.mk-t-tienda .mk-vende,#mercado.mk-t-packs .mk-no-pack,#mercado:not(.mk-t-packs) .mk-solo-pack,#mk-inv[hidden],#mk-tienda[hidden],#mk-inv .filtros label[hidden]{display:none!important}
-#mercado.mk-t-packs .filtros::after{display:none!important}
+#mercado.mk-t-packs .filtros::after,#mercado .mk-t-filtros::after{display:none!important}
+#mk-tienda .mk-t-filtros{margin-bottom:8px}
+#mk-tienda [hidden]{display:none!important}
+@media(min-width:801px){#mercado .mk-t-filtros>button{grid-row:1}}
 .mk-v-c.mk-v-pk i,.mk-v-fila2.mk-v-pk>i{aspect-ratio:1;background-size:contain!important;background-color:transparent}
 @media(min-width:801px){#mercado.mk-t-packs .filtros>button{grid-row:1}}
+/* celu: las 3 rayitas del menú bien centradas */
+#hamb svg{display:block;width:22px;height:22px;margin:auto}
+/* celu: los filtros de packs no aparecen en Cartas (y al revés) */
+#mercado:not(.mk-t-packs) .filtros .mk-solo-pack,#mercado.mk-t-packs .filtros .mk-no-pack{display:none!important}
+/* celu: "Limpiar filtros" al lado de "Ordenar por" */
+@media(max-width:800px){
+  #buscar .filtros:not(.mk-t-filtros)>button,#mercado .filtros:not(.mk-t-filtros)>button{grid-column:auto;align-self:end;height:39.5px;padding:0 10px;margin:0;display:flex;align-items:center;justify-content:center}
+  #mercado.mk-t-packs .filtros>button{grid-column:1/-1}
+  /* el interruptor "Ocultar…" va al lado del último filtro (Rareza en Index, Era en CCs) en vez de quedar solo */
+  #index .filtros>.toggle,#ccs .filtros>.toggle{grid-column:auto;align-self:end;height:39.5px;padding:0 10px;gap:6px;font-size:13px;line-height:1.15;white-space:normal}
+  #index .filtros>.toggle .pista,#ccs .filtros>.toggle .pista{transform:scale(.85);margin-right:-3px}
+}
+/* menú de la cuenta: la flechita del idioma no pisa la palabra */
+#menu-cuenta .cu-idioma select,.cu-idioma select{padding-right:38px!important;background-position:right 13px center!important}
 .mk-t-div{height:1px;margin:30px 0 6px;background:var(--l10,#ffffff1a)}
 .mk-tienda h3{margin:22px 0 12px}
 .mk-tienda .mk-sub{margin:0 0 12px}
@@ -2212,7 +2234,19 @@ body:has(#mercado.activa) .mk-carro-b{display:grid}
 .mk-v-precio[hidden]{display:none}
 .mk-v-lista{flex:1;overflow:auto;display:flex;flex-direction:column;gap:10px;padding:14px 20px}
 .mk-v-lista[hidden]{display:none}
-#mk-vender .mk-v-grid[hidden],#mk-vender .mk-v-barra[hidden]{display:none!important}
+#mk-vender .mk-v-grid[hidden],#mk-vender .mk-v-barra[hidden],#mk-vender #mk-v-pie1[hidden]{display:none!important}
+.mk-vdlg.mk-dlg-g{width:min(1000px,calc(100vw - 24px));max-height:94vh}
+.mk-vdlg .rg-filtros{grid-template-columns:repeat(6,minmax(0,1fr))}
+.mk-vdlg.v-pk .rg-filtros{grid-template-columns:repeat(4,minmax(0,1fr))}
+.mk-vdlg .fv-it.rg-pack i{background-color:var(--panel);background-size:62%;background-position:center;background-repeat:no-repeat;aspect-ratio:3/4}
+@media(max-width:700px){.mk-vdlg.v-pk .rg-filtros{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.mk-vdlg.v-pk .mk-v-solo-c,.mk-vdlg:not(.v-pk) .mk-v-solo-pk{display:none!important}
+.mk-vdlg .fv-filtros input,.mk-vdlg .fv-filtros select{width:100%;flex:none;height:40px;background-color:var(--noche)}
+.mk-vdlg .fv-filtros.mk-v-barra{display:grid;padding:10px 22px 14px}
+.mk-vdlg .fv-it:disabled{opacity:.4;cursor:not-allowed;transform:none}
+.mk-vdlg .mk-v-grid{min-height:200px}
+@media(max-width:700px){.mk-vdlg .fv-pie1{padding:6px 12px 10px}.mk-vdlg .fv-grid{padding:4px 12px 10px}.mk-vdlg .fv-filtros.mk-v-barra{padding:6px 12px 10px}.mk-vdlg .fv-pie1 .paginas{gap:4px;justify-content:space-between}.mk-vdlg .fv-pie1 .paginas button{min-width:30px;padding:0 4px}.mk-vdlg .fv-pie1 .paginas .pag-num{padding:0 6px 0 2px}.mk-vdlg .fv-pie1 .paginas .pag-num input{width:34px}.mk-vdlg .rg-selb{justify-self:stretch;width:100%}.mk-vdlg .rg-selb .fv-quitar{flex:1;min-width:0;padding:0 6px;font-size:13px}}
+@media(max-width:700px){.mk-vdlg .rg-filtros{grid-template-columns:repeat(3,minmax(0,1fr))}.mk-vdlg .fv-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .mk-v-bot button{white-space:nowrap}
 @media(max-width:700px){.mk-v-bot button{padding:0 12px;font-size:14px}}
 .mk-v-fila2{display:grid;grid-template-columns:62px minmax(0,1fr) 170px 34px;align-items:center;gap:14px;padding:10px 12px;border:1px solid var(--l13);border-radius:16px;background:color-mix(in srgb,var(--noche) 50%,var(--panel))}

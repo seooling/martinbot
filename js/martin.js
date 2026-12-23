@@ -985,7 +985,8 @@ function rgIrPaso(p) {
   campo("rg-elegir").hidden = p !== "elegir"; campo("rg-revisar").hidden = p !== "revisar"; campo("rg-listo").hidden = p !== "listo";
   campo("rg-coins-box").hidden = campo("rg-tienes").hidden = p !== "elegir";
   campo("rg-cancelar").textContent = p === "revisar" ? ntx("Volver", "Back") : ntx("Cancelar", "Cancel");
-  campo("rg-cancelar").hidden = p === "listo";
+  campo("rg-cancelar").hidden = false;
+  if (p === "listo") campo("rg-cancelar").textContent = ntx("Regalar más", "Give more");
   rgBotones();
 }
 function rgBotones() {
@@ -1065,7 +1066,7 @@ const cerrarRegalo = () => { if (!rgEnviando) rgDlg.close(); };
 campo("rg-x").addEventListener("click", cerrarRegalo);
 rgDlg.addEventListener("click", e => { if (e.target === rgDlg) cerrarRegalo(); });
 rgDlg.addEventListener("cancel", e => { if (rgEnviando) e.preventDefault(); });
-campo("rg-cancelar").addEventListener("click", () => { if (rgPaso === "revisar") { if (!rgEnviando) rgIrPaso("elegir"); } else cerrarRegalo(); });
+campo("rg-cancelar").addEventListener("click", () => { if (rgPaso === "revisar") { if (!rgEnviando) rgIrPaso("elegir"); } else if (rgPaso === "listo") { rgIrPaso("elegir"); pintarRegalo(); } else cerrarRegalo(); });
 function rgPartes() {
   const sel = [...rgSel.values()], nc = sel.filter(x => x.tipo === "c").length, np = sel.length - nc, m = rgCoins();
   const p = [];
@@ -1098,6 +1099,7 @@ async function rgEnviar() {
     else j = await apPost("/api/regalo", { para: String(rgPara.id), cartas: cartasR, packs: packsR, coins: m });
     // se saca de lo tuyo al toque (después se vuelve a pedir al bot para quedar igual)
     const fuera = new Set(cartasR);
+    for (const k of [...cartasR, ...packsR]) rgDados.set(k, Date.now());
     for (let k = inventario.length - 1; k >= 0; k--) if (inventario[k][10] && fuera.has(inventario[k][10].codigo)) inventario.splice(k, 1);
     if (window.misItems && misItems.packs) misItems.packs = misItems.packs.filter(p => !packsR.includes(p.codigo));
     DEMO.monedas = j && typeof j.coins === "number" ? j.coins : rgMonedas() - m;
@@ -1107,6 +1109,7 @@ async function rgEnviar() {
     campo("rg-listo-t").textContent = ntx("¡Regalo enviado!", "Gift sent!");
     campo("rg-listo-p").textContent = ntx(`@${rgPara.usuario} ya tiene ${rgPartes()}.`, `@${rgPara.usuario} now has ${rgPartes()}.`);
     rgEnviando = false; rgIrPaso("listo");
+    rgSel = new Map(); campo("rg-coins").value = "";
     if (!enPrueba()) setTimeout(() => { try { cargarYo(true); } catch {} }, 600);
   } catch (e) {
     rgEnviando = false; rgBotones();
@@ -3019,9 +3022,12 @@ const MK_TX = {
   titulo: ["Mercado", "Market"], sub: ["Compra cartas que otras personas pusieron en venta y paga con Cowons.", "Buy cards other people put up for sale and pay with Cowons."],
   v_t: ["¿Quieres vender tus cartas?", "Want to sell your cards?"], v_p: ["Elige cartas de tu inventario, ponles precio y publícalas.", "Pick cards from your inventory, set a price and list them."],
   v_t_pk: ["¿Quieres vender tus packs?", "Want to sell your packs?"], v_p_pk: ["Elige packs de tus ítems, ponles precio y publícalos.", "Pick packs from your items, set a price and list them."], vender_pk: ["Vender packs", "Sell packs"],
-  v_elige_pk: ["Elige los packs que quieres vender", "Pick the packs you want to sell"], v_buscar_pk: ["Buscar pack", "Search pack"],
+  v_elige_pk: ["Elige los packs que quieres vender", "Pick the packs you want to sell"],
   mias: ["Mis publicaciones", "My listings"], vender: ["Vender cartas", "Sell cards"], max: ["Precio máximo", "Max price"], max_ph: ["Sin límite", "No limit"],
   vend: ["Vendedor", "Seller"], vend_ph: ["Usuario o ID", "Username or ID"], orden: ["Ordenar por", "Sort by"],
+  t_cat: ["Categoría", "Category"], t_todo: ["Todo", "Everything"], t_buscar: ["Buscar", "Search"], t_buscar_ph: ["Summer, TWICE…", "Summer, TWICE…"], t_moneda: ["Se paga con", "Paid with"], t_cualq: ["Cualquiera", "Any"], t_normal: ["Como en la tienda", "Shop order"], t_nombre: ["Nombre", "Name"],
+  v_codigo: ["Código", "Code"], v_cat_ev: ["Pack de evento", "Event pack"], v_cat_al: ["Álbum", "Album"], v_buscar_pk: ["Nombre o código", "Name or code"],
+  v_grupos: ["Grupos", "Groups"], v_eventos: ["Eventos", "Events"], v_rareza: ["Rareza", "Rarity"], v_old: ["Más antiguas", "Oldest"], v_rz: ["Rareza", "Rarity"], v_pagina: ["Seleccionar esta página", "Select this page"], v_quitar: ["Quitar selección", "Clear selection"],
   p_cat: ["Categoría de pack", "Pack category"], p_todos: ["Todos los packs", "All packs"], p_evento: ["Packs de evento", "Event packs"], p_album: ["Álbumes", "Albums"], p_pack: ["Pack", "Pack"], p_cualq: ["Cualquier pack", "Any pack"],
   o_barato: ["Precio más bajo", "Lowest price"], o_caro: ["Precio más alto", "Highest price"], o_new: ["Más recientes", "Newest"], o_copia: ["Número de copia", "Copy number"], o_idol: ["Idol", "Idol"],
   faltan: ["Solo las que me faltan", "Only cards I'm missing"], carro: ["Carrito", "Cart"], total: ["Total", "Total"], tienes: ["Tienes", "You have"],
@@ -3273,7 +3279,7 @@ async function irPaso(n, dejarMsg) {
   mkPaso = n;
   const dos = n === 2;
   for (const id of ["mk-v-grid"]) campo(id).hidden = dos;
-  document.querySelector("#mk-vender .mk-v-barra").hidden = dos;
+  document.querySelector("#mk-vender .mk-v-barra").hidden = dos; campo("mk-v-pie1").hidden = dos;
   campo("mk-v-sel").hidden = !dos; campo("mk-v-precio").hidden = !dos; campo("mk-v-atras").hidden = !dos;
   campo("mk-vender-t").textContent = mkTx(dos ? "v_precios" : mkVPacks ? "v_elige_pk" : "v_elige");
   if (!dejarMsg) campo("mk-v-msg").textContent = "";
@@ -3285,40 +3291,74 @@ async function irPaso(n, dejarMsg) {
   pintarSelVender();
 }
 const mkCodigo = c => (c[10] && c[10].codigo) || claveInv(c) + "|" + c[4];
-function mkPuedeVender(c) { return !c[9] && !(c[10] && c[10].custom) && !(c[10] && c[10].enVenta) && !mkMiasPrueba().some(x => x.codigo === mkCodigo(c)); }
+function mkPuedeVender(c) { return !(c[10] && c[10].custom) && !(c[10] && c[10].enVenta) && !mkMiasPrueba().some(x => x.codigo === mkCodigo(c)); }
 function abrirVender(pre) {
   const en = idioma === "en";
   if (SIN_DEMO && !enPrueba() && !mkReal()) { campo("mk-cuenta").textContent = en ? "Log in with Discord to sell." : "Inicia sesión con Discord para vender."; return; }
   mkSel.clear(); mkPaso = 1;
   mkVPacks = !pre && mkTipo === "packs";
-  campo("mk-v-rareza").hidden = mkVPacks;
+  campo("mk-vender").classList.toggle("v-pk", mkVPacks); pintarVender.pag = 1;
+  campo("mk-v-pcat").value = ""; campo("mk-v-porden").value = "pack"; mkVLlenarPacks("");
+  for (const id of ["mk-v-idol", "mk-v-grupo", "mk-v-era", "mk-v-evento"]) campo(id).value = "";
+  campo("mk-v-orden").value = "new";
   document.querySelector("#mk-v-precio [data-mk='v_precio']").textContent = mkVPacks ? (idioma === "en" ? "Price for all" : "Precio para todos") : mkTx("v_precio");
-  campo("mk-v-buscar").placeholder = mkTx(mkVPacks ? "v_buscar_pk" : "v_buscar");
+  campo("mk-v-buscar").placeholder = mkTx("v_buscar_pk");
   if (pre && mkPuedeVender(pre)) mkSel.set(mkCodigo(pre), { c: pre, precio: "" });
   campo("mk-v-buscar").value = ""; campo("mk-v-rareza").value = ""; campo("mk-v-todas").value = "";
   campo("mk-v-msg").textContent = ""; campo("mk-v-msg").className = "mk-msg";
   campo("mk-vender").showModal(); irPaso(1);
 }
-function pintarVender() {
+function pintarVender(irA) {
+  if (typeof irA === "number") pintarVender.pag = irA;
   const en = idioma === "en", q = campo("mk-v-buscar").value.trim().toLowerCase(), r = campo("mk-v-rareza").value;
+  const POR = matchMedia("(max-width:700px)").matches ? 18 : 24;
+  let lista, tile;
   if (mkVPacks) {
     const enVenta = new Set(mkPacksMiosPrueba().map(x => x.codigo));
-    const lista = mkMisPacks().filter(p => !q || mkNombrePack(p.tipo).toLowerCase().includes(q) || String(p.codigo).toLowerCase().includes(q));
-    campo("mk-v-grid").innerHTML = lista.map(p => {
-      const cod = "pk:" + p.codigo, si = mkSel.has(cod), ya = enVenta.has(p.codigo), f = mkFotoPack(p.tipo);
-      return `<button type="button" class="mk-v-c mk-v-pk" data-cod="${apEsc(cod)}" aria-pressed="${si}"${ya ? ` disabled title="${en ? "Already for sale" : "Ya está en venta"}"` : ""}><i${f ? ` style="background-image:url('${f}')"` : ""}></i><b>${apEsc(mkNombrePack(p.tipo))}</b><small>${apEsc(p.codigo)}</small></button>`;
-    }).join("") || `<p class="mk-vacio" style="grid-column:1/-1">${en ? "You don't have packs to sell." : "No tienes packs para vender."}</p>`;
-    pintarSelVender();
-    return;
+    const pc = campo("mk-v-pcat").value, pp = campo("mk-v-pack").value, po = campo("mk-v-porden").value;
+    lista = mkMisPacks().filter(p => (!pc || mkCatPack(p.tipo) === pc) && (!pp || p.tipo === pp) && (!q || mkNombrePack(p.tipo).toLowerCase().includes(q) || String(p.codigo).toLowerCase().includes(q)));
+    lista.sort((a, b) => po === "new" ? (Number(b.obtenida) || 0) - (Number(a.obtenida) || 0) : po === "codigo" ? String(a.codigo).localeCompare(String(b.codigo)) : mkNombrePack(a.tipo).localeCompare(mkNombrePack(b.tipo)) || String(a.codigo).localeCompare(String(b.codigo)));
+    tile = p => {
+      const cod = "pk:" + p.codigo, ya = enVenta.has(p.codigo), f = mkFotoPack(p.tipo);
+      return `<button type="button" class="fv-it rg-pack" data-cod="${apEsc(cod)}" aria-pressed="${mkSel.has(cod)}"${ya ? ` disabled title="${en ? "Already for sale" : "Ya está en venta"}"` : ""}><i${f ? ` style="background-image:url('${f}')"` : ""}></i><span class="fv-o">✓</span><b>${apEsc(mkNombrePack(p.tipo))}</b><small>${mkTx(mkCatPack(p.tipo) === "album" ? "v_cat_al" : "v_cat_ev")} · ${apEsc(p.codigo)}</small></button>`;
+    };
+  } else {
+    const [fi, fg, fe, fv] = ["mk-v-idol", "mk-v-grupo", "mk-v-era", "mk-v-evento"].map(id => campo(id).value.trim().toLowerCase());
+    const orden = campo("mk-v-orden").value, fecha = c => Number(c[10] && c[10].obtenida) || 0;
+    const tiene = (v, f) => !f || f.split(",").map(x => x.trim()).filter(Boolean).some(x => String(v || "").toLowerCase().includes(x));
+    lista = inventario.filter(c => c[3] && (!r || c[3] == r) && tiene(c[0], fi) && tiene(c[1], fg) && tiene(c[2], fe) && tiene(c[8], fv));
+    lista.sort((x, y) => orden === "old" ? fecha(x) - fecha(y) : orden === "rareza" ? (y[3] - x[3]) || (fecha(y) - fecha(x)) : orden === "idol" ? String(x[0]).localeCompare(String(y[0])) : orden === "copia" ? (Number(x[4]) || 0) - (Number(y[4]) || 0) : fecha(y) - fecha(x));
+    tile = c => {
+      const cod = mkCodigo(c), puede = mkPuedeVender(c), u = mini(c[7]);
+      const porque = c[10] && c[10].custom ? (en ? "Customs can't be sold" : "Las customs no se venden") : (en ? "Already for sale" : "Ya está en venta");
+      return `<button type="button" class="fv-it" data-cod="${apEsc(cod)}" aria-pressed="${mkSel.has(cod)}" style="--a:${c[5]};--b:${c[6]}"${puede ? "" : ` disabled title="${porque}"`}><i${u ? ` style="background-image:url('${String(u).replace(/'/g, "%27")}')"` : ""}></i><span class="fv-n">#${apEsc(c[4])}</span><span class="fv-o">✓</span><b>${apEsc(c[0])}</b><small>${apEsc([c[1], c[8] || c[2]].filter(Boolean).join(" · "))}</small></button>`;
+    };
   }
-  const lista = inventario.filter(c => c[3] && (!r || c[3] == r) && (!q || [c[0], c[1], c[2], c[8]].some(t => String(t || "").toLowerCase().includes(q))));
-  const muestra = lista.slice(0, 150);
-  campo("mk-v-grid").innerHTML = muestra.map(c => {
-    const cod = mkCodigo(c), si = mkSel.has(cod), puede = mkPuedeVender(c);
-    return `<button type="button" class="mk-v-c" data-cod="${apEsc(cod)}" aria-pressed="${si}"${puede ? "" : ` disabled title="${c[9] ? "NFT" : c[10] && c[10].custom ? (en ? "Customs can't be sold" : "Las customs no se venden") : (en ? "Already for sale" : "Ya está en venta")}"`}><i style="background-image:url('${String(mini(c[7]) || "").replace(/'/g, "%27")}')"></i><span class="mk-v-n">#${c[4]}</span><b>${apEsc(c[0])}</b><small>${apEsc(c[8] || c[2] || "")}</small></button>`;
-  }).join("") + (lista.length > muestra.length ? `<p class="mk-vacio" style="grid-column:1/-1">${en ? `Showing ${muestra.length} of ${fmtNum(lista.length)}. Use the search to find the rest.` : `Se ven ${muestra.length} de ${fmtNum(lista.length)}. Usa el buscador para encontrar las demás.`}</p>` : "") +
-    (!lista.length ? `<p class="mk-vacio" style="grid-column:1/-1">${en ? "No cards here." : "No hay cartas acá."}</p>` : "");
+  const paginas = Math.max(1, Math.ceil(lista.length / POR));
+  pintarVender.pag = Math.min(paginas, Math.max(1, pintarVender.pag || 1));
+  const vis = lista.slice((pintarVender.pag - 1) * POR, pintarVender.pag * POR);
+  pintarVender.vis = vis.map(x => mkVPacks ? "pk:" + x.codigo : mkCodigo(x));
+  pintarVender.total = lista.length;
+  campo("mk-v-grid").innerHTML = vis.map(tile).join("") || `<p class="mk-vacio" style="grid-column:1/-1">${mkVPacks ? (en ? "You don't have packs to sell." : "No tienes packs para vender.") : inventario.length ? (en ? "No cards match those filters." : "No encontré cartas con esos filtros.") : (en ? "You don't have cards to sell." : "No tienes cartas para vender.")}</p>`;
+  campo("mk-v-grid").scrollTop = 0;
+  armarPaginas(campo("mk-v-pag"), pintarVender.pag, paginas, pintarVender);
+  mkVCuenta();
   pintarSelVender();
+}
+function mkVLlenarPacks(antes) {
+  const sel = campo("mk-v-pack"), cat = campo("mk-v-pcat").value, mios = new Set(mkMisPacks().map(p => p.tipo));
+  const l = MK_PACKS.filter(p => (!cat || p[2] === cat) && mios.has(p[0]));
+  for (const t of mios) if (!MK_PACKS.some(p => p[0] === t) && (!cat || mkCatPack(t) === cat)) l.push([t, mkNombrePack(t), mkCatPack(t)]);
+  sel.innerHTML = `<option value="">${apEsc(mkTx("p_cualq"))}</option>` + l.map(p => `<option value="${apEsc(p[0])}">${apEsc(p[1])}</option>`).join("");
+  sel.value = l.some(p => p[0] === antes) ? antes : "";
+}
+function mkVCuenta() {
+  const en = idioma === "en", n = pintarVender.total || 0, k = mkSel.size;
+  campo("mk-v-cuenta").textContent = mkVPacks ? (en ? `${fmtNum(n)} packs you can sell` : `${fmtNum(n)} packs que puedes vender`) : (en ? `${fmtNum(n)} cards you can sell` : `${fmtNum(n)} cartas que puedes vender`);
+  if (k) campo("mk-v-cuenta").textContent += en ? ` · ${k} picked` : ` · ${k} elegid${mkVPacks ? "os" : "as"}`;
+  campo("mk-v-quitar").disabled = !k;
+  const libres = [...campo("mk-v-grid").querySelectorAll(".fv-it:not(:disabled)")];
+  campo("mk-v-pagina").disabled = !libres.length || libres.every(b => mkSel.has(b.dataset.cod));
 }
 function pintarSelVender() {
   const en = idioma === "en";
@@ -3398,18 +3438,26 @@ var tiendaDatos = null;
 const TIENDA_PRUEBA = { packs: [{ id: "NORMAL", nombre: "Pack normal", img: "", precio: 1000, moneda: "coins" }, { id: "EVENTO", nombre: "Pack de evento", img: "", precio: 40, moneda: "tinkets" }],
   albumes: [["lngshot_sc", "LNGSHOT — SHOT CALLERS", "1554554727499309206"], ["ateez_ghp5", "ATEEZ — Golden Hour Part.5", "1554554735867203644"], ["twice_tif", "TWICE — THIS IS FOR", "1554554744444559360"], ["itzy_motto", "ITZY — MOTTO", "1554554746101047296"]]
     .map(([key, nombre, e]) => ({ key, nombre, img: `https://cdn.discordapp.com/emojis/${e}.webp?size=128&quality=lossless`, precio: 100, moneda: "tinkets" })) };
-async function pintarTienda() {
+async function pintarTienda(soloFiltro) {
   const en = idioma === "en";
   mkSaldo();
-  if (mkReal()) {
+  if (soloFiltro === true && tiendaDatos) {}
+  else if (mkReal()) {
     if (!tiendaDatos) { campo("mk-t-albumes").innerHTML = `<p class="mk-t-vacio">${en ? "Loading…" : "Cargando…"}</p>`; campo("mk-t-packs").innerHTML = ""; }
     try { tiendaDatos = await api("/api/tienda", true); if (typeof tiendaDatos.coins === "number") { DEMO.monedas = tiendaDatos.coins; DEMO.tickets = tiendaDatos.tinkets; mkSaldo(); } }
     catch (e) { if (!tiendaDatos) { campo("mk-t-albumes").innerHTML = `<p class="mk-t-vacio">${/404/.test(String(e && e.message)) ? (en ? "The shop isn't connected to the bot yet. Coming very soon 👀" : "La tienda todavía no está conectada con el bot. ¡Muy pronto! 👀") : (en ? "The bot didn't answer. Try again." : "El bot no respondió. Prueba de nuevo.")}</p>`; return; } }
   } else tiendaDatos = TIENDA_PRUEBA;
   const precio = x => `<span class="mk-precio"><img src="${x.moneda === "tinkets" ? ICO_TINKETS : ICO_COWONS}" alt="${x.moneda === "tinkets" ? "Tinkets" : "Cowons"}">${fmtNum(x.precio)}</span>`;
   const foto = x => `<img class="mk-t-f" onerror="this.style.visibility='hidden'" src="${apEsc(x.img || infoPack(x.id).foto || "")}" alt="" loading="lazy">`;
-  campo("mk-t-albumes").innerHTML = (tiendaDatos.albumes || []).map(x => `<div class="mk-t-c">${foto(x)}<b>${apEsc(x.nombre)}</b>${precio(x)}<button type="button" class="mk-pri" data-album="${apEsc(x.key)}">${en ? "Buy" : "Comprar"}</button></div>`).join("") || `<p class="mk-t-vacio">${en ? "No albums right now." : "No hay álbumes por ahora."}</p>`;
-  campo("mk-t-packs").innerHTML = (tiendaDatos.packs || []).map(x => `<div class="mk-t-c">${foto(x)}<b>${apEsc(x.nombre)}</b>${precio(x)}<button type="button" class="mk-pri" data-pack="${apEsc(x.id)}">${en ? "Buy" : "Comprar"}</button></div>`).join("") || `<p class="mk-t-vacio">${en ? "No packs right now." : "No hay packs por ahora."}</p>`;
+  const tc = campo("tCat").value, tq = campo("tBuscar").value.trim().toLowerCase(), tm = campo("tMoneda").value, to = campo("tOrden").value;
+  const filtra = l => { const v = (l || []).filter(x => (!tq || String(x.nombre).toLowerCase().includes(tq)) && (!tm || (x.moneda === "tinkets" ? "tinkets" : "coins") === tm));
+    if (to === "barato") v.sort((a, b) => a.precio - b.precio); else if (to === "caro") v.sort((a, b) => b.precio - a.precio); else if (to === "nombre") v.sort((a, b) => String(a.nombre).localeCompare(String(b.nombre))); return v; };
+  const verP = tc !== "albumes", verA = tc !== "packs";
+  for (const id of ["mk-t-packs-h", "mk-t-packs"]) campo(id).hidden = !verP;
+  for (const id of ["mk-t-alb-h", "mk-t-albumes"]) campo(id).hidden = !verA;
+  campo("mk-t-div").hidden = !(verP && verA);
+  campo("mk-t-albumes").innerHTML = filtra(tiendaDatos.albumes).map(x => `<div class="mk-t-c">${foto(x)}<b>${apEsc(x.nombre)}</b>${precio(x)}<button type="button" class="mk-pri" data-album="${apEsc(x.key)}">${en ? "Buy" : "Comprar"}</button></div>`).join("") || `<p class="mk-t-vacio">${en ? "No albums right now." : "No hay álbumes por ahora."}</p>`;
+  campo("mk-t-packs").innerHTML = filtra(tiendaDatos.packs).map(x => `<div class="mk-t-c">${foto(x)}<b>${apEsc(x.nombre)}</b>${precio(x)}<button type="button" class="mk-pri" data-pack="${apEsc(x.id)}">${en ? "Buy" : "Comprar"}</button></div>`).join("") || `<p class="mk-t-vacio">${en ? "No packs right now." : "No hay packs por ahora."}</p>`;
 }
 campo("mk-tienda").addEventListener("click", async e => {
   const b = e.target.closest("[data-album],[data-pack]"); if (!b || b.disabled || !tiendaDatos) return;
@@ -3440,6 +3488,8 @@ campo("mk-tienda").addEventListener("click", async e => {
 // eventos
 for (const f of [...mkF, campo("mFaltan"), campo("mPack")]) f.addEventListener("input", () => pintarMercado());
 campo("mPCat").addEventListener("input", () => { mkLlenarPacks(); pintarMercado(); });
+for (const id of ["tCat", "tBuscar", "tMoneda", "tOrden"]) campo(id).addEventListener("input", () => pintarTienda(true));
+campo("tLimpiar").addEventListener("click", () => { for (const id of ["tCat", "tBuscar", "tMoneda", "tOrden"]) campo(id).value = ""; pintarTienda(true); });
 campo("mLimpiar").addEventListener("click", () => { for (const f of mkF) f.value = f.tagName === "SELECT" ? f.options[0].value : ""; campo("mFaltan").checked = false; campo("mPCat").value = ""; campo("mPack").value = ""; mkLlenarPacks(); pintarMercado(); });
 campo("mk-mias").addEventListener("click", () => { mkSoloMias = !mkSoloMias; pintarMercado(); });
 campo("mk-vender-b").addEventListener("click", () => abrirVender());
@@ -3450,16 +3500,25 @@ campo("mk-carro-lista").addEventListener("click", e => { const b = e.target.clos
 campo("mk-publicar").addEventListener("click", () => mkPaso === 1 ? irPaso(2) : mkPublicar());
 campo("mk-v-atras").addEventListener("click", () => irPaso(1));
 campo("cartas-mk").addEventListener("click", e => { const b = e.target.closest("[data-mk-quitar-p]"); if (b) { const x = mkLista[+b.dataset.mkQuitarP]; if (x) mkQuitar(x); } });
-campo("mk-v-buscar").addEventListener("input", pintarVender);
-campo("mk-v-rareza").addEventListener("input", pintarVender);
+campo("mk-v-buscar").addEventListener("input", () => pintarVender(1));
+campo("mk-v-rareza").addEventListener("input", () => pintarVender(1));
 campo("mk-v-grid").addEventListener("click", e => {
-  const b = e.target.closest(".mk-v-c"); if (!b || b.disabled) return;
+  const b = e.target.closest(".fv-it,.mk-v-c"); if (!b || b.disabled) return;
   const cod = b.dataset.cod;
   if (mkSel.has(cod)) mkSel.delete(cod);
   else if (cod.startsWith("pk:")) { const p = mkMisPacks().find(p => "pk:" + p.codigo === cod); if (p) mkSel.set(cod, { c: { pk: p }, precio: campo("mk-v-todas").value || "" }); }
   else { const c = inventario.find(c => mkCodigo(c) === cod); if (c) mkSel.set(cod, { c, precio: campo("mk-v-todas").value || "" }); }
-  b.setAttribute("aria-pressed", mkSel.has(cod)); pintarSelVender();
+  b.setAttribute("aria-pressed", mkSel.has(cod)); mkVCuenta(); pintarSelVender();
 });
+function mkVTomar(b) {
+  const cod = b.dataset.cod; if (mkSel.has(cod)) return;
+  if (cod.startsWith("pk:")) { const p = mkMisPacks().find(p => "pk:" + p.codigo === cod); if (p) mkSel.set(cod, { c: { pk: p }, precio: "" }); }
+  else { const c = inventario.find(c => mkCodigo(c) === cod); if (c) mkSel.set(cod, { c, precio: "" }); }
+}
+campo("mk-v-pagina").addEventListener("click", () => { for (const b of campo("mk-v-grid").querySelectorAll(".fv-it:not(:disabled)")) { mkVTomar(b); b.setAttribute("aria-pressed", "true"); } mkVCuenta(); pintarSelVender(); });
+campo("mk-v-quitar").addEventListener("click", () => { mkSel.clear(); for (const b of campo("mk-v-grid").querySelectorAll(".fv-it")) b.setAttribute("aria-pressed", "false"); mkVCuenta(); pintarSelVender(); });
+for (const id of ["mk-v-idol", "mk-v-grupo", "mk-v-era", "mk-v-evento", "mk-v-orden", "mk-v-pack", "mk-v-porden"]) campo(id).addEventListener("input", () => pintarVender(1));
+campo("mk-v-pcat").addEventListener("input", () => { mkVLlenarPacks(campo("mk-v-pack").value); pintarVender(1); });
 campo("mk-v-sel").addEventListener("input", e => { const i = e.target.closest("[data-precio]"); if (i && mkSel.has(i.dataset.precio)) { mkSel.get(i.dataset.precio).precio = i.value; mkBotonPublicar(); } });
 campo("mk-v-sel").addEventListener("click", e => { const b = e.target.closest("[data-sacar]"); if (b) { mkSel.delete(b.dataset.sacar); if (!mkSel.size) return irPaso(1); pintarSelVender(); } });
 campo("mk-v-aplicar").addEventListener("click", () => { const v = campo("mk-v-todas").value; if (!(+v >= 1)) return; for (const s of mkSel.values()) s.precio = v; pintarSelVender(); });
@@ -3616,7 +3675,6 @@ function menuCel(abrirlo) {
   cajonFondo.hidden = !abrirlo;
   document.body.classList.toggle("sin-scroll", abrirlo);
   hamb.setAttribute("aria-expanded", abrirlo);
-  hamb.textContent = "☰";
   if (abrirlo) setTimeout(() => campo("cj-x").focus(), 60);
 }
 // arma el menú del costado con las mismas secciones de la barra (y la sección donde estás, abierta)
@@ -4137,10 +4195,15 @@ function refrescarAlVolver() {
 document.addEventListener("visibilitychange", refrescarAlVolver);
 addEventListener("pageshow", e => { if (e.persisted) refrescarAlVolver(); });
 addEventListener("focus", refrescarAlVolver);
+// lo que regalaste hace poco: si el bot tarda en enterarse, no vuelve a aparecer en tu inventario
+var rgDados = new Map(); // código → cuándo
 function aplicarYo(datos) {
   const s = sesionDiscord();
   inventario.length = 0;
+  for (const [k, t] of rgDados) if (Date.now() - t > 10 * 60e3) rgDados.delete(k);
+  if (datos && datos.items && Array.isArray(datos.items.packs) && rgDados.size) datos.items.packs = datos.items.packs.filter(p => !rgDados.has(p.codigo));
   for (const c of (datos && datos.cartas) || []) {
+    if (rgDados.size && rgDados.has(c.codigo)) continue;
     const [a, b] = coloresDe(c.id);
     inventario.push([c.idol, c.grupo, c.era, c.rareza, c.copia, a, b, imgApi(c.img), c.evento, c.nft, c]);
   }
@@ -4445,11 +4508,11 @@ var NFT_TXT = {
   es: { p: "Las cartas de estos idols y eventos quedan fuera de los intercambios. Se guarda en el bot, igual que /nft add.", grupo: "Grupo", idols: "Idols", modo: "Miembros", eventos: "Eventos",
     todos: "Todo el grupo", solo: "Solo los idols que escribe", limpiar: "Limpiar", agregar: "+ Agregar", ayuda: "Separa idols y eventos con comas. Un grupo a la vez.",
     tit: "Agregar a tu lista", n_idols: "idol(s)", n_grupos: "grupo(s) entero(s)", n_eventos: "evento(s)", quitar_g: "Quitar grupo", quitar_t: "Quitar todo", eventos_t: "Eventos", eras_t: "Eras", todo: "Todo el grupo", tus: "Tus NFT", buscar: "Buscar en esta lista", vacio: "Todavía no agregaste nada.", entero: "todo el grupo", evento: "evento", sacar: "Sacar",
-    falta_grupo: "Escribe un grupo o un evento.", falta_idols: "Escribe los idols o elige \"Todo el grupo\".", no_grupo: "No encontré el grupo \"{x}\".", no_hay: "No encontré: {x}.", listo: "¡Agregado!", no_guardo: "No se pudo guardar en el bot. Prueba de nuevo." },
+    falta_grupo: "Escribe un grupo o un evento.", falta_idols: "Escribe los idols o elige \"Todo el grupo\".", idol_sin_grupo: "Para marcar un idol, escribe también su grupo.", no_grupo: "No encontré el grupo \"{x}\".", no_hay: "No encontré: {x}.", listo: "¡Agregado!", no_guardo: "No se pudo guardar en el bot. Prueba de nuevo." },
   en: { p: "Cards of these idols and events are kept out of trades. Saved to the bot, same as /nft add.", grupo: "Group", idols: "Idols", modo: "Members", eventos: "Events",
     todos: "Whole group", solo: "Only the idols I typed", limpiar: "Clear", agregar: "+ Add", ayuda: "Separate idols and events with commas. One group at a time.",
     tit: "Add to your list", n_idols: "idol(s)", n_grupos: "whole group(s)", n_eventos: "event(s)", quitar_g: "Remove group", quitar_t: "Remove all", eventos_t: "Events", eras_t: "Eras", todo: "Whole group", tus: "Your NFTs", buscar: "Search this list", vacio: "You haven't added anything yet.", entero: "whole group", evento: "event", sacar: "Remove",
-    falta_grupo: "Type a group or an event.", falta_idols: "Type the idols or pick \"Whole group\".", no_grupo: "Couldn't find the group \"{x}\".", no_hay: "Not found: {x}.", listo: "Added!", no_guardo: "Couldn't save to the bot. Try again." }
+    falta_grupo: "Type a group or an event.", falta_idols: "Type the idols or pick \"Whole group\".", idol_sin_grupo: "To mark an idol, also type their group.", no_grupo: "Couldn't find the group \"{x}\".", no_hay: "Not found: {x}.", listo: "Added!", no_guardo: "Couldn't save to the bot. Try again." }
 };
 function nftT(k) { return NFT_TXT[idioma === "en" ? "en" : "es"][k]; }
 function pintarNft() {
@@ -4634,6 +4697,7 @@ campo("nft-agregar").addEventListener("click", () => {
   const escrito = campo("nft-grupo").value.trim(), idols = lista("nft-idols"), eventos = lista("nft-eventos");
   const solo = campo("nft-modo").value === "solo";
   if (!escrito && !eventos.length && !idols.length) return avisoNft(nftT("falta_grupo"), true);
+  if (idols.length && !escrito) return avisoNft(nftT("idol_sin_grupo"), true); // un idol siempre con su grupo, así no se marcan todos los que se llaman igual
   const m = gruposNft(), noEsta = [];
   let grupo = "";
   if (escrito) {

@@ -10,7 +10,7 @@ if (window.CSS && CSS.supports("-webkit-touch-callout", "none")) document.queryS
 </script>
 <title>Martin Bot</title>
 <meta name="claude:search" content="Sitio web en español del bot de Discord Martin, para coleccionar e intercambiar cartas. Tiene comandos, perfil, inventario, índice de cartas, búsqueda y membresías, con un menú de cuenta para iniciar sesión con Discord. Estilo oscuro con acentos lima y azul.">
-<link rel="stylesheet" href="css/martin.css?v=82c55751c5">
+<link rel="stylesheet" href="css/martin.css?v=549236eb2e">
 <script>
 // ¿ya iniciaste sesión? se sabe antes de dibujar la página, así no aparece un ratito como si no hubieras entrado
 (function () {
@@ -124,7 +124,7 @@ if (window.CSS && CSS.supports("-webkit-touch-callout", "none")) document.queryS
     <div id="no-emb"></div>
   </div>
 </div>
-<nav><a href="#inicio" aria-label="MARTIN"><b class="marca"><span class="marca-txt">MARTIN</span></b></a><span id="menus"></span><a class="busq" href="#buscar" data-i18n-aria="aria_busq">⌕<span class="txt-busq" data-i18n="txt_busq"> Búsqueda</span></a><span class="sep"></span><a class="entrar" id="nav-entrar" href="https://discord.com/oauth2/authorize"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M15 12H3"/></svg><span data-i18n="u_entrar_nav">Iniciar sesión</span></a><a class="yo" tabindex="0" role="button" aria-haspopup="true" aria-expanded="false" aria-controls="menu-cuenta" data-i18n-aria="aria_perfil"><i class="yo-f" aria-hidden="true"></i><i class="yo-flecha" aria-hidden="true"></i></a><a class="campana" tabindex="0" role="button" data-i18n-aria="aria_notis"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 16V10a6 6 0 0 1 12 0v6l2 2H4zM10 21h4"/></svg></a><button type="button" id="hamb" data-i18n-aria="aria_menu" aria-expanded="false">☰</button></nav>
+<nav><a href="#inicio" aria-label="MARTIN"><b class="marca"><span class="marca-txt">MARTIN</span></b></a><span id="menus"></span><a class="busq" href="#buscar" data-i18n-aria="aria_busq">⌕<span class="txt-busq" data-i18n="txt_busq"> Búsqueda</span></a><span class="sep"></span><a class="entrar" id="nav-entrar" href="https://discord.com/oauth2/authorize"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M15 12H3"/></svg><span data-i18n="u_entrar_nav">Iniciar sesión</span></a><a class="yo" tabindex="0" role="button" aria-haspopup="true" aria-expanded="false" aria-controls="menu-cuenta" data-i18n-aria="aria_perfil"><i class="yo-f" aria-hidden="true"></i><i class="yo-flecha" aria-hidden="true"></i></a><a class="campana" tabindex="0" role="button" data-i18n-aria="aria_notis"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 16V10a6 6 0 0 1 12 0v6l2 2H4zM10 21h4"/></svg></a><button type="button" id="hamb" data-i18n-aria="aria_menu" aria-expanded="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 6.5h16M4 12h16M4 17.5h16"/></svg></button></nav>
 
 <main class="vista activa" id="inicio">
   <section class="hero">
@@ -451,11 +451,19 @@ if (window.CSS && CSS.supports("-webkit-touch-callout", "none")) document.queryS
     <button type="button" role="tab" data-mkt="tienda" aria-selected="false" data-mk="t_tienda">Tienda</button>
   </div>
   <div class="mk-tienda" id="mk-tienda" hidden>
+    <aside class="filtros mk-t-filtros">
+      <h3 data-i18n="f_filtros">Filtros</h3>
+      <label><span data-mk="t_cat">Categoría</span><select id="tCat"><option value="" data-mk="t_todo">Todo</option><option value="packs" data-mk="packs_t">Packs</option><option value="albumes" data-mk="albumes">Álbumes</option></select></label>
+      <label><span data-mk="t_buscar">Buscar</span><input id="tBuscar" placeholder="Summer, TWICE…" data-mk-ph="t_buscar_ph"></label>
+      <label><span data-mk="t_moneda">Se paga con</span><select id="tMoneda"><option value="" data-mk="t_cualq">Cualquiera</option><option value="coins">Cowons</option><option value="tinkets">Tinkets</option></select></label>
+      <label><span data-mk="orden">Ordenar por</span><select id="tOrden"><option value="" data-mk="t_normal">Como en la tienda</option><option value="barato" data-mk="o_barato">Precio más bajo</option><option value="caro" data-mk="o_caro">Precio más alto</option><option value="nombre" data-mk="t_nombre">Nombre</option></select></label>
+      <button type="button" id="tLimpiar" data-i18n="f_limpiar">Limpiar filtros</button>
+    </aside>
     <p class="mk-msg" id="mk-tienda-msg" role="status"></p>
-    <h3 data-mk="packs_t">Packs</h3>
+    <h3 data-mk="packs_t" id="mk-t-packs-h">Packs</h3>
     <div class="mk-t-grid" id="mk-t-packs"></div>
-    <div class="mk-t-div" role="separator"></div>
-    <h3 data-mk="albumes">Álbumes</h3>
+    <div class="mk-t-div" id="mk-t-div" role="separator"></div>
+    <h3 data-mk="albumes" id="mk-t-alb-h">Álbumes</h3>
     <p class="mk-sub" data-mk="albumes_p" hidden>Packs de era exclusivos. Se pagan con Tinkets.</p>
     <div class="mk-t-grid" id="mk-t-albumes"></div>
   </div>
@@ -494,10 +502,22 @@ if (window.CSS && CSS.supports("-webkit-touch-callout", "none")) document.queryS
     <p class="mk-msg" id="mk-carro-msg" role="status"></p>
   </div>
 </dialog>
-<dialog id="mk-vender" class="mk-dlg mk-dlg-g" aria-labelledby="mk-vender-t">
-  <div class="mk-dlg-cab"><h3 id="mk-vender-t" data-mk="v_elige">Elige las cartas que quieres vender</h3><button type="button" class="mk-x" data-cerrar aria-label="Cerrar">✕</button></div>
-  <div class="mk-v-barra"><input id="mk-v-buscar" placeholder="Buscar idol, grupo o era" data-mk-ph="v_buscar"><select id="mk-v-rareza"><option value="" data-i18n="f_todas">Todas</option><option value="1">1</option><option value="2">2</option><option value="3">3</option></select></div>
-  <div class="mk-v-grid" id="mk-v-grid"></div>
+<dialog id="mk-vender" class="mk-dlg mk-dlg-g rg-dlg mk-vdlg" aria-labelledby="mk-vender-t">
+  <div class="fv-cab"><h2 id="mk-vender-t" data-mk="v_elige">Elige las cartas que quieres vender</h2><button type="button" class="fv-x" data-cerrar aria-label="Cerrar">✕</button></div>
+  <div class="fv-filtros rg-filtros mk-v-barra">
+    <label class="mk-v-solo-pk"><span data-mk="p_cat">Categoría de pack</span><select id="mk-v-pcat"><option value="" data-mk="p_todos">Todos los packs</option><option value="evento" data-mk="p_evento">Packs de evento</option><option value="album" data-mk="p_album">Álbumes</option></select></label>
+    <label class="mk-v-solo-pk"><span data-mk="p_pack">Pack</span><select id="mk-v-pack"><option value="" data-mk="p_cualq">Cualquier pack</option></select></label>
+    <label class="mk-v-solo-pk"><span data-mk="t_buscar">Buscar</span><input id="mk-v-buscar" maxlength="40" autocomplete="off" placeholder="Summer" data-mk-ph="v_buscar_pk"></label>
+    <label class="mk-v-solo-pk"><span data-mk="orden">Ordenar por</span><select id="mk-v-porden"><option value="pack" data-mk="p_pack">Pack</option><option value="new" data-mk="o_new">Más recientes</option></select></label>
+    <label class="mk-v-solo-c"><span>Idols</span><input id="mk-v-idol" maxlength="40" autocomplete="off" placeholder="Chaewon"></label>
+    <label class="mk-v-solo-c"><span data-mk="v_grupos">Grupos</span><input id="mk-v-grupo" maxlength="40" autocomplete="off" placeholder="LE SSERAFIM"></label>
+    <label class="mk-v-solo-c"><span>Eras</span><input id="mk-v-era" maxlength="40" autocomplete="off" placeholder="Fearless"></label>
+    <label class="mk-v-solo-c"><span data-mk="v_eventos">Eventos</span><input id="mk-v-evento" maxlength="40" autocomplete="off" placeholder="Xmas"></label>
+    <label class="mk-v-solo-c"><span data-mk="v_rareza">Rareza</span><select id="mk-v-rareza"><option value="" data-i18n="f_todas">Todas</option><option value="1">1</option><option value="2">2</option><option value="3">3</option></select></label>
+    <label class="mk-v-solo-c"><span data-mk="orden">Ordenar por</span><select id="mk-v-orden"><option value="new" data-mk="o_new">Más recientes</option><option value="old" data-mk="v_old">Más antiguas</option><option value="rareza" data-mk="v_rz">Rareza</option><option value="copia" data-mk="o_copia">Número de copia</option><option value="idol" data-mk="o_idol">Idol</option></select></label>
+  </div>
+  <div class="fv-grid mk-v-grid" id="mk-v-grid"></div>
+  <div class="fv-pie1" id="mk-v-pie1"><small id="mk-v-cuenta"></small><div class="paginas" id="mk-v-pag" role="navigation" hidden></div><div class="rg-selb"><button type="button" class="fv-quitar" id="mk-v-pagina" data-mk="v_pagina">Seleccionar esta página</button><button type="button" class="fv-quitar" id="mk-v-quitar" data-mk="v_quitar">Quitar selección</button></div></div>
   <div class="mk-v-lista" id="mk-v-sel" hidden></div>
   <div class="mk-v-pie">
     <div class="mk-v-precio" id="mk-v-precio" hidden><label><span data-mk="v_precio">Precio para todas</span><input id="mk-v-todas" type="number" min="1" inputmode="numeric" placeholder="Ej. 500"></label><button type="button" class="mk-sec" id="mk-v-aplicar" data-mk="v_aplicar">Aplicar</button></div>
@@ -655,6 +675,6 @@ if (window.CSS && CSS.supports("-webkit-touch-callout", "none")) document.queryS
   } catch {}
 })();
 </script>
-<script src="js/martin.js?v=f944942674"></script>
+<script src="js/martin.js?v=3386578dba"></script>
 </body>
 </html>
