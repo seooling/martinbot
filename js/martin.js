@@ -633,8 +633,7 @@ async function apAbrir() {
   const b = AP.b, tipo = b.dataset.tipo, en = apEn();
   const grupo = campo("ap-grupo")?.value.trim() || "", idol = campo("ap-idol")?.value.trim() || "";
   AP.ocupado = true;
-  const fotoP = infoPack(tipo).foto;
-  apCuerpo().innerHTML = (fotoP ? `<div class="ap-foto ap-tiembla" style="background-image:url('${fotoP}')"></div>` : `<div class="ap-cargando"></div>`) + `<p class="ap-p">${en ? "Opening your pack…" : "Abriendo tu pack…"}</p>`;
+  apCuerpo().innerHTML = `<div class="ap-cargando"></div><p class="ap-p">${en ? "Opening your pack…" : "Abriendo tu pack…"}</p>`;
   try {
     const r = enPrueba() ? await new Promise(ok => setTimeout(() => ok(apSimular(tipo, ELIGE_PACK[tipo] !== 0)), 700))
       : await apPost("/api/packs/abrir", { codigo: b.dataset.codigo, grupo, idol });
@@ -666,7 +665,12 @@ campo("abrir-pack").addEventListener("submit", e => { e.preventDefault(); apAbri
 campo("abrir-pack").addEventListener("click", e => {
   const d = campo("abrir-pack");
   if (e.target.closest(".ap-cerrar") || (e.target === d && !AP.token && !AP.ocupado) || e.target.closest(".ap-listo")) {
-    if (AP.token && !e.target.closest(".ap-listo") && !confirm(apEn() ? "If you close it, the pack goes back to your inventory in a few minutes. Close?" : "Si cierras, el pack vuelve a tu inventario en unos minutos. ¿Cerrar?")) return;
+    if (AP.token && !e.target.closest(".ap-listo")) {
+      if (!confirm(apEn() ? "If you close it, the pack goes back to your inventory. Close?" : "Si cierras, el pack vuelve a tu inventario. ¿Cerrar?")) return;
+      // le avisa al bot para que el pack vuelva enseguida (y puedas abrir otro)
+      if (!enPrueba() && AP.token !== "prueba") apPost("/api/packs/cancelar", { token: AP.token }).then(() => cargarYo(true)).catch(() => {});
+      clearInterval(AP.reloj); AP.token = null;
+    }
     return d.close();
   }
   if (e.target.closest(".ap-volver")) return apInicio(AP.b);
