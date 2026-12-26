@@ -574,9 +574,15 @@ function apInicio(b) {
     campo("ap-idols").innerHTML = [...new Set(catalogo.filter(c => c[1].toLowerCase() === gv).map(c => c[0]))].sort().map(n => `<option value="${apEsc(n)}">`).join("");
   });
 }
+// la cabecera de la ventana: foto del pack, nombre, lo que hay que hacer y (si hay) el reloj
+function apCab(titulo, sub, reloj) {
+  const { foto } = infoPack(AP.b?.dataset.tipo);
+  return `<header class="ap-cab"><div class="ap-mini"${foto ? ` style="background-image:url('${foto}')"` : ""}></div><div class="ap-cab-t"><h3>${apEsc(titulo)}</h3><p>${sub}</p></div>` +
+    (reloj ? `<span class="ap-reloj"><i></i><span id="ap-reloj">3:00</span></span>` : "") + `</header>`;
+}
 function apCarta(c, k) {
   const [a, b] = coloresDe(c.id || c.idol + c.era);
-  const t = crearCarta({ nombre: apEsc(c.idol), r: c.rareza, a, b, img: c.img, evento: c.evento, lineas: `<small>${apEsc(c.evento || c.era)}</small>` });
+  const t = crearCarta({ nombre: apEsc(c.idol), r: c.rareza, a, b, img: enPrueba() ? c.img : (imgApi(c.img) || c.img), evento: c.evento, lineas: `<small>${apEsc(c.evento || c.era)}</small>` });
   if (c.copia != null) t.insertAdjacentHTML("afterbegin", `<span class="copia-n">#${apEsc(c.copia)}</span>`);
   if (k != null) { t.dataset.k = k; t.tabIndex = 0; t.setAttribute("role", "button"); }
   return t;
@@ -589,7 +595,8 @@ function apError(msg) {
 function apElegir(r) {
   const en = apEn();
   AP.token = r.token; AP.elegir = r.elegir; AP.cartas = r.cartas; AP.sel = new Set(); AP.fin = Date.now() + (r.segundos || 180) * 1000;
-  apCuerpo().innerHTML = `<h3 class="ap-t">${apEsc(r.pack)}</h3><p class="ap-p"><span id="ap-cuenta"></span> · <span id="ap-reloj"></span></p><div class="ap-grilla"></div><button type="button" class="ap-boton ap-confirmar" disabled>${en ? "Keep these" : "Quedármelas"}</button>`;
+  const sub = en ? `Pick ${r.elegir} ${r.elegir === 1 ? "card" : "cards"}` : `Elige ${r.elegir} ${r.elegir === 1 ? "carta" : "cartas"}`;
+  apCuerpo().innerHTML = apCab(r.pack, sub, true) + `<div class="ap-grilla"></div><footer class="ap-pie"><span class="ap-cuenta" id="ap-cuenta"></span><span id="ap-falta" class="ap-falta"></span><button type="button" class="ap-boton ap-confirmar" disabled>${en ? "Keep these" : "Confirmar"}</button></footer>`;
   apCuerpo().querySelector(".ap-grilla").append(...r.cartas.map(apCarta));
   apMarcar();
   clearInterval(AP.reloj);
@@ -602,13 +609,16 @@ function apElegir(r) {
 function apMarcar() {
   const en = apEn(), falta = AP.elegir - AP.sel.size;
   for (const t of apCuerpo().querySelectorAll(".ap-grilla .tile")) t.classList.toggle("elegida", AP.sel.has(+t.dataset.k));
-  campo("ap-cuenta").textContent = falta ? (en ? `Pick ${falta} more` : `Elige ${falta} ${falta === 1 ? "carta" : "cartas"} más`) : (en ? "Ready!" : "¡Listo!");
+  campo("ap-cuenta").textContent = `${AP.sel.size} / ${AP.elegir}`;
+  campo("ap-falta").textContent = falta ? (en ? `${falta} more to go` : `Te ${falta === 1 ? "falta" : "faltan"} ${falta}`) : (en ? "Ready!" : "¡Listo!");
   apCuerpo().querySelector(".ap-confirmar").disabled = !!falta;
 }
 function apResultado(r) {
   const en = apEn();
   clearInterval(AP.reloj); AP.token = null; AP.ocupado = false;
-  apCuerpo().innerHTML = `<h3 class="ap-t">${en ? "You got" : "¡Conseguiste!"}</h3><div class="ap-grilla ap-res"></div><button type="button" class="ap-boton ap-listo">${en ? "Done" : "Listo"}</button>`;
+  const n = r.cartas.length;
+  apCuerpo().innerHTML = apCab(en ? "You got" : "¡Conseguiste!", apEsc(r.pack || infoPack(AP.b?.dataset.tipo).nombre + " Pack") + ` · ${n} ${en ? (n === 1 ? "card" : "cards") : (n === 1 ? "carta nueva" : "cartas nuevas")}`) +
+    `<div class="ap-grilla ap-res"></div><footer class="ap-pie"><button type="button" class="ap-boton ap-listo">${en ? "Done" : "¡Genial!"}</button></footer>`;
   apCuerpo().querySelector(".ap-grilla").append(...r.cartas.map(c => apCarta(c)));
   if (!enPrueba()) cargarYo(true); // trae tu inventario nuevo (el pack ya no está y las cartas sí)
 }
@@ -623,7 +633,8 @@ async function apAbrir() {
   const b = AP.b, tipo = b.dataset.tipo, en = apEn();
   const grupo = campo("ap-grupo")?.value.trim() || "", idol = campo("ap-idol")?.value.trim() || "";
   AP.ocupado = true;
-  apCuerpo().innerHTML = `<div class="ap-cargando"></div><p class="ap-p">${en ? "Opening your pack…" : "Abriendo tu pack…"}</p>`;
+  const fotoP = infoPack(tipo).foto;
+  apCuerpo().innerHTML = (fotoP ? `<div class="ap-foto ap-tiembla" style="background-image:url('${fotoP}')"></div>` : `<div class="ap-cargando"></div>`) + `<p class="ap-p">${en ? "Opening your pack…" : "Abriendo tu pack…"}</p>`;
   try {
     const r = enPrueba() ? await new Promise(ok => setTimeout(() => ok(apSimular(tipo, ELIGE_PACK[tipo] !== 0)), 700))
       : await apPost("/api/packs/abrir", { codigo: b.dataset.codigo, grupo, idol });

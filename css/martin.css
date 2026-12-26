@@ -2473,3 +2473,32 @@ html.claro select.sel-abierto{background-image:url("data:image/svg+xml,%3Csvg xm
 
 #cartas-inv .tile.item .pack-abrir{margin:8px 6px 0;width:calc(100% - 12px);height:38px;padding:0;border-radius:999px}
 @media(max-width:800px){#cartas-inv .tile.item .pack-abrir{margin:6px 4px 0;width:calc(100% - 8px);height:36px}}
+
+/* abrir pack: ventana nueva (cabecera con el pack, grilla de cartas y barra de abajo) */
+.abrir-pack:has(.ap-grilla){width:min(760px,94vw);padding:20px 20px 16px;text-align:left;border:1px solid var(--l18);border-radius:24px;background:linear-gradient(180deg,color-mix(in srgb,var(--lima) 7%,var(--panel)),var(--panel) 140px)}
+.abrir-pack:has(.ap-grilla) .ap-cerrar{top:18px;right:18px;width:38px;height:38px;border-radius:12px;border:1px solid var(--l18);background:var(--noche);color:var(--blanco);font-size:15px}
+.ap-cab{display:flex;align-items:center;gap:14px;padding-right:50px;margin-bottom:14px}
+.ap-mini{flex:none;width:56px;height:56px;border-radius:14px;background:var(--noche) center/80% no-repeat;box-shadow:inset 0 0 0 1px var(--l18)}
+.ap-cab-t{flex:1;min-width:0}
+.ap-cab-t h3{margin:0;font-size:19px;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ap-cab-t p{margin:3px 0 0;font-size:13px;font-weight:700;color:var(--gris)}
+.ap-reloj{flex:none;display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:999px;background:var(--noche);border:1px solid var(--l18);font-size:13px;font-weight:800;font-variant-numeric:tabular-nums}
+.ap-reloj i{width:14px;height:14px;background:var(--lima);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 7v5l3 2'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 7v5l3 2'/%3E%3C/svg%3E") center/contain no-repeat}
+.abrir-pack .ap-grilla{grid-template-columns:repeat(4,1fr);gap:12px;margin:0;max-height:min(62vh,640px);padding:4px 4px 8px}
+.abrir-pack .ap-grilla.ap-res{grid-template-columns:repeat(auto-fit,minmax(130px,175px));justify-content:center}
+.abrir-pack .ap-grilla .tile{position:relative;padding:7px;border-radius:16px;background:var(--noche);outline:0;box-shadow:inset 0 0 0 1px var(--l18);transition:box-shadow .15s,transform .15s}
+.abrir-pack .ap-grilla:not(.ap-res) .tile:hover{transform:translateY(-2px)}
+.abrir-pack .ap-grilla .tile.elegida{box-shadow:inset 0 0 0 2px var(--lima),0 0 0 3px color-mix(in srgb,var(--lima) 25%,transparent);transform:translateY(-3px)}
+.abrir-pack .ap-grilla .tile.elegida::after{content:"✓";position:absolute;top:12px;right:12px;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:var(--lima);color:var(--sobre);font-size:14px;font-weight:900;box-shadow:0 2px 8px #0006}
+.abrir-pack .ap-grilla .tile .copia-n{top:12px;left:12px;right:auto}
+.abrir-pack .ap-grilla .tile .pie{padding:8px 3px 2px}
+.ap-pie{display:flex;align-items:center;gap:12px;margin-top:12px;padding-top:14px;border-top:1px solid var(--l18)}
+.ap-cuenta{padding:7px 12px;border-radius:10px;background:var(--noche);border:1px solid var(--l18);font-size:13px;font-weight:800;font-variant-numeric:tabular-nums}
+.ap-falta{flex:1;font-size:13px;font-weight:700;color:var(--gris)}
+.ap-pie .ap-boton{width:auto;margin:0 0 0 auto;padding:11px 26px}
+.ap-res + .ap-pie .ap-boton{flex:1}
+.ap-tiembla{animation:apTiembla .55s ease-in-out infinite}
+@keyframes apTiembla{0%,100%{transform:rotate(0)}20%{transform:rotate(-6deg) scale(1.03)}40%{transform:rotate(5deg)}60%{transform:rotate(-3deg) scale(1.02)}80%{transform:rotate(2deg)}}
+@media(max-width:800px){.abrir-pack .ap-grilla:not(.ap-res){grid-template-columns:repeat(3,1fr)}}
+@media(max-width:520px){.abrir-pack:has(.ap-grilla){padding:16px 12px 12px}.abrir-pack .ap-grilla{gap:8px;max-height:58vh}.abrir-pack .ap-grilla .tile{padding:5px;border-radius:13px}.abrir-pack .ap-grilla .tile .pie{font-size:12px}.ap-cab{gap:10px;padding-right:44px}.ap-mini{width:46px;height:46px}.ap-cab-t h3{font-size:16px}.ap-reloj{padding:6px 9px}.abrir-pack:has(.ap-grilla) .ap-cerrar{top:14px;right:12px;width:34px;height:34px}.ap-pie .ap-boton{padding:11px 18px}.abrir-pack .ap-grilla.ap-res{grid-template-columns:repeat(auto-fit,minmax(100px,1fr))}}
+@media(prefers-reduced-motion:reduce){.ap-tiembla{animation:none}}
