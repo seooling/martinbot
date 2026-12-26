@@ -22,7 +22,7 @@ const TEXTOS = {
   p_since:["Empezó a jugar el 1 de enero de 2026","Started playing on January 1, 2026"], p_seguir:["Seguir","Follow"], p_siguiendo:["Siguiendo ✓","Following ✓"],
   p_seguidores:["Seguidores","Followers"], p_sigs:["Siguiendo","Following"], p_amigos:["Amigos","Friends"],
   p_fav:["Carta favorita","Favorite card"], p_fav_txt:["Todavía no eligió ninguna.","No card chosen yet."], p_sobre:["Sobre mí","About me"], p_sobre_txt:["Escribe algo aquí ✿","Write something here ✿"], p_ultimas:["Últimas cartas","Latest cards"],
-  i_title:["Inventario de usuario","usuario's inventory"], f_tipo:["Tipo","Type"], t_cartas:["Cartas","Cards"], t_items:["Items","Items"], t_customs:["Customs","Customs"], t_pack:["Pack","Pack"], t_sin_items:["No tienes items todavía.","You don't have any items yet."], f_filtros:["Filtros","Filters"], f_idol:["Idol","Idol"], f_grupo:["Grupo","Group"], f_era:["Era","Era"], f_evento:["Evento","Event"], f_rareza:["Rareza","Rarity"],
+  i_title:["Inventario de usuario","usuario's inventory"], f_tipo:["Tipo","Type"], t_cartas:["Cartas","Cards"], t_items:["Items","Items"], t_customs:["Customs","Customs"], t_pack:["Pack","Pack"], fp_buscar:["Buscar pack","Search pack"], fp_cat:["Categoría","Category"], fp_todo:["Todo","All"], fp_packs:["Packs","Packs"], fp_alb:["Álbumes","Albums"], fp_otros:["Otros items","Other items"], fp_nombre:["Nombre","Name"], fp_mas:["Más cantidad","Most owned"], fp_menos:["Menos cantidad","Least owned"], t_sin_items:["No tienes items todavía.","You don't have any items yet."], f_filtros:["Filtros","Filters"], f_idol:["Idol","Idol"], f_grupo:["Grupo","Group"], f_era:["Era","Era"], f_evento:["Evento","Event"], f_rareza:["Rareza","Rarity"],
   f_copia:["Número de copia","Copy number"], f_orden:["Ordenar","Sort by"], f_todas:["Todas","All"], f_cualquiera:["Cualquiera","Any"],
   o_new:["Más recientes","Newest"], o_old:["Más antiguas","Oldest"], o_rareza:["Rareza","Rarity"], o_copia:["Número de copia","Copy number"], o_elegir:["Elige un orden","Choose an order"], o_idol:["Idol","Idol"],
   f_limpiar:["Limpiar filtros","Clear filters"], f_ocultar:["Ocultar completadas","Hide completed"], f_ocultar_t:["Mostrar solo las cartas que te faltan","Show only the cards you are missing"],
@@ -33,7 +33,7 @@ const TEXTOS = {
   a_mes:["al mes","per month"], a_sumarme:["Sumarme","Join"], a_regalar_aria:["Regalar esta membresía","Gift this membership"], a_miembro:["miembro","member"], a_miembros:["miembros","members"],
   a_av_sumar:["Sumarte a {n}: todavía no está activo ✿","Join {n}: not active yet ✿"], a_av_regalo:["Regalar {n}: todavía no está activo ✿","Gift {n}: not active yet ✿"],
   s_title:["Búsqueda","Search"], s_ph:["Busca una carta, idol, grupo, era o evento…","Search a card, idol, group, era or event…"], s_aria:["Buscar cartas","Search cards"], s_copia:["Copia #","Copy #"], s_orden:["Ordenar por","Sort by"], o_era:["Era","Era"], o_grupo:["Grupo","Group"], s_copia_ph:["Cualquier copia","Any copy"], s_dueno:["Dueño: {u}","Owner: {u}"],
-  nt_title:["Notificaciones","Notifications"], n1:["te compró una carta","bought a card from you"], n1t:["hace 5 minutos","5 minutes ago"], n2:["te propuso un intercambio","proposed a trade"], n2t:["hace 1 hora","1 hour ago"], n3:["empezó a seguirte","started following you"], n3t:["hace 3 horas","3 hours ago"], nt_nota:["Son de ejemplo ✿","These are examples ✿"],
+  nt_title:["Notificaciones","Notifications"], nt_f_todo:["Todas","All"], nt_f_venta:["Ventas","Sales"], nt_f_regalo:["Regalos","Gifts"], nt_f_sigue:["Seguidores","Followers"], n1:["te compró una carta","bought a card from you"], n1t:["hace 5 minutos","5 minutes ago"], n2:["te propuso un intercambio","proposed a trade"], n2t:["hace 1 hora","1 hour ago"], n3:["empezó a seguirte","started following you"], n3t:["hace 3 horas","3 hours ago"], nt_nota:["Son de ejemplo ✿","These are examples ✿"],
   ac_title:["ACCIONES","ACTIONS"], ac_aria:["Acciones","Actions"], ac_hint:["Toca uno para copiar el comando.","Tap one to copy the command."], ac_ok:["Copiado: {c}. Pégalo en Discord.","Copied: {c}. Paste it in Discord."], ac_no:["Escribe {c} en Discord.","Type {c} in Discord."],
   d_title:["Detalles de la carta","Card details"], d_prev:["Carta anterior","Previous card"], d_next:["Carta siguiente","Next card"], d_cerrar:["Cerrar","Close"],
   d_transferir:["Transferir","Transfer"], d_vender:["Vender","Sell"], d_reembolsar:["Reembolsar","Refund"], d_ver:["Ver detalles de {n}","View details of {n}"], d_rareza_aria:["Rareza {r}","Rarity {r}"],
@@ -477,12 +477,18 @@ const INFO_PACK = {
   worldcup: ["World Cup", ""], summer: ["Summer", "summer"], halloween: ["Halloween", "halloween"],
   seasongreetings: ["Season Greetings", "seasongreetings"], xmas: ["Xmas", ""]
 };
+// las fotos de los álbumes en buena calidad (las hizo Rome)
+const FOTOS_ALBUM = Object.fromEntries(["lngshot_sc","adp_adp","p1h_unique","team_wof","stayc_2love","kard_re","ateez_ghp5","itzy_motto","twice_tif","rv_queendom","enhypen_tsv","seventeen_fml","txt_bluehour","nct127_2baddies","bts_arirang","h2h_lemontang","katseye_wild","lesserafim_hot","aespa_lemonade","ive_wave"].map(k => [k, "img/album_" + k + ".webp"]));
+const NOMBRES_ALBUM = { lngshot_sc: "LNGSHOT — SHOT CALLERS", team_wof: "&TEAM — We On Fire", p1h_unique: "P1Harmony — UNIQUE", ateez_ghp5: "ATEEZ — Golden Hour Part.5", adp_adp: "ALLDAY PROJECT", kard_re: "KARD — RE:", stayc_2love: "STAYC — 2:LOVE", rv_queendom: "Red Velvet — Queendom", twice_tif: "TWICE — THIS IS FOR", itzy_motto: "ITZY — MOTTO", enhypen_tsv: "ENHYPEN — THE SIN : VANISH", seventeen_fml: "SEVENTEEN — FML", txt_bluehour: "TXT — Blue Hour", nct127_2baddies: "NCT 127 — 2 Baddies", bts_arirang: "BTS — ARIRANG", h2h_lemontang: "Hearts2Hearts — Lemon Tang", katseye_wild: "KATSEYE — WILD", lesserafim_hot: "LE SSERAFIM — HOT", aespa_lemonade: "aespa — LEMONADE", ive_wave: "IVE — WAVE" };
+const COLOR_ALBUM = {"adp_adp":"hsl(28 25% 55%)","aespa_lemonade":"hsl(71 85% 55%)","ateez_ghp5":"hsl(317 85% 55%)","bts_arirang":"hsl(224 25% 55%)","enhypen_tsv":"hsl(205 25% 55%)","h2h_lemontang":"hsl(203 77% 55%)","itzy_motto":"hsl(190 20% 62%)","ive_wave":"hsl(351 85% 55%)","kard_re":"hsl(240 15% 62%)","katseye_wild":"hsl(330 45% 65%)","lesserafim_hot":"hsl(30 54% 55%)","lngshot_sc":"hsl(351 85% 55%)","nct127_2baddies":"hsl(213 70% 50%)","p1h_unique":"hsl(181 85% 45%)","rv_queendom":"hsl(197 29% 55%)","seventeen_fml":"hsl(0 0% 62%)","stayc_2love":"hsl(199 38% 55%)","team_wof":"hsl(36 35% 50%)","twice_tif":"hsl(350 55% 62%)","txt_bluehour":"hsl(214 51% 65%)"};
+const esAlbumTipo = t => !!fotoAlbum(t) || /album$/i.test(String((packsVistos()[t] || {}).nombre || ""));
+const fotoAlbum = k => FOTOS_ALBUM[String(k || "")] || FOTOS_ALBUM[String(k || "").toLowerCase()] || "";
 function infoPack(tipo) {
   const k = String(tipo || "");
   const conocido = INFO_PACK[k] || INFO_PACK[k.toLowerCase()];
   const [nombre, foto, pide] = conocido || [k.replace(/_/g, " "), k.toLowerCase().replace(/[^a-z0-9]/g, "")];
   const v = packsVistos()[k] || {}; // los álbumes y packs nuevos: nombre y foto (el emoji del bot) que mandó el bot
-  return { nombre: conocido ? nombre : v.nombre || nombre, foto: FOTOS_PACK[foto] || v.img || "", pide: pide || "" };
+  return { nombre: conocido ? nombre : v.nombre || NOMBRES_ALBUM[k] || nombre, foto: FOTOS_PACK[foto] || fotoAlbum(k) || v.img || "", pide: pide || "" };
 }
 // nombre y foto de cada tipo de pack o álbum que ya vimos (del inventario o de la tienda), guardados en el navegador
 function packsVistos() {
@@ -504,15 +510,20 @@ function pintarItems() {
   // un casillero por cada tipo de pack, con cuántos tienes
   const cuenta = new Map();
   for (const p of misItems.packs) { const k = infoPack(p.tipo).nombre; const x = cuenta.get(k) || { tipo: p.tipo, n: 0 }; x.n++; cuenta.set(k, x); }
-  const tiles = [...cuenta].sort((x, y) => x[0].localeCompare(y[0])).map(([nombre, { tipo, n }]) => {
+  const pq = campo("fPackQ").value.trim().toLowerCase(), pc = campo("fPackCat").value, po = campo("fPackOrden").value;
+  const pasa = (nombre, tipo) => (!pq || (nombre + " " + tipo).toLowerCase().replace(/_/g, " ").includes(pq));
+  const lista = [...cuenta].filter(([nombre, { tipo }]) => pasa(nombre, tipo) && (pc !== "otros") && (!pc || (pc === "albumes") === esAlbumTipo(tipo)));
+  lista.sort((x, y) => po === "mas" ? y[1].n - x[1].n || x[0].localeCompare(y[0]) : po === "menos" ? x[1].n - y[1].n || x[0].localeCompare(y[0]) : x[0].localeCompare(y[0]));
+  const tiles = lista.map(([nombre, { tipo, n }]) => {
     const { foto } = infoPack(tipo);
     const [a, b] = coloresDe("item-" + tipo);
-    const t = crearCarta({ nombre, r: 0, a, b, img: foto, lineas: `<small>Pack</small><span class="pack-n">×${n}</span>` });
+    const t = crearCarta({ nombre, r: 0, a, b, img: foto, lineas: `<small>${esAlbumTipo(tipo) ? (en ? "Album" : "Álbum") : "Pack"}</small><span class="pack-n">×${n}</span>` });
     t.classList.add("item");
     if (!foto) t.querySelector(".carta").insertAdjacentHTML("beforeend", `<span class="item-nombre">${nombre}</span>`);
     return t;
   });
   for (const o of misItems.otros) {
+    if ((pc && pc !== "otros") || !pasa(String(o), "")) continue;
     const [a, b] = coloresDe("item-" + o);
     const t = crearCarta({ nombre: o, r: 0, a, b, img: "", lineas: `<small>Item</small>` });
     t.classList.add("item");
@@ -520,7 +531,8 @@ function pintarItems() {
     tiles.push(t);
   }
   campo("cartas-inv").replaceChildren(...tiles);
-  if (!tiles.length) campo("cartas-inv").textContent = tr("t_sin_items");
+  const total = misItems.packs.length + misItems.otros.length;
+  if (!tiles.length) campo("cartas-inv").textContent = total && (pq || pc) ? tr("sin_res") : tr("t_sin_items");
   campo("pag-inv").hidden = true;
   campo("cuenta").textContent = misItems.packs.length + misItems.otros.length + " items";
 }
@@ -707,8 +719,9 @@ function deslizarPaginas(caja, pag, actual) {
   }, { passive: true });
 }
 deslizarPaginas(campo("cartas-inv"), campo("pag-inv"), () => pintar.pag);
+for (const id of ["fPackQ", "fPackCat", "fPackOrden"]) campo(id).addEventListener("input", () => { clearTimeout(pintar.t); pintar.t = setTimeout(pintarItems, id === "fPackQ" ? 120 : 0); });
 campo("limpiar").addEventListener("click", () => {
-  for (const f of filtros) f.value = f.tagName === "SELECT" ? f.options[0].value : "";
+  for (const f of [...filtros, campo("fPackQ"), campo("fPackCat"), campo("fPackOrden")]) f.value = f.tagName === "SELECT" ? f.options[0].value : "";
   pintar();
 });
 pintar();
@@ -1337,10 +1350,15 @@ function guardarNota(t, cancion, color) {
   const c = cancion ? { id: cancion.id, n: cancion.n || "", a: cancion.a || "", t: cancion.t || "" } : null;
   color = color || "";
   perfilYo.web = { ...(perfilYo.web || {}), nota: t, cancion: c, notaColor: color };
+  notaLocal = { web: { nota: t, cancion: c, notaColor: color }, hasta: Date.now() + 3 * 60e3 };
+  // la copia guardada en este navegador también se actualiza, así al volver a entrar no aparece la vieja
+  try { const s0 = sesionDiscord(); if (s0 && ultimoYo && ultimoYo.id === s0.id) { ultimoYo.datos.web = { ...(ultimoYo.datos.web || {}), ...notaLocal.web }; ultimoYo.texto = JSON.stringify(ultimoYo.datos); guardarGrande("yo_" + s0.id, ultimoYo.texto); } } catch {}
   pintarRecientes();
   const s = sesionDiscord();
   if (enPrueba()) { try { localStorage.setItem("perfil_nota_prueba", t); localStorage.setItem("perfil_cancion_prueba", c ? JSON.stringify(c) : ""); localStorage.setItem("perfil_notacolor_prueba", color); } catch {} return; }
-  if (s && s.tok) apPost("/api/perfil", { nota: t, cancion: c, notaColor: color }).catch(e => { console.warn("API /api/perfil:", e); campo("perfil-msg").textContent = pt("no_guardo"); });
+  if (s && s.tok) apPost("/api/perfil", { nota: t, cancion: c, notaColor: color })
+    .then(() => { if (notaLocal) notaLocal.hasta = Date.now() + 60e3; })
+    .catch(e => { console.warn("API /api/perfil:", e); notaLocal = null; campo("perfil-msg").textContent = pt("no_guardo"); });
 }
 // SEGUIDORES Y SEGUIDOS: tocando los números se abre la lista (como en IG)
 let sgDe = null, sgTipo = "seguidores", sgGente = [], sgPedido = 0;
@@ -1542,13 +1560,13 @@ let colorElegido = "";
 var fotoArchivo = null; // el GIF elegido (se manda recién al guardar)
 var fotoNueva; // undefined: sin cambios; "": volver a la de Discord; "data:…": la foto nueva
 function fondoFotoEditando(s) {
-  if (fotoNueva === undefined) return avatarDiscord(s);
+  if (fotoNueva === undefined) return avatarDiscord(s, false, true);
   return fotoNueva ? `url("${fotoNueva}"), linear-gradient(140deg,var(--lima),var(--azul))` : avatarDiscord(s, true);
 }
 // tu foto en el perfil: mientras editas se ve la nueva; en modo prueba (sin Discord) la que subiste o el degradé
 function fondoMio() {
   const s = sesionDiscord(), editando = !campo("perfil-edit").hidden;
-  if (s) return editando ? fondoFotoEditando(s) : avatarDiscord(s);
+  if (s) return editando ? fondoFotoEditando(s) : avatarDiscord(s, false, true);
   const u = editando && fotoNueva !== undefined ? fotoNueva : enPrueba() ? miFotoPropia() : "";
   return u ? `url("${u}"), linear-gradient(140deg,var(--lima),var(--azul))` : "";
 }
@@ -2839,7 +2857,9 @@ function iconoDueno(nombre, foto, id) {
   if (yo && id && String(id) === String(yo.id) && !enPrueba()) { const m = miFotoPropia(); if (m) return `<i style="--c:${colorDe(nombre)};background:url('${m}') center/cover, url('${fotoDiscordDe(yo)}') center/cover, var(--c);color:transparent" aria-hidden="true">${(nombre || "?")[0].toUpperCase()}</i>`; }
   foto = fotoHD(foto);
   // con id: primero la foto que la persona se puso en su perfil de la página; si no tiene, la de Discord abajo
-  const propia = id && /^\d{15,21}$/.test(String(id)) && !enPrueba() ? `url('${API}/api/foto/${id}?v=${Math.floor(Date.now() / 36e5)}') center/cover, ` : "";
+  if (foto) anotarFoto(foto);
+  const conocida = id && fotosVistas.get(String(id));
+  const propia = id && /^\d{15,21}$/.test(String(id)) && !enPrueba() ? `url('${fotoChica(conocida || `${API}/api/foto/${id}?v=${Math.floor(Date.now() / 36e5)}`)}') center/cover, ` : "";
   const disc = foto && /^https:\/\/cdn\.discordapp\.com\//.test(foto) ? `url('${foto}') center/cover, ` : "";
   const f = propia || disc ? `;background:${propia}${disc}var(--c);color:transparent` : "";
   return `<i style="--c:${colorDe(nombre)}${f}" aria-hidden="true">${(nombre || "?")[0].toUpperCase()}</i>`;
@@ -3189,17 +3209,20 @@ function mostrarMk(r) {
     if (x.pack) { // un pack que vende alguien: su foto, el nombre, el precio y quién lo vende
       const t = document.createElement("div");
       t.className = "mk-pack" + (x.mia ? " mk-mia" : "");
-      t.innerHTML = `<button type="button" class="mk-mas${carro.has(x.codigo) ? " en" : ""}" data-mk-k="${k}" aria-label="${en ? "Add to cart" : "Agregar al carrito"}"${x.mia ? " hidden" : ""}>${carro.has(x.codigo) ? MK_ICO_OK : MK_ICO_MAS}</button>` +
-        `<img class="mk-t-f" onerror="this.style.visibility='hidden'" src="${apEsc(x.img || "")}" alt="" loading="lazy"><b>${apEsc(x.nombre)}</b>${mkCoin(x.precio)}` +
+      const alb = esAlbumTipo(x.tipo), partes = String(x.nombre || "").replace(/\s+Album$/i, "").split(/\s+[—–-]\s+/);
+      t.className += alb && fotoAlbum(x.tipo) ? " tc-alb" : "";
+      t.style.setProperty("--tc", COLOR_ALBUM[x.tipo] || coloresDe("item-" + x.tipo)[0]);
+      t.innerHTML = `<div class="tc-foto"><img class="mk-t-f" onerror="this.style.visibility='hidden'" src="${apEsc(fotoAlbum(x.tipo) || x.img || "")}" alt="" loading="lazy"></div>` +
+        `<div class="tc-info"><small>${apEsc(partes.length > 1 ? partes[0] : (alb ? (en ? "Album" : "Álbum") : "Pack"))}</small><b>${apEsc(partes.length > 1 ? partes.slice(1).join(" — ") : x.nombre)}</b></div>` +
+        `<div class="mk-pf">${mkCoin(x.precio)}<span class="mk-cp">${apEsc(x.codigo)}</span><button type="button" class="mk-mas${carro.has(x.codigo) ? " en" : ""}" data-mk-k="${k}" aria-label="${en ? "Add to cart" : "Agregar al carrito"}"${x.mia ? " hidden" : ""}>${carro.has(x.codigo) ? MK_ICO_OK : MK_ICO_MAS}</button></div>` +
         (x.mia ? `<button type="button" class="mk-sec" data-mk-quitar-p="${k}" style="height:34px">${en ? "Remove" : "Quitar"}</button>` : `<span class="dueno" role="link" tabindex="0" data-quien="${apEsc(x.vendedorId || "")}">${iconoDueno(x.vendedor, x.vendedorAvatar)}<span>${apEsc(x.vendedor)}</span></span>`) +
-        `<small style="color:var(--gris2)">${apEsc(x.codigo)}</small>`;
+        "";
       return t;
     }
     const t = crearCarta({ nombre: x.idol, r: x.rareza, a: x.a, b: x.b, img: x.img, evento: x.evento, ref: "mk:" + k,
-      lineas: `<small>${apEsc(x.evento || x.era || "")}</small>${mkCoin(x.precio)}` + (x.mia ? `<span class="mk-tuya">${en ? "Your listing" : "Tu publicación"}</span>`
+      lineas: `<small>${apEsc(x.evento || x.era || "")}</small><div class="mk-pf">${mkCoin(x.precio)}<span class="mk-cp">#${x.copia}</span>${x.mia ? "" : `<button type="button" class="mk-mas${carro.has(x.codigo) ? " en" : ""}" data-mk-k="${k}" aria-label="${carro.has(x.codigo) ? (en ? "Remove from cart" : "Quitar del carrito") : (en ? "Add to cart" : "Agregar al carrito")}">${carro.has(x.codigo) ? MK_ICO_OK : MK_ICO_MAS}</button>`}</div>` + (x.mia ? `<span class="mk-tuya">${en ? "Your listing" : "Tu publicación"}</span>`
         : `<span class="dueno" role="link" tabindex="0" data-quien="${apEsc(x.vendedorId || (enPrueba() ? x.vendedor : ""))}" title="${apEsc(x.vendedor)}">${iconoDueno(x.vendedor, x.vendedorAvatar)}<span>${apEsc(x.vendedor)}</span></span>`) });
     t.classList.toggle("mk-mia", !!x.mia);
-    t.insertAdjacentHTML("afterbegin", `<span class="copia-n">#${x.copia}</span><button type="button" class="mk-mas${carro.has(x.codigo) ? " en" : ""}" data-mk-k="${k}" aria-label="${carro.has(x.codigo) ? (en ? "Remove from cart" : "Quitar del carrito") : (en ? "Add to cart" : "Agregar al carrito")}">${carro.has(x.codigo) ? MK_ICO_OK : MK_ICO_MAS}</button>`);
     t.setAttribute("aria-label", `${x.idol}, #${x.copia}, ${fmtNum(x.precio)} Cowons`);
     return t;
   }));
@@ -3471,17 +3494,41 @@ var tiendaDatos = null;
 const TIENDA_PRUEBA = { packs: [{ id: "NORMAL", nombre: "Pack normal", img: "", precio: 1000, moneda: "coins" }, { id: "EVENTO", nombre: "Pack de evento", img: "", precio: 40, moneda: "tinkets" }],
   albumes: [["lngshot_sc", "LNGSHOT — SHOT CALLERS", "1554554727499309206"], ["ateez_ghp5", "ATEEZ — Golden Hour Part.5", "1554554735867203644"], ["twice_tif", "TWICE — THIS IS FOR", "1554554744444559360"], ["itzy_motto", "ITZY — MOTTO", "1554554746101047296"]]
     .map(([key, nombre, e]) => ({ key, nombre, img: `https://cdn.discordapp.com/emojis/${e}.webp?size=128&quality=lossless`, precio: 100, moneda: "tinkets" })) };
+// la tienda se guarda en el navegador: al entrar se muestra al toque y después se actualiza sola
+function tiendaGuardada() { try { const t = JSON.parse(localStorage.getItem("tienda_cache") || "null"); return t && Array.isArray(t.albumes) ? t : null; } catch { return null; } }
+function cargarTienda() {
+  if (cargarTienda.p) return cargarTienda.p;
+  cargarTienda.p = api("/api/tienda", true).then(t => {
+    try { anotarPacks(t.albumes); } catch {}
+    try { localStorage.setItem("tienda_cache", JSON.stringify({ packs: t.packs, albumes: t.albumes })); } catch {}
+    if (typeof t.coins === "number") { DEMO.monedas = t.coins; DEMO.tickets = t.tinkets; try { mkSaldo(); } catch {} }
+    return t;
+  }).finally(() => { setTimeout(() => { cargarTienda.p = null; }, 20000); });
+  return cargarTienda.p;
+}
+// se pide la tienda apenas entras al mercado (o un ratito después de abrir la página), así ya está lista
+function precargarTienda() { if (mkReal() && !cargarTienda.p && !precargarTienda.ya) { precargarTienda.ya = true; cargarTienda().then(t => { tiendaDatos = t; }).catch(() => {}); } }
+setTimeout(() => { try { if (location.hash === "#mercado") precargarTienda(); } catch {} }, 600);
+addEventListener("hashchange", () => { try { if (location.hash === "#mercado") precargarTienda(); } catch {} });
 async function pintarTienda(soloFiltro) {
   const en = idioma === "en";
   mkSaldo();
   if (soloFiltro === true && tiendaDatos) {}
   else if (mkReal()) {
-    if (!tiendaDatos) { campo("mk-t-albumes").innerHTML = `<p class="mk-t-vacio">${en ? "Loading…" : "Cargando…"}</p>`; campo("mk-t-packs").innerHTML = ""; }
-    try { tiendaDatos = await api("/api/tienda", true); try { anotarPacks(tiendaDatos.albumes); } catch {} if (typeof tiendaDatos.coins === "number") { DEMO.monedas = tiendaDatos.coins; DEMO.tickets = tiendaDatos.tinkets; mkSaldo(); } }
+    if (!tiendaDatos) tiendaDatos = tiendaGuardada();
+    if (tiendaDatos) { const antes = JSON.stringify([tiendaDatos.packs, tiendaDatos.albumes]); cargarTienda().then(t => { tiendaDatos = t; if (JSON.stringify([t.packs, t.albumes]) !== antes && !campo("mk-tienda").hidden) pintarTienda(true); }).catch(() => {}); }
+    else try { campo("mk-t-albumes").innerHTML = `<p class="mk-t-vacio">${en ? "Loading…" : "Cargando…"}</p>`; campo("mk-t-packs").innerHTML = ""; tiendaDatos = await cargarTienda(); }
     catch (e) { if (!tiendaDatos) { campo("mk-t-albumes").innerHTML = `<p class="mk-t-vacio">${/404/.test(String(e && e.message)) ? (en ? "The shop isn't connected to the bot yet. Coming very soon 👀" : "La tienda todavía no está conectada con el bot. ¡Muy pronto! 👀") : (en ? "The bot didn't answer. Try again." : "El bot no respondió. Prueba de nuevo.")}</p>`; return; } }
   } else tiendaDatos = TIENDA_PRUEBA;
   const precio = x => `<span class="mk-precio"><img src="${x.moneda === "tinkets" ? ICO_TINKETS : ICO_COWONS}" alt="${x.moneda === "tinkets" ? "Tinkets" : "Cowons"}">${fmtNum(x.precio)}</span>`;
-  const foto = x => `<img class="mk-t-f" onerror="this.style.visibility='hidden'" src="${apEsc(x.img || infoPack(x.id).foto || "")}" alt="" loading="lazy">`;
+  const foto = x => `<img class="mk-t-f" onerror="this.style.visibility='hidden'" src="${apEsc(fotoAlbum(x.key) || fotoAlbum(x.tipo) || x.img || infoPack(x.id).foto || "")}" alt="" decoding="async">`;
+  // cada producto: la foto sobre un fondo del color del álbum, el grupo arriba del nombre, y abajo el precio con el botón
+  const tarjeta = (x, esAlb) => {
+    const k = esAlb ? x.key : x.id, partes = String(x.nombre || "").split(/\s+[—–-]\s+/);
+    const grupo = partes.length > 1 ? partes[0] : (esAlb ? (en ? "Album" : "Álbum") : "Pack"), titulo = partes.length > 1 ? partes.slice(1).join(" — ") : x.nombre;
+    const c = (esAlb && COLOR_ALBUM[k]) || coloresDe("item-" + k)[0];
+    return `<div class="mk-t-c${esAlb && fotoAlbum(k) ? " tc-alb" : ""}" style="--tc:${c}"><div class="tc-foto">${foto(x)}</div><div class="tc-info"><small>${apEsc(grupo)}</small><b>${apEsc(titulo)}</b></div><div class="tc-pie">${precio(x)}<button type="button" class="mk-pri" data-${esAlb ? "album" : "pack"}="${apEsc(k)}">${en ? "Buy" : "Comprar"}</button></div></div>`;
+  };
   const tc = campo("tCat").value, tq = campo("tBuscar").value.trim().toLowerCase(), tm = campo("tMoneda").value, to = campo("tOrden").value;
   const filtra = l => { const v = (l || []).filter(x => (!tq || String(x.nombre).toLowerCase().includes(tq)) && (!tm || (x.moneda === "tinkets" ? "tinkets" : "coins") === tm));
     if (to === "barato") v.sort((a, b) => a.precio - b.precio); else if (to === "caro") v.sort((a, b) => b.precio - a.precio); else if (to === "nombre") v.sort((a, b) => String(a.nombre).localeCompare(String(b.nombre))); return v; };
@@ -3489,8 +3536,8 @@ async function pintarTienda(soloFiltro) {
   for (const id of ["mk-t-packs-h", "mk-t-packs"]) campo(id).hidden = !verP;
   for (const id of ["mk-t-alb-h", "mk-t-albumes"]) campo(id).hidden = !verA;
   campo("mk-t-div").hidden = !(verP && verA);
-  campo("mk-t-albumes").innerHTML = filtra(tiendaDatos.albumes).map(x => `<div class="mk-t-c">${foto(x)}<b>${apEsc(x.nombre)}</b>${precio(x)}<button type="button" class="mk-pri" data-album="${apEsc(x.key)}">${en ? "Buy" : "Comprar"}</button></div>`).join("") || `<p class="mk-t-vacio">${en ? "No albums right now." : "No hay álbumes por ahora."}</p>`;
-  campo("mk-t-packs").innerHTML = filtra(tiendaDatos.packs).map(x => `<div class="mk-t-c">${foto(x)}<b>${apEsc(x.nombre)}</b>${precio(x)}<button type="button" class="mk-pri" data-pack="${apEsc(x.id)}">${en ? "Buy" : "Comprar"}</button></div>`).join("") || `<p class="mk-t-vacio">${en ? "No packs right now." : "No hay packs por ahora."}</p>`;
+  campo("mk-t-albumes").innerHTML = filtra(tiendaDatos.albumes).map(x => tarjeta(x, true)).join("") || `<p class="mk-t-vacio">${en ? "No albums right now." : "No hay álbumes por ahora."}</p>`;
+  campo("mk-t-packs").innerHTML = filtra(tiendaDatos.packs).map(x => tarjeta(x, false)).join("") || `<p class="mk-t-vacio">${en ? "No packs right now." : "No hay packs por ahora."}</p>`;
 }
 campo("mk-tienda").addEventListener("click", async e => {
   const b = e.target.closest("[data-album],[data-pack]"); if (!b || b.disabled || !tiendaDatos) return;
@@ -3917,6 +3964,10 @@ const NOTIS_PRUEBA = () => { const a = Date.now(); return { nuevas: 2, lista: [
   { t: "venta", de: "1", usuario: "wienn", que: "Karina", precio: 2790, f: a - 5 * 60e3, nueva: true },
   { t: "sigue", de: "2", usuario: "keo", f: a - 60 * 60e3, nueva: true },
   { t: "regalo", de: "3", usuario: "perla", cartas: 2, packs: 1, coins: 0, f: a - 3 * 3600e3 } ] }; };
+function haceCorto(f) {
+  const s = Math.max(0, (Date.now() - f) / 1000), en = idioma === "en";
+  return s < 60 ? (en ? "now" : "ahora") : s < 3600 ? Math.floor(s / 60) + " min" : s < 86400 ? Math.floor(s / 3600) + " h" : s < 604800 ? Math.floor(s / 86400) + " d" : Math.floor(s / 604800) + (en ? " w" : " sem");
+}
 function haceCuanto(f) {
   const en = idioma === "en", s = Math.max(0, (Date.now() - f) / 1000);
   const p = (n, u1, u2, e1, e2) => en ? `${n} ${n === 1 ? e1 : e2} ago` : `hace ${n} ${n === 1 ? u1 : u2}`;
@@ -3942,11 +3993,23 @@ function pintarNotis() {
   n.hidden = !d.nuevas || apagadas; n.textContent = d.nuevas > 9 ? "9+" : d.nuevas;
   const ul = campo("notis-lista");
   if (!d.lista.length) { ul.innerHTML = `<li class="notis-vacio">${en ? "No notifications yet. When someone follows you, sends you a gift or buys something from you, it shows up here." : "Todavía no tienes notificaciones. Cuando alguien te siga, te mande un regalo o te compre algo, aparece aquí."}</li>`; }
-  else ul.innerHTML = d.lista.slice(0, 30).map((x, i) => {
-    const ico = x.t === "venta" ? "$" : x.t === "regalo" ? "🎁" : x.t === "hola" ? "🔔" : "✦";
-    const foto = x.avatar ? ` style="background-image:url('${String(fotoHD(x.avatar, 64)).replace(/'/g, "%27")}')"` : "";
-    return `<li class="${x.nueva ? "nueva" : ""}" data-i="${i}"><i class="av"${foto}>${apEsc((x.usuario || "?")[0])}<em>${ico}</em></i><p><b>@${apEsc(x.usuario || "")}</b> <span>${apEsc(textoNoti(x))}</span><small>${haceCuanto(x.f)}</small></p></li>`;
-  }).join("");
+  else {
+    // cada noti: un cuadradito de color según el tipo, la foto de la persona chiquita encima, el texto y cuándo fue
+    const f = pintarNotis.filtro || "";
+    for (const x of d.lista) if (x.nueva) x.reciente = true;
+    const item = (x, i) => {
+      const tipo = x.t === "venta" ? "venta" : x.t === "regalo" ? "regalo" : x.t === "hola" ? "hola" : "sigue";
+      const foto = x.avatar ? ` style="background-image:url('${String(fotoHD(x.avatar, 64)).replace(/'/g, "%27")}')"` : "";
+      return `<li class="nt-${tipo}${x.reciente ? " nueva" : ""}" data-i="${i}"><span class="nt-ico" aria-hidden="true"></span><i class="av"${foto}>${apEsc((x.usuario || "?")[0])}</i><p><b>@${apEsc(x.usuario || "")}</b> <span>${apEsc(textoNoti(x))}</span></p><small title="${apEsc(haceCuanto(x.f))}">${haceCorto(x.f)}</small></li>`;
+    };
+    const todas = d.lista.slice(0, 30).map((x, i) => [x, i]).filter(([x]) => !f || (f === "sigue" ? !["venta", "regalo", "hola"].includes(x.t) : x.t === f));
+    const nuevas = todas.filter(([x]) => x.reciente), antes = todas.filter(([x]) => !x.reciente);
+    ul.innerHTML = !todas.length ? `<li class="notis-vacio">${en ? "Nothing here yet." : "Todavía no hay nada acá."}</li>`
+      : (nuevas.length ? `<li class="nt-sec">${en ? "New" : "Nuevas"}</li>` + nuevas.map(([x, i]) => item(x, i)).join("") : "") +
+        (antes.length ? (nuevas.length ? `<li class="nt-sec">${en ? "Earlier" : "Antes"}</li>` : "") + antes.map(([x, i]) => item(x, i)).join("") : "");
+  }
+  const cu = campo("nt-cuenta"), nn = d.lista.filter(x => x.reciente || x.nueva).length;
+  cu.hidden = !nn; cu.textContent = nn + (en ? (nn === 1 ? " new" : " new") : (nn === 1 ? " nueva" : " nuevas"));
   campo("notis-nota").textContent = enPrueba() ? (en ? "Test mode: these are examples ✿" : "Modo prueba: son de ejemplo ✿") : "";
 }
 async function cargarNotis() {
@@ -3963,6 +4026,12 @@ function notisVistas() {
   setTimeout(() => { for (const x of notisDatos.lista) x.nueva = false; }, 0);
   if (!enPrueba()) apPost("/api/notis/vistas", {}).catch(() => {});
 }
+campo("nt-chips").addEventListener("click", e => {
+  const b = e.target.closest("button[data-f]"); if (!b) return;
+  pintarNotis.filtro = b.dataset.f;
+  for (const x of campo("nt-chips").children) x.setAttribute("aria-selected", x === b);
+  pintarNotis();
+});
 campo("notis-lista").addEventListener("click", e => {
   const li = e.target.closest("li[data-i]"); if (!li || !notisDatos) return;
   const x = notisDatos.lista[+li.dataset.i]; if (!x) return;
@@ -3990,7 +4059,8 @@ function ponerPrueba(si) { pruebaMem = si; try { si ? localStorage.setItem("modo
 // las fotos de Discord vienen chiquitas (64px): se piden más grandes para que se vean nítidas
 function fotoHD(u, tam = 256) {
   u = u == null ? "" : String(u);
-  if (esFotoMia(u) && typeof perfilYo !== "undefined") { const m = miFotoPropia(); if (m) return m; }
+  if (esFotoMia(u) && typeof perfilYo !== "undefined") { const m = miFotoPropia(); if (m) return tam > 256 ? m : fotoChica(m); }
+  if (/\/api\/foto\//.test(u)) { anotarFoto(u); return tam > 256 ? u : fotoChica(u); }
   return /^https:\/\/(cdn|media)\.discordapp\.(com|net)\//.test(u) ? (/[?&]size=\d+/.test(u) ? u.replace(/([?&])size=\d+/, "$1size=" + tam) : u + (u.includes("?") ? "&" : "?") + "size=" + tam) : u;
 }
 function sesionDiscord() {
@@ -4016,6 +4086,7 @@ function miFotoPropia() {
   }
   try { return localStorage.getItem(clave) || ""; } catch { return ""; }
 }
+try { const s0 = sesionDiscord(), u0 = s0 && localStorage.getItem("mi_foto:" + s0.id); if (u0) { new Image().src = fotoChica(u0); setTimeout(() => { new Image().src = u0; }, 300); } } catch {}
 // la foto de Discord de alguien (sin la de la página)
 function fotoDiscordDe(s) {
   return s.avatar && /^(a_)?[0-9a-f]+$/.test(s.avatar)
@@ -4029,8 +4100,21 @@ function esFotoMia(u) {
   u = String(u);
   return u.includes(`/avatars/${s.id}/`) || u.includes(`/api/foto/${s.id}`);
 }
-function avatarDiscord(s, soloDiscord) {
-  const propia = !soloDiscord && typeof perfilYo !== "undefined" && miFotoPropia();
+// las fotos de perfil de la página (sobre todo los GIF) en chiquito: para la barra, listas, "creador", etc.
+// la grande queda solo para el perfil de arriba
+function fotoChica(u) {
+  u = String(u || "");
+  return /\/api\/foto\/\d+/.test(u) && !/[?&]t=/.test(u) ? u + (u.includes("?") ? "&" : "?") + "t=96" : u;
+}
+// la última foto de la página que vimos de cada persona (id → dirección), así "creador" y las listas usan la misma
+var fotosVistas = new Map();
+function anotarFoto(u) {
+  const m = /\/api\/foto\/(\d{15,21})\?v=(\d+)/.exec(String(u || ""));
+  if (m) fotosVistas.set(m[1], `${API}/api/foto/${m[1]}?v=${m[2]}`);
+}
+function avatarDiscord(s, soloDiscord, grande) {
+  let propia = !soloDiscord && typeof perfilYo !== "undefined" && miFotoPropia();
+  if (propia && !grande) propia = fotoChica(propia);
   const url = fotoDiscordDe(s);
   // si tu foto de la página no carga, abajo queda la de Discord (y abajo de todo el degradé)
   if (propia) return `url("${propia}"), url("${url}"), linear-gradient(140deg,var(--lima),var(--azul))`;
@@ -4179,10 +4263,11 @@ function pintarSesion() {
     campo("perfil-handle").textContent = "@" + (s ? s.usuario : "usuario");
   }
   // título del inventario con tu nombre de Discord
-  const fondo = s ? avatarDiscord(s) : "";
-  for (const el of [yo.querySelector(".yo-f"), campo("cu-foto"), otroPerfil ? null : document.querySelector("#perfil .avatar"), ...document.querySelectorAll(".inv-avatar")]) {
+  const fondo = s ? avatarDiscord(s) : "", fondoGrande = s ? avatarDiscord(s, false, true) : "";
+  const avPerfil = otroPerfil ? null : document.querySelector("#perfil .avatar");
+  for (const el of [yo.querySelector(".yo-f"), campo("cu-foto"), avPerfil, ...document.querySelectorAll(".inv-avatar")]) {
     if (!el) continue;
-    el.style.backgroundImage = fondo;
+    el.style.backgroundImage = el === avPerfil ? fondoGrande : fondo;
     el.style.backgroundSize = fondo ? "cover" : "";
   }
   tituloIdx(); tituloInv();
@@ -4322,7 +4407,9 @@ addEventListener("pageshow", e => { if (e.persisted) refrescarAlVolver(); });
 addEventListener("focus", refrescarAlVolver);
 // lo que regalaste hace poco: si el bot tarda en enterarse, no vuelve a aparecer en tu inventario
 var rgDados = new Map(); // código → cuándo
+var notaLocal = null; // { web: { nota, cancion, notaColor }, hasta }
 function aplicarYo(datos) {
+  if (datos && notaLocal && Date.now() < notaLocal.hasta) datos.web = { ...(datos.web || {}), ...notaLocal.web };
   const s = sesionDiscord();
   inventario.length = 0;
   for (const [k, t] of rgDados) if (Date.now() - t > 10 * 60e3) rgDados.delete(k);

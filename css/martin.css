@@ -1241,7 +1241,8 @@ footer.pie-web{text-align:left;margin-top:80px;padding:56px 32px 28px;border-top
 }
 @media(max-width:380px){#detalle .det-fila-chips .det-chips .chip{font-size:12px;padding:5px 9px}.det-mas{font-size:12px}.det-fila-chips .det-chips{gap:5px}}
 /* inventario: Tipo = Items (los packs se ven como cartas con su nombre) */
-#inventario.modo-items .filtros label:not(.f-tipo),#inventario.modo-items #limpiar{display:none}
+#inventario.modo-items .filtros label:not(.f-tipo):not(.f-pack){display:none}
+#inventario:not(.modo-items) .filtros label.f-pack{display:none}
 /* Index: buscar la Index de otra persona */
 .idx-otro{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin:-6px 0 18px}
 .idx-otro-t{font-size:14px;font-weight:700;color:var(--gris3)}
@@ -1736,7 +1737,7 @@ nav a.yo .yo-flecha{display:none}
 #perfil .ig-nota.con-cancion .nt-c{gap:5px;margin-top:0}
 #perfil .ig-nota.con-cancion .nt-c::before{content:"";flex:none;align-self:flex-start;width:9px;height:9px;margin-top:3px;background:repeating-linear-gradient(90deg,currentColor 0 2px,transparent 2px 3.5px);animation:ntBarras 1s ease-in-out infinite alternate}
 #perfil .ig-nota.con-cancion .nt-c b{font-size:11px}
-#perfil .ig-nota.con-cancion .nt-c small{font-size:10px;margin-left:-12px}
+#perfil .ig-nota.con-cancion .nt-c small{font-size:10px;margin-left:-12px;text-align:center}
 #perfil .ig-nota.con-cancion .nt-c{gap:4px}#perfil .ig-nota::before{width:10px;height:10px;left:14px;bottom:-6px}#perfil .ig-nota::after{width:5px;height:5px;left:10px;bottom:-12px}#perfil .ig-nota.con-cancion .nt-c::before{width:8px;height:8px}
 }
 /* la burbuja crece hacia arriba: queda encima de la foto y solo la toca un poquito (como IG) */
@@ -2311,3 +2312,161 @@ html.claro select.sel-abierto{background-image:url("data:image/svg+xml,%3Csvg xm
 .sel-op:disabled{opacity:.4;cursor:not-allowed}
 .sel-grupo{padding:8px 14px 4px;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--gris2,#8d9099)}
 @media(prefers-reduced-motion:reduce){.sel-menu{animation:none}}
+
+/* TIENDA: diseño propio de Martin */
+#mk-tienda .mk-t-grid{grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px}
+#mk-tienda .mk-t-c{padding:0;gap:0;align-items:stretch;text-align:left;overflow:hidden;border-radius:22px;border:1px solid color-mix(in srgb,var(--tc,#888) 28%,transparent);background:linear-gradient(180deg,color-mix(in srgb,var(--tc,#888) 10%,var(--panel)),var(--panel) 60%);transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease}
+#mk-tienda .mk-t-c:hover{transform:translateY(-3px);border-color:color-mix(in srgb,var(--tc,#888) 60%,transparent);box-shadow:0 14px 30px -14px color-mix(in srgb,var(--tc,#888) 70%,transparent)}
+#mk-tienda .tc-foto{position:relative;display:grid;place-items:center;aspect-ratio:5/4;margin:8px 8px 0;border-radius:16px;overflow:hidden;background:radial-gradient(120% 90% at 50% 0%,color-mix(in srgb,var(--tc,#888) 55%,transparent),transparent 70%),linear-gradient(160deg,color-mix(in srgb,var(--tc,#888) 30%,#141519),#141519)}
+#mk-tienda .tc-foto::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(135deg,#ffffff08 0 2px,transparent 2px 9px);pointer-events:none}
+#mk-tienda .tc-foto img.mk-t-f{position:relative;z-index:1;width:62%;height:62%;object-fit:contain;filter:drop-shadow(0 10px 14px #0008);transition:transform .25s ease}
+#mk-tienda .tc-alb .tc-foto img.mk-t-f{width:90%;height:90%}
+#mk-tienda .mk-t-c:hover .tc-foto img.mk-t-f{transform:scale(1.05) rotate(-2deg)}
+#mk-tienda .tc-info{display:flex;flex-direction:column;gap:3px;padding:12px 14px 2px}
+#mk-tienda .tc-info small{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:color-mix(in srgb,var(--tc,#888) 55%,#fff);opacity:.9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#mk-tienda .tc-info b{font-size:15px;line-height:1.25}
+#mk-tienda .tc-pie{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-top:auto;padding:10px 12px 12px 14px}
+#mk-tienda .tc-pie .mk-precio{font-weight:700}
+#mk-tienda .tc-pie .mk-pri{width:auto;flex:0 0 auto;height:36px;margin:0;padding:0 16px;border-radius:999px}
+@media(max-width:700px){#mk-tienda .mk-t-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  #mk-tienda .tc-info{padding:10px 11px 0}#mk-tienda .tc-info b{font-size:14px}
+  #mk-tienda .tc-pie{padding:8px 10px 10px 11px}#mk-tienda .tc-pie .mk-pri{flex:1 1 100%;height:36px}}
+
+/* MERCADO: diseño propio de Martin */
+#mercado .mk-hero{position:relative;overflow:hidden;margin-bottom:18px;padding:26px 28px 22px;border-radius:28px;border:1px solid var(--l13);background:radial-gradient(90% 140% at 0% 0%,color-mix(in srgb,var(--lima) 22%,transparent),transparent 55%),radial-gradient(70% 120% at 100% 100%,#3d5afe33,transparent 60%),var(--noche)}
+#mercado .mk-hero::before{content:"";position:absolute;inset:0;background:linear-gradient(#ffffff07 1px,transparent 1px) 0 0/26px 26px,linear-gradient(90deg,#ffffff07 1px,transparent 1px) 0 0/26px 26px;mask:linear-gradient(90deg,transparent,#000 40%,#000);pointer-events:none}
+#mercado .mk-hero>*{position:relative;z-index:1}
+#mercado .mk-hero-deco{position:absolute;z-index:0;right:34px;top:50%;width:150px;height:150px;transform:translateY(-58%);pointer-events:none}
+#mercado .mk-hero-deco i{position:absolute;left:40px;top:6px;width:84px;height:118px;border-radius:14px;border:2px solid #fff3;background:linear-gradient(160deg,#ffffff22,#ffffff05);box-shadow:0 10px 30px #0006}
+#mercado .mk-hero-deco i:nth-child(1){transform:rotate(-16deg) translateX(-34px);background:linear-gradient(160deg,#3d5afe66,#3d5afe11)}
+#mercado .mk-hero-deco i:nth-child(2){transform:rotate(14deg) translateX(34px);background:linear-gradient(160deg,#ff4d9d66,#ff4d9d11)}
+#mercado .mk-hero-deco i:nth-child(3){background:linear-gradient(160deg,color-mix(in srgb,var(--lima) 70%,transparent),color-mix(in srgb,var(--lima) 15%,transparent));border-color:color-mix(in srgb,var(--lima) 70%,#fff)}
+#mercado .mk-cab{margin:0 0 18px;padding-right:200px;align-items:flex-start}
+#mercado .mk-cab h2{font-size:clamp(30px,4vw,44px);letter-spacing:-.02em}
+#mercado .mk-sub{max-width:460px}
+#mercado .mk-saldos{order:-1;width:100%;margin-bottom:4px}
+#mercado .mk-saldo{padding:6px 12px;background:#0006;border-color:var(--l15);font-size:14px}
+#mercado .mk-vende{margin:0;padding:14px 0 0;border:0;border-top:1px dashed var(--l15);border-radius:0;background:none}
+#mercado .mk-vende>div:first-child b{font-size:15px}
+#mercado .mk-tabs{display:inline-flex;gap:4px;padding:5px;margin:0 0 18px;border-radius:999px;background:var(--noche);border:1px solid var(--l13)}
+#mercado .mk-tabs button{display:inline-flex;align-items:center;gap:8px;height:42px;padding:0 20px;border:0;background:transparent;color:var(--gris3);transition:background .2s,color .2s}
+#mercado .mk-tabs button:hover{color:var(--blanco);background:#ffffff0d}
+#mercado .mk-tabs button[aria-selected="true"]{background:var(--lima);color:var(--sobre)}
+#mercado .mk-tabs button::before{content:"";width:17px;height:17px;flex:none;background:currentColor;-webkit-mask:var(--ico) center/contain no-repeat;mask:var(--ico) center/contain no-repeat}
+#mercado .mk-tabs [data-mkt="cartas"]{--ico:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linejoin='round'%3E%3Crect x='7' y='3' width='12' height='17' rx='2.5'/%3E%3Cpath d='M4.5 6.5v12A2.5 2.5 0 0 0 7 21h9'/%3E%3C/svg%3E")}
+#mercado .mk-tabs [data-mkt="packs"]{--ico:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linejoin='round'%3E%3Cpath d='M12 2.8l8.5 4.6v9.2L12 21.2l-8.5-4.6V7.4z'/%3E%3Cpath d='M3.8 7.6L12 12l8.2-4.4M12 12v9'/%3E%3C/svg%3E")}
+#mercado .mk-tabs [data-mkt="tienda"]{--ico:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath d='M4 9h16l-1.2 10.2a2 2 0 0 1-2 1.8H7.2a2 2 0 0 1-2-1.8z'/%3E%3Cpath d='M8.5 9V7a3.5 3.5 0 0 1 7 0v2'/%3E%3C/svg%3E")}
+#mercado .filtros{background:linear-gradient(180deg,#ffffff06,transparent),var(--noche);border-radius:22px}
+#mercado .filtros label>span{font-size:11px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--gris2)}
+#mercado .filtros input,#mercado .filtros select{border-radius:14px;background:#0005}
+#mercado .filtros input:focus,#mercado .filtros select:focus{border-color:var(--lima);box-shadow:0 0 0 3px color-mix(in srgb,var(--lima) 22%,transparent);outline:0}
+#mercado #mk-cuenta{display:inline-flex;align-items:center;gap:8px;margin:4px 0 12px;font-weight:800;color:var(--blanco)}
+#mercado #mk-cuenta::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--lima);box-shadow:0 0 0 4px color-mix(in srgb,var(--lima) 25%,transparent)}
+#cartas-mk .tile{padding:6px 6px 12px;border-radius:20px;background:linear-gradient(180deg,#ffffff08,transparent 40%),var(--noche);border:1px solid var(--l13);transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease}
+#cartas-mk .tile:hover{transform:translateY(-4px);border-color:color-mix(in srgb,var(--lima) 55%,transparent);box-shadow:0 16px 30px -18px color-mix(in srgb,var(--lima) 60%,transparent)}
+#cartas-mk .tile .pie{padding:0 6px;gap:3px}
+#cartas-mk .mk-pf{display:flex;align-items:center;gap:6px;margin-top:6px;align-self:stretch;width:100%;min-width:0}
+#cartas-mk .mk-pf .mk-precio{padding:4px 10px 4px 6px;border-radius:999px;background:color-mix(in srgb,var(--lima) 14%,transparent);font-weight:800}
+#cartas-mk .mk-cp{padding:3px 7px;border-radius:8px;background:#ffffff10;color:var(--gris3);font-size:11px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+#cartas-mk .mk-pf .mk-mas{position:static;flex:none;margin-left:auto;width:32px;height:32px;background:var(--lima);color:var(--sobre);box-shadow:none;transition:transform .15s}
+#cartas-mk .mk-pf .mk-mas:hover{transform:scale(1.1)}
+#cartas-mk .mk-pf .mk-mas.en{background:#fff;color:#111}
+#cartas-mk .tile .dueno{margin-top:6px;padding-top:8px;border-top:1px solid var(--l08)}
+#cartas-mk .mk-pack{padding:0;gap:0;align-items:stretch;text-align:left;overflow:hidden;border-radius:22px;border:1px solid color-mix(in srgb,var(--tc,#888) 28%,transparent);background:linear-gradient(180deg,color-mix(in srgb,var(--tc,#888) 10%,var(--noche)),var(--noche) 60%);transition:transform .18s ease,border-color .18s ease}
+#cartas-mk .mk-pack:hover{transform:translateY(-4px);border-color:color-mix(in srgb,var(--tc,#888) 60%,transparent)}
+#cartas-mk .mk-pack .tc-foto{position:relative;display:grid;place-items:center;aspect-ratio:5/4;margin:8px 8px 0;border-radius:16px;overflow:hidden;background:radial-gradient(120% 90% at 50% 0%,color-mix(in srgb,var(--tc,#888) 55%,transparent),transparent 70%),linear-gradient(160deg,color-mix(in srgb,var(--tc,#888) 30%,#141519),#141519)}
+#cartas-mk .mk-pack .tc-foto img.mk-t-f{width:62%;height:62%;object-fit:contain;filter:drop-shadow(0 10px 14px #0008)}
+#cartas-mk .mk-pack.tc-alb .tc-foto img.mk-t-f{width:90%;height:90%}
+#cartas-mk .mk-pack .tc-info{display:flex;flex-direction:column;gap:3px;padding:12px 14px 0}
+#cartas-mk .mk-pack .tc-info small{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:color-mix(in srgb,var(--tc,#888) 55%,#fff)}
+#cartas-mk .mk-pack .tc-info b{font-size:15px}
+#cartas-mk .mk-pack .mk-pf{padding:0 12px 0 14px;box-sizing:border-box}
+#cartas-mk .mk-pack .mk-cp{display:none}
+#cartas-mk .mk-pack .dueno{justify-content:flex-start;margin:8px 14px 0;padding:8px 0 12px}
+#cartas-mk .mk-pack>.mk-sec{margin:8px 14px 14px}
+@media(max-width:800px){
+  #mercado .mk-hero{padding:20px 18px 18px;border-radius:24px}
+  #mercado .mk-hero-deco{display:none}
+  #mercado .mk-cab{padding-right:0;margin-bottom:12px}
+  #mercado .mk-cab h2{font-size:34px}
+  #mercado .mk-sub{font-size:14px}
+  #mercado #mk-vende-p{display:none}
+  #mercado .mk-hero{margin-top:8px}
+  #mercado .filtros input,#mercado .filtros select{font-size:14px;padding-left:12px}
+  #mercado .filtros select{padding-right:30px;background-position:right 10px center}
+  #mercado #mk-inv .filtros label:has(#mOrden){grid-column:1/-1}
+  #mercado #mk-inv .filtros>button{grid-column:1/-1}
+  #mercado .mk-vende{padding-top:12px;gap:10px}
+  #mercado .mk-vende-b button{white-space:nowrap;font-size:15px;height:44px}
+  #mercado .mk-tabs{display:flex;width:100%}
+  #mercado .mk-tabs button{flex:1;justify-content:center;padding:0 6px;height:40px}
+  #cartas-mk .tile{padding:4px 4px 10px;border-radius:16px}
+  #cartas-mk .tile .pie{padding:0 4px}
+  #cartas-mk .mk-pf .mk-mas{width:28px;height:28px}
+  #cartas-mk .mk-pf .mk-mas svg{width:15px;height:15px}
+  #cartas-mk .mk-cp{display:none}
+  #cartas-mk .mk-pack .mk-pf{padding:0 8px 0 10px;gap:4px}
+  #cartas-mk .mk-pack .tc-info{padding:10px 10px 0}
+  #cartas-mk .mk-pack .tc-info b{font-size:14px}
+  #cartas-mk .mk-pack .dueno{margin:6px 10px 0;padding:8px 0 10px}
+  #cartas-mk .mk-pf .mk-precio{padding:3px 8px 3px 4px;font-size:13px;min-width:0}
+}
+
+/* NOTIFICACIONES: diseño propio de Martin */
+#notis{width:min(370px,calc(100vw - 24px));padding:0;border:1px solid var(--l15);border-radius:24px;background:radial-gradient(120% 60% at 100% 0%,color-mix(in srgb,var(--lima) 12%,transparent),transparent 60%),var(--noche);box-shadow:0 24px 50px -10px #000e,inset 0 1px 0 #ffffff0d}
+#notis .nt-cab{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:18px 18px 10px}
+#notis .nt-cab h3{margin:0;font-size:18px}
+#notis .nt-cuenta{padding:3px 10px;border-radius:999px;background:var(--lima);color:var(--sobre);font-size:12px;font-weight:800}
+#notis .nt-chips{display:flex;gap:6px;padding:0 18px 12px;overflow-x:auto;scrollbar-width:none;border-bottom:1px solid var(--l10)}
+#notis .nt-chips button{flex:none;height:30px;padding:0 12px;border-radius:999px;border:1px solid var(--l15);background:transparent;color:var(--gris3);font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+#notis .nt-chips button:hover{color:var(--blanco);border-color:var(--l25,#ffffff40)}
+#notis .nt-chips button[aria-selected="true"]{background:var(--blanco);border-color:var(--blanco);color:#111}
+#notis ul{margin:0;padding:6px 10px 4px}
+#notis li{display:grid;grid-template-columns:auto 1fr auto;grid-template-areas:"ico txt t";align-items:center;gap:0 12px;margin:2px 0;padding:10px 10px;border:0;border-radius:16px;position:relative}
+#notis li:hover{background:#ffffff0a}
+#notis li.nueva{background:color-mix(in srgb,var(--lima) 8%,transparent)}
+#notis li.nueva:hover{background:color-mix(in srgb,var(--lima) 13%,transparent)}
+#notis li.nueva::after{content:none}
+#notis li.nueva p{padding-right:0}
+#notis li.nt-sec{display:block;margin:8px 0 2px;padding:0 10px;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--gris2);cursor:default;background:none!important}
+#notis .nt-ico{grid-area:ico;position:relative;display:grid;place-items:center;width:42px;height:42px;border-radius:14px;background:var(--ntc,#888);color:#111}
+#notis .nt-ico::before{content:"";width:20px;height:20px;background:currentColor;-webkit-mask:var(--ico) center/contain no-repeat;mask:var(--ico) center/contain no-repeat}
+#notis li.nt-venta{--ntc:#7ee3a1;--ico:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3v18M16.5 7.5c0-1.7-2-3-4.5-3s-4.5 1.3-4.5 3 1.5 2.6 4.5 3.2 4.5 1.6 4.5 3.3-2 3-4.5 3-4.5-1.3-4.5-3'/%3E%3C/svg%3E")}
+#notis li.nt-regalo{--ntc:#ff9ec7;--ico:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linejoin='round'%3E%3Crect x='3.5' y='8' width='17' height='4' rx='1'/%3E%3Cpath d='M5 12v8h14v-8M12 8v12M12 8c-1-3-5-4-5-1.5S10 8 12 8zm0 0c1-3 5-4 5-1.5S14 8 12 8z'/%3E%3C/svg%3E")}
+#notis li.nt-sigue{--ntc:#9db4ff;--ico:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='10' cy='8' r='3.5'/%3E%3Cpath d='M3.5 20c.7-3.6 3.4-5.5 6.5-5.5s5.8 1.9 6.5 5.5M18.5 8v6M15.5 11h6'/%3E%3C/svg%3E")}
+#notis li.nt-hola{--ntc:var(--lima);--ico:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2'%3E%3Cpath d='M6 16V10a6 6 0 0 1 12 0v6l2 2H4zM10 21h4'/%3E%3C/svg%3E")}
+#notis li i.av{grid-area:ico;align-self:end;justify-self:end;width:22px;height:22px;margin:0 -6px -6px 0;border-radius:50%;font-size:10px;box-shadow:0 0 0 2.5px var(--noche);z-index:1}
+#notis li i.av em{display:none}
+#notis li p{grid-area:txt;min-width:0;font-size:14px;line-height:1.35}
+#notis li p b{color:var(--blanco)}
+#notis li p span{color:var(--gris3)}
+#notis li>small{grid-area:t;align-self:start;margin-top:2px;color:var(--gris2);font-size:11px;white-space:nowrap}
+#notis li.nueva>small{color:var(--lima-txt);font-weight:700}
+#notis .notis-vacio{display:block;padding:26px 10px;text-align:center}
+#notis .notis-nota{display:block;padding:8px 20px 16px}
+#notis .notis-nota:empty{display:none}
+
+/* INVENTARIO, INDEX y CCs: mismo estilo que el Mercado nuevo */
+:is(#inventario,#index,#ccs) .inv-titulo{position:relative;overflow:hidden;margin:22px 0 16px;padding:24px 28px;border-radius:28px;border:1px solid var(--l13);background:radial-gradient(90% 160% at 0% 0%,color-mix(in srgb,var(--lima) 20%,transparent),transparent 55%),radial-gradient(70% 140% at 100% 100%,#3d5afe33,transparent 60%),var(--noche)}
+:is(#inventario,#index,#ccs) .inv-titulo::before{content:"";position:absolute;inset:0;background:linear-gradient(#ffffff07 1px,transparent 1px) 0 0/26px 26px,linear-gradient(90deg,#ffffff07 1px,transparent 1px) 0 0/26px 26px;mask:linear-gradient(90deg,transparent,#000 40%,#000);pointer-events:none}
+:is(#inventario,#index,#ccs) .inv-titulo>*{position:relative}
+:is(#inventario,#index,#ccs) .inv-titulo h2{font-size:clamp(26px,3.4vw,40px);letter-spacing:-.02em}
+:is(#inventario,#index,#ccs) .inv-avatar{width:62px;height:62px;flex:none;box-shadow:0 0 0 4px color-mix(in srgb,var(--lima) 18%,transparent)}
+:is(#inventario,#index,#ccs) .inv-titulo small{padding:6px 14px;border-radius:999px;background:#0006;border:1px solid var(--l15);color:var(--blanco);font-weight:800;font-size:14px}
+:is(#inventario,#index,#ccs) .filtros{background:linear-gradient(180deg,#ffffff06,transparent),var(--noche);border-color:var(--l13);border-radius:22px}
+:is(#inventario,#index,#ccs) .filtros label>span{font-size:11px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--gris2)}
+:is(#inventario,#index,#ccs) .filtros input,:is(#inventario,#index,#ccs) .filtros select{border-radius:14px;background:#0005}
+:is(#inventario,#index,#ccs) .filtros input:focus,:is(#inventario,#index,#ccs) .filtros select:focus{border-color:var(--lima);box-shadow:0 0 0 3px color-mix(in srgb,var(--lima) 22%,transparent);outline:0}
+:is(#cartas-inv,#cartas-idx,#cartas-ccs) .tile{padding:6px 6px 12px;border-radius:20px;background:linear-gradient(180deg,#ffffff08,transparent 40%),var(--noche);border:1px solid var(--l13);transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease}
+:is(#cartas-inv,#cartas-idx,#cartas-ccs) .tile:hover{transform:translateY(-4px);border-color:color-mix(in srgb,var(--lima) 55%,transparent);box-shadow:0 16px 30px -18px color-mix(in srgb,var(--lima) 60%,transparent)}
+:is(#cartas-inv,#cartas-idx,#cartas-ccs) .tile .pie{padding:0 6px}
+:is(#cartas-inv,#cartas-idx,#cartas-ccs) .tile>.copia-n{top:14px;right:14px}
+@media(max-width:800px){
+  :is(#inventario,#index,#ccs) .inv-titulo{margin:12px 0 14px;padding:20px 16px;border-radius:24px}
+  :is(#inventario,#index,#ccs) .inv-titulo h2{font-size:24px}
+  :is(#inventario,#index,#ccs) .inv-avatar{width:56px;height:56px}
+  :is(#cartas-inv,#cartas-idx,#cartas-ccs) .tile{padding:4px 4px 10px;border-radius:16px}
+  :is(#cartas-inv,#cartas-idx,#cartas-ccs) .tile .pie{padding:0 4px}
+  :is(#cartas-inv,#cartas-idx,#cartas-ccs) .tile>.copia-n{top:10px;right:10px}
+}
+#index .progreso{border-radius:22px;border:1px solid var(--l13);background:linear-gradient(180deg,#ffffff06,transparent),var(--noche)}

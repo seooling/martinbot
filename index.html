@@ -10,7 +10,7 @@ if (window.CSS && CSS.supports("-webkit-touch-callout", "none")) document.queryS
 </script>
 <title>Martin Bot</title>
 <meta name="claude:search" content="Sitio web en español del bot de Discord Martin, para coleccionar e intercambiar cartas. Tiene comandos, perfil, inventario, índice de cartas, búsqueda y membresías, con un menú de cuenta para iniciar sesión con Discord. Estilo oscuro con acentos lima y azul.">
-<link rel="stylesheet" href="css/martin.css?v=9feed625a5">
+<link rel="stylesheet" href="css/martin.css?v=843ec99ada">
 <script>
 // ¿ya iniciaste sesión? se sabe antes de dibujar la página, así no aparece un ratito como si no hubieras entrado
 (function () {
@@ -301,6 +301,9 @@ if (window.CSS && CSS.supports("-webkit-touch-callout", "none")) document.queryS
       <label><span data-i18n="f_rareza">Rareza</span><select id="fRareza"><option value="" data-i18n="f_todas">Todas</option><option value="1">1</option><option value="2">2</option><option value="3">3</option></select></label>
       <label><span data-i18n="f_copia">Número de copia</span><input id="fCopia" type="number" min="1" placeholder="Cualquiera" data-i18n-ph="f_cualquiera"></label>
       <label><span data-i18n="f_orden">Ordenar</span><select id="fOrden"><option value="new" data-i18n="o_new">Más recientes</option><option value="old" data-i18n="o_old">Más antiguas</option><option value="rareza" data-i18n="o_rareza">Rareza</option><option value="copia" data-i18n="o_copia">Número de copia</option><option value="idol" data-i18n="o_idol">Idol</option></select></label>
+      <label class="f-pack"><span data-i18n="fp_buscar">Buscar pack</span><input id="fPackQ" placeholder="Summer, TWICE…" autocomplete="off"></label>
+      <label class="f-pack"><span data-i18n="fp_cat">Categoría</span><select id="fPackCat"><option value="" data-i18n="fp_todo">Todo</option><option value="packs" data-i18n="fp_packs">Packs</option><option value="albumes" data-i18n="fp_alb">Álbumes</option></select></label>
+      <label class="f-pack"><span data-i18n="f_orden">Ordenar</span><select id="fPackOrden"><option value="nombre" data-i18n="fp_nombre">Nombre</option><option value="mas" data-i18n="fp_mas">Más cantidad</option><option value="menos" data-i18n="fp_menos">Menos cantidad</option></select></label>
       <button id="limpiar" data-i18n="f_limpiar">Limpiar filtros</button>
     </aside>
     <div>
@@ -431,6 +434,8 @@ if (window.CSS && CSS.supports("-webkit-touch-callout", "none")) document.queryS
 </main>
 
 <main class="vista" id="mercado">
+  <section class="mk-hero">
+  <div class="mk-hero-deco" aria-hidden="true"><i></i><i></i><i></i></div>
   <div class="mk-cab">
     <div>
       <h2 data-mk="titulo">Mercado</h2>
@@ -445,6 +450,7 @@ if (window.CSS && CSS.supports("-webkit-touch-callout", "none")) document.queryS
       <button type="button" id="mk-vender-b" class="mk-pri" data-mk="vender">Vender cartas</button>
     </div>
   </div>
+  </section>
   <div class="mk-tabs" role="tablist" id="mk-tabs">
     <button type="button" role="tab" data-mkt="cartas" aria-selected="true" data-mk="t_cartas">Cartas</button>
     <button type="button" role="tab" data-mkt="packs" aria-selected="false" data-mk="t_packs">Packs</button>
@@ -560,7 +566,8 @@ if (window.CSS && CSS.supports("-webkit-touch-callout", "none")) document.queryS
 </main>
 
 <div id="notis" hidden>
-  <h3 data-i18n="nt_title">Notificaciones</h3>
+  <div class="nt-cab"><h3 data-i18n="nt_title">Notificaciones</h3><span class="nt-cuenta" id="nt-cuenta" hidden></span></div>
+  <div class="nt-chips" id="nt-chips" role="tablist"><button type="button" data-f="" aria-selected="true" data-i18n="nt_f_todo">Todas</button><button type="button" data-f="venta" aria-selected="false" data-i18n="nt_f_venta">Ventas</button><button type="button" data-f="regalo" aria-selected="false" data-i18n="nt_f_regalo">Regalos</button><button type="button" data-f="sigue" aria-selected="false" data-i18n="nt_f_sigue">Seguidores</button></div>
   <ul id="notis-lista"></ul>
   <small class="notis-nota" id="notis-nota"></small>
 </div>
@@ -671,6 +678,6 @@ if (window.CSS && CSS.supports("-webkit-touch-callout", "none")) document.queryS
   } catch {}
 })();
 </script>
-<script src="js/martin.js?v=ea0dae19ed"></script>
+<script src="js/martin.js?v=973750140d"></script>
 </body>
 </html>
