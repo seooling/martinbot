@@ -636,8 +636,16 @@ async function apAbrir() {
   apCuerpo().innerHTML = `<div class="ap-cargando"></div><p class="ap-p">${en ? "Opening your pack…" : "Abriendo tu pack…"}</p>`;
   try {
     const r = enPrueba() ? await new Promise(ok => setTimeout(() => ok(apSimular(tipo, ELIGE_PACK[tipo] !== 0)), 700))
-      : await apPost("/api/packs/abrir", { codigo: b.dataset.codigo, grupo, idol });
+      : await apPost("/api/packs/abrir", { codigo: b.dataset.codigo, tipo, grupo, idol });
     AP.ocupado = false;
+    // ese pack ya no está: se saca de la lista enseguida (así el próximo "Abrir" usa otro código)
+    if (!enPrueba() && window.misItems && misItems.packs) {
+      const i = misItems.packs.findIndex(p => p.codigo === b.dataset.codigo);
+      if (i >= 0) misItems.packs.splice(i, 1);
+      const otro = misItems.packs.find(p => p.tipo === tipo);
+      if (otro) b.dataset.codigo = otro.codigo;
+      try { if (campo("fTipo").value === "items") pintarItems(); } catch {}
+    }
     r.token ? apElegir(r) : apResultado(r);
   } catch (e) {
     apError(e.message === "viejo" ? (en ? "The bot still can't open packs from the page. Use the command in Discord." : "El bot todavía no puede abrir packs desde la página. Usa el comando en Discord.") : e.message);

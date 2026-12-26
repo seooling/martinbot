@@ -2502,3 +2502,39 @@ html.claro select.sel-abierto{background-image:url("data:image/svg+xml,%3Csvg xm
 @media(max-width:800px){.abrir-pack .ap-grilla:not(.ap-res){grid-template-columns:repeat(3,1fr)}}
 @media(max-width:520px){.abrir-pack:has(.ap-grilla){padding:16px 12px 12px}.abrir-pack .ap-grilla{gap:8px;max-height:58vh}.abrir-pack .ap-grilla .tile{padding:5px;border-radius:13px}.abrir-pack .ap-grilla .tile .pie{font-size:12px}.ap-cab{gap:10px;padding-right:44px}.ap-mini{width:46px;height:46px}.ap-cab-t h3{font-size:16px}.ap-reloj{padding:6px 9px}.abrir-pack:has(.ap-grilla) .ap-cerrar{top:14px;right:12px;width:34px;height:34px}.ap-pie .ap-boton{padding:11px 18px}.abrir-pack .ap-grilla.ap-res{grid-template-columns:repeat(auto-fit,minmax(100px,1fr))}}
 @media(prefers-reduced-motion:reduce){.ap-tiembla{animation:none}}
+
+/* elegir cartas: todas a la vista, sin bajar (6 x 2 en compu, 4 x 3 en celu) */
+.abrir-pack:has(.ap-grilla:not(.ap-res)){width:min(960px,96vw);max-height:96vh;max-height:96dvh;overflow:hidden}
+.abrir-pack .ap-grilla:not(.ap-res){grid-template-columns:repeat(6,1fr);max-height:none;overflow:visible;gap:10px}
+.abrir-pack .ap-grilla:not(.ap-res) .tile .pie{padding:6px 2px 1px;font-size:12px}
+.abrir-pack .ap-grilla:not(.ap-res) .tile .pie>small{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+@media(max-width:800px){.abrir-pack .ap-grilla:not(.ap-res){grid-template-columns:repeat(4,1fr)}}
+@media(max-width:600px){
+.abrir-pack:has(.ap-grilla:not(.ap-res)){width:98vw;padding:12px 8px 10px;border-radius:20px}
+.abrir-pack .ap-grilla:not(.ap-res){gap:5px;padding:2px}
+.abrir-pack .ap-grilla:not(.ap-res) .tile{padding:3px;border-radius:10px}
+.abrir-pack .ap-grilla:not(.ap-res) .tile .carta{border-radius:7px}
+.abrir-pack .ap-grilla:not(.ap-res) .tile .pie{padding:4px 2px 1px;font-size:10.5px}
+.abrir-pack .ap-grilla:not(.ap-res) .tile .pie .fila{gap:2px}
+.abrir-pack .ap-grilla:not(.ap-res) .tile .pie .fila>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.abrir-pack .ap-grilla:not(.ap-res) .tile .rareza i{width:7px;height:7px}
+.abrir-pack .ap-grilla:not(.ap-res) .tile .pie>small{font-size:9.5px}
+.abrir-pack .ap-grilla:not(.ap-res) .tile .copia-n{top:6px;left:6px;padding:0 5px;font-size:9px;border-radius:6px}
+.abrir-pack .ap-grilla:not(.ap-res) .tile.elegida::after{top:6px;right:6px;width:18px;height:18px;font-size:11px}
+.abrir-pack:has(.ap-grilla:not(.ap-res)) .ap-cab{margin-bottom:10px}
+.abrir-pack:has(.ap-grilla:not(.ap-res)) .ap-pie{margin-top:8px;padding-top:10px}
+}
+
+/* inventario de packs: casilleros más chicos, entran más por fila */
+#inventario.modo-items #cartas-inv{grid-template-columns:repeat(8,minmax(0,1fr));gap:10px}
+@media(max-width:1400px){#inventario.modo-items #cartas-inv{grid-template-columns:repeat(7,minmax(0,1fr))}}
+@media(max-width:1100px){#inventario.modo-items #cartas-inv{grid-template-columns:repeat(5,minmax(0,1fr))}}
+@media(max-width:800px){#inventario.modo-items #cartas-inv{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}}
+#inventario.modo-items #cartas-inv .tile.item .pie{font-size:12.5px}
+#inventario.modo-items #cartas-inv .tile.item .pie small{font-size:11px}
+#inventario.modo-items #cartas-inv .tile.item .pack-abrir{height:32px;font-size:13px;margin:6px 5px 0;width:calc(100% - 10px)}
+@media(max-width:800px){#inventario.modo-items #cartas-inv .tile.item .pie{font-size:11.5px}#inventario.modo-items #cartas-inv .tile.item .pack-abrir{height:30px;font-size:12px;margin:5px 3px 0;width:calc(100% - 6px)}#inventario.modo-items #cartas-inv .tile.item .pack-n{font-size:10px;padding:1px 6px}}
+#inventario.modo-items #cartas-inv .tile.item{display:flex;flex-direction:column}
+#inventario.modo-items #cartas-inv .tile.item .pie{flex:1}
+#inventario.modo-items #cartas-inv .tile.item .pie .fila>span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.25}
+#inventario.modo-items #cartas-inv .tile.item .pack-abrir{flex:none}
