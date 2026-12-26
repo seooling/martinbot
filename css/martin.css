@@ -2470,3 +2470,6 @@ html.claro select.sel-abierto{background-image:url("data:image/svg+xml,%3Csvg xm
   :is(#cartas-inv,#cartas-idx,#cartas-ccs) .tile>.copia-n{top:10px;right:10px}
 }
 #index .progreso{border-radius:22px;border:1px solid var(--l13);background:linear-gradient(180deg,#ffffff06,transparent),var(--noche)}
+
+#cartas-inv .tile.item .pack-abrir{margin:8px 6px 0;width:calc(100% - 12px);height:38px;padding:0;border-radius:999px}
+@media(max-width:800px){#cartas-inv .tile.item .pack-abrir{margin:6px 4px 0;width:calc(100% - 8px);height:36px}}

@@ -520,6 +520,10 @@ function pintarItems() {
     const t = crearCarta({ nombre, r: 0, a, b, img: foto, lineas: `<small>${esAlbumTipo(tipo) ? (en ? "Album" : "Álbum") : "Pack"}</small><span class="pack-n">×${n}</span>` });
     t.classList.add("item");
     if (!foto) t.querySelector(".carta").insertAdjacentHTML("beforeend", `<span class="item-nombre">${nombre}</span>`);
+    if (!otroInv) { // tu propio inventario: botón para abrir el pack
+      const cod = (misItems.packs.find(p => p.tipo === tipo) || {}).codigo || "";
+      t.insertAdjacentHTML("beforeend", `<button type="button" class="pack-abrir" data-tipo="${apEsc(tipo)}" data-codigo="${apEsc(cod)}">${en ? "Open" : "Abrir"}</button>`);
+    }
     return t;
   });
   for (const o of misItems.otros) {
@@ -544,7 +548,7 @@ const apCuerpo = () => campo("abrir-pack").querySelector(".ap-cuerpo");
 const apEn = () => idioma === "en";
 const apEsc = t => String(t ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 // ABRIR_WEB = true deja abrir los packs desde la página (necesita el open.js y el webapi.js nuevos en el bot)
-const ABRIR_WEB = false;
+const ABRIR_WEB = true;
 function apPuedeAbrir() { const s = sesionDiscord(); return enPrueba() || (ABRIR_WEB && modoReal && !!(s && s.tok)); }
 async function apPost(ruta, datos) {
   const s = sesionDiscord();
@@ -562,7 +566,7 @@ function apInicio(b) {
     pide === "idol" ? `<label><span>${en ? "Group" : "Grupo"}</span><input id="ap-grupo" list="ap-grupos" placeholder="aespa" autocomplete="off" required></label><label><span>Idol</span><input id="ap-idol" list="ap-idols" placeholder="Karina" autocomplete="off" required></label>` : "";
   apCuerpo().innerHTML = `<div class="ap-foto"${foto ? ` style="background-image:url('${foto}')"` : ""}></div><h3 class="ap-t">${apEsc(nombre)} Pack</h3>` +
     (web ? `<form class="ap-form">${campos}<button type="submit" class="ap-boton">${en ? "Open pack" : "Abrir pack"}</button></form>` :
-      `<p class="ap-p">${en ? "Soon you'll be able to open your packs right here." : "Muy pronto vas a poder abrir tus packs desde aquí."}</p><button type="button" class="ap-boton ap-listo">${en ? "OK" : "Listo"}</button>`) +
+      `<p class="ap-p">${en ? "For now, open it in Discord with <b>/open</b>. Soon you'll be able to open your packs right here too." : "Por ahora ábrelo en Discord con <b>/open</b>. ¡Muy pronto también vas a poder abrir tus packs desde aquí!"}</p><button type="button" class="ap-boton ap-listo">${en ? "OK" : "Listo"}</button>`) +
     `<datalist id="ap-grupos">${[...new Set(catalogo.map(c => c[1]))].sort().map(g => `<option value="${apEsc(g)}">`).join("")}</datalist><datalist id="ap-idols"></datalist>`;
   const g = campo("ap-grupo"), i = campo("ap-idol");
   if (g && i) g.addEventListener("input", () => {
