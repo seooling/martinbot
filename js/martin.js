@@ -4486,16 +4486,19 @@ var notaLocal = null; // { web: { nota, cancion, notaColor }, hasta }
 // TOP: los primeros en cowons, tinkets, packs, y quién tiene más cartas de un grupo o de un idol
 const TP_TXT = {
   es: { cowons: "Cowons", tinkets: "Tickets", packs: "Packs", cartas: "Cartas", nota: "Se actualiza cada 10 minutos", grupoPh: "aespa", idolPh: "Karina", lGrupo: "Grupo", lIdol: "Idol",
-        ayuda: "Pon un grupo, un idol o los dos. Por ejemplo: aespa y Karina.",
+        ayuda: "Vacío muestra todas las cartas del bot (eras y eventos, sin customs). Pon un grupo, un idol o los dos.",
         u: { cowons: "cowons", tinkets: "tickets", packs: "packs", cartas: "cartas" }, cargando: "Cargando…", nadie: "Todavía no hay nadie aquí.", error: "El bot no respondió. Prueba de nuevo.", elegi: "Elige un grupo o un idol.",
         orden: { cartas: "Más cartas", progreso: "Progreso", primero: "Primero en completar" }, nadieAll: "Nadie lo completó todavía.", ordenPor: "Ordenar por" },
   en: { cowons: "Cowons", tinkets: "Tickets", packs: "Packs", cartas: "Cards", nota: "Updates every 10 minutes", grupoPh: "aespa", idolPh: "Karina", lGrupo: "Group", lIdol: "Idol",
-        ayuda: "Type a group, an idol or both. For example: aespa and Karina.",
+        ayuda: "Empty shows every card in the bot (eras and events, no customs). Type a group, an idol or both.",
         u: { cowons: "cowons", tinkets: "tickets", packs: "packs", cartas: "cards" }, cargando: "Loading…", nadie: "Nobody here yet.", error: "The bot didn't answer. Try again.", elegi: "Pick a group or an idol.",
         orden: { cartas: "Most cards", progreso: "Progress", primero: "First to complete" }, nadieAll: "Nobody has completed it yet.", ordenPor: "Sort by" },
 };
 let tpTipo = "cowons";
 const tpCache = new Map();
+// lo último que viste del Top queda guardado: al volver aparece al toque y se actualiza de fondo
+try { for (const [k, v] of JSON.parse(localStorage.getItem("top_cache") || "[]")) if (v && Date.now() - v.t < 864e5) tpCache.set(k, { l: v.l, t: 0 }); } catch {}
+function tpGuardar() { try { localStorage.setItem("top_cache", JSON.stringify([...tpCache].slice(-12).map(([k, v]) => [k, { l: v.l, t: v.t || Date.now() }]))); } catch {} }
 const tpT = () => TP_TXT[idioma === "en" ? "en" : "es"];
 // para Grupos e Idols arranca con el que más tienes (o el más común del Index)
 function tpPorDefecto(col) {
@@ -4510,7 +4513,7 @@ function tpPrueba(tipo, q) {
   const l = nombres.map((u, i) => { x = (x * 9301 + 49297) % 233280; return { id: "", usuario: u, nombre: u, avatar: null, n: Math.max(1, Math.round(base / (1 + i * .55) * (.8 + x / 233280 * .4))) }; }).sort((a, b) => b.n - a.n);
   const orden = campo("tpOrden").value;
   if (tipo === "cartas") {
-    const total = campo("tpIdol").value.trim() ? 12 : 48;
+    const total = campo("tpIdol").value.trim() ? 12 : campo("tpGrupo").value.trim() ? 48 : 2400;
     const conProg = l.map((y, i) => ({ ...y, copias: y.n, total, distintas: i < 4 ? total : Math.max(1, total - Math.floor(i * 1.3)) }));
     if (orden === "progreso") return conProg.sort((a, b) => b.distintas - a.distintas).map(y => ({ ...y, n: y.distintas })).slice(0, 10);
     if (orden === "primero") return conProg.sort((a, b) => b.distintas - a.distintas).slice(0, 10).map((y, i) => ({ ...y, n: y.distintas, fecha: y.distintas >= total ? Date.now() - (300 - i * 37) * 864e5 : null }));
@@ -4528,7 +4531,6 @@ function pintarTop() {
   const sel = campo("tpOrden"); sel.setAttribute("aria-label", t.ordenPor); for (const o of sel.options) o.textContent = t.orden[o.value];
   const orden = porNombre ? sel.value : "";
   campo("tpGrupo").placeholder = t.grupoPh; campo("tpIdol").placeholder = t.idolPh;
-  if (porNombre && !campo("tpGrupo").value.trim() && !campo("tpIdol").value.trim() && !pintarTop.tocado) campo("tpGrupo").value = tpPorDefecto(1);
   const grupo = porNombre ? campo("tpGrupo").value.trim() : "", idol = porNombre ? campo("tpIdol").value.trim() : "";
   const q = [grupo, idol].filter(Boolean).join("|");
   const clave = tpTipo + "|" + q.toLowerCase() + "|" + orden, n = (pintarTop.n || 0) + 1; pintarTop.n = n;
@@ -4544,7 +4546,7 @@ function pintarTop() {
     };
     const valor = x => `<span class="tp-v"><b>${fmt(orden ? (x.copias ?? x.n) : x.n)}</b> ${u}</span>` + insignia(x);
     const dia = f => new Date(f).toLocaleDateString(en ? "en-US" : "es-AR", { day: "numeric", month: "short", year: "numeric" });
-    const fila = (x, i) => `<span class="dueno" role="link" tabindex="0" data-quien="${apEsc(x.id || "")}">${iconoDueno(x.nombre || x.usuario, x.avatar, x.id)}<span>${apEsc(x.nombre || x.usuario)}</span></span>`;
+    const fila = (x, i) => `<span class="dueno" role="link" tabindex="0" data-quien="${apEsc(x.id || "")}" title="${apEsc(x.nombre || "")}">${iconoDueno(x.usuario || x.nombre, x.avatar, x.id)}<span>${apEsc(x.usuario || x.nombre)}</span></span>`;
     // "Primero en completar": una lista (sin podio) con medallas y la fecha abajo del nombre
     const enLista = false;
     const fecha = x => x.fecha ? `<small class="tp-fecha"><span class="tp-fl">${en ? "Completed on" : "Completada el"} </span>${dia(x.fecha)}</small>` : "";
@@ -4565,14 +4567,13 @@ function pintarTop() {
     campo("tp-lista").innerHTML = lista.slice(3, 10).map((x, i) => `<li><b class="tp-pos">${i + 4}</b><span class="tp-quien">${fila(x, i + 3)}${fecha(x)}</span><span class="tp-n">${valor(x)}</span></li>`).join("");
     campo("tp-vacio").hidden = !!lista.length; campo("tp-vacio").textContent = msj || (orden === "primero" ? t.nadieAll : t.nadie);
   };
-  if (porNombre && !q) return mostrar([], t.elegi);
   if (enPrueba() || !(typeof API === "string")) return mostrar(tpPrueba(tpTipo, q));
   const g = tpCache.get(clave);
   if (g) { mostrar(g.l); if (Date.now() - g.t < 120e3) return; }
   else { campo("tp-podio").replaceChildren(); campo("tp-lista").textContent = ""; campo("tp-vacio").hidden = false; campo("tp-vacio").textContent = t.cargando; }
   clearTimeout(pintarTop.t);
   pintarTop.t = setTimeout(() => api("/api/top?" + new URLSearchParams(porNombre ? { tipo: "cartas", grupo, idol, orden } : { tipo: tpTipo })).then(r => {
-    const l = (r && r.lista) || []; tpCache.set(clave, { l, t: Date.now() }); mostrar(l);
+    const l = (r && r.lista) || []; tpCache.delete(clave); tpCache.set(clave, { l, t: Date.now() }); if (!enPrueba()) tpGuardar(); mostrar(l);
   }).catch(e => { console.warn("API /api/top:", e); if (!g) mostrar([], t.error); }), g || !pintarTop.escribiendo ? 0 : 300);
   pintarTop.escribiendo = false;
 }
