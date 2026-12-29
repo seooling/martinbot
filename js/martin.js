@@ -15,7 +15,7 @@ const TEXTOS = {
   aria_busq:["Búsqueda","Search"], txt_busq:[" Búsqueda"," Search"], aria_perfil:["Perfil","Profile"], aria_notis:["Notificaciones","Notifications"], aria_menu:["Menú","Menu"],
   m_col:["Colección","Collection"], m_com:["Comercio","Trade"], m_games:["Juegos","Games"], m_res:["Recursos","Resources"],
   g_col:["COLECCIÓN","COLLECTION"], g_exp:["EXPLORAR","EXPLORE"], o_desc:["Descubrir","Discover"], g_com:["COMERCIO","TRADE"], g_about:["ACERCA DE","ABOUT"], g_discord:["DISCORD","DISCORD"],
-  o_inv:["Inventario","Inventory"], o_ccs:["CCs","CCs"], o_idx:["Index","Index"], o_nft:["NFT","NFT"], u_nft:["NFT list","NFT list"], o_trade:["Intercambios","Trades"], o_market:["Mercado","Market"], o_guide:["Guía","Guide"], o_support:["Apoyar","Support"], o_server:["Servidor de soporte","Support server"], o_invite:["Invitar a Martin","Invite Martin"],
+  o_inv:["Inventario","Inventory"], o_ccs:["CCs","CCs"], o_idx:["Index","Index"], o_top:["Rankings","Leaderboards"], g_top:["TOP","TOP"], o_nft:["NFT","NFT"], u_nft:["NFT list","NFT list"], o_trade:["Intercambios","Trades"], o_market:["Mercado","Market"], o_guide:["Guía","Guide"], o_support:["Apoyar","Support"], o_server:["Servidor de soporte","Support server"], o_invite:["Invitar a Martin","Invite Martin"],
   h_welcome:["Bienvenido a","Welcome to"], h_desc:["Martin es un bot de Discord para coleccionar cartas, intercambiarlas con tus amigos y pasarla bien.","Martin is a Discord bot for collecting cards, trading them with your friends and having a good time."],
   n_cards:["Cartas","Cards"], n_servers:["Servidores","Servers"], n_players:["Jugadores","Players"], h_invite:["Añadir a Discord","Add to Discord"], h_cmds:["Ver comandos →","See commands →"],
   c_title:["Comandos","Commands"], c_drop:["Recibe una carta al azar.","Get a random card."], c_inv:["Mira todas tus cartas.","See all your cards."], c_trade:["Cambia cartas con otra persona.","Swap cards with someone else."], c_perfil:["Muestra tu perfil.","Show your profile."],
@@ -136,7 +136,7 @@ function mostrar() {
   const id = location.hash.slice(1);
   // fuera del perfil, la dirección ya no lleva el ?perfil=… de nadie
   if (id !== "perfil" && /[?&]perfil=/.test(location.search)) { const p = new URLSearchParams(location.search); p.delete("perfil"); const qs = p.toString(); try { history.replaceState(history.state, "", location.pathname + (qs ? "?" + qs : "") + location.hash); } catch {} }
-  const ids = ["inicio", "comandos", "perfil", "inventario", "ccs", "index", "nft", "buscar", "membresias", "gente", "mercado"];
+  const ids = ["inicio", "comandos", "perfil", "inventario", "ccs", "index", "nft", "buscar", "membresias", "gente", "mercado", "top"];
   const actual = ids.includes(id) ? id : "inicio";
   // al cambiar de sección, los filtros de la que dejaste vuelven a cero (así no quedan guardados)
   if (mostrar.antes && mostrar.antes !== actual) limpiarSeccion(mostrar.antes);
@@ -232,12 +232,13 @@ for (const col of muro.children) col.innerHTML += col.innerHTML + col.innerHTML 
 const ICO = {"desc": "<svg class=\"ic i-desc\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"8.5\"/><path class=\"ac\" d=\"M15.5 8.5l-2 5-5 2 2-5z\"/></svg>", "drop": "<svg class=\"ic i-drop\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"7\" y=\"3\" width=\"10\" height=\"14\" rx=\"2.2\" transform=\"rotate(-10 12 10)\"/><path d=\"M5 20h3M10 21h4M16 20h3\"/><path class=\"ac\" d=\"M17.5 2.5l.7 1.6 1.6.7-1.6.7-.7 1.6-.7-1.6-1.6-.7 1.6-.7z\"/></svg>", "work": "<svg class=\"ic i-work\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"3\" y=\"7\" width=\"18\" height=\"13\" rx=\"2.5\"/><path d=\"M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7M3 12.5h18\"/><rect class=\"ac\" x=\"10.5\" y=\"11\" width=\"3\" height=\"3\" rx=\".8\"/></svg>", "spin": "<svg class=\"ic i-spin\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M20 12a8 8 0 1 1-2.3-5.6\"/><path d=\"M20 4v4.5h-4.5\"/><rect class=\"ac\" x=\"9.5\" y=\"8.5\" width=\"5\" height=\"7\" rx=\"1.2\"/></svg>", "daily": "<svg class=\"ic i-daily\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"4\"/><path d=\"M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4\"/><circle class=\"ac\" cx=\"12\" cy=\"12\" r=\"1.8\"/></svg>", "weekly": "<svg class=\"ic i-weekly\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"3.5\" y=\"5\" width=\"17\" height=\"15.5\" rx=\"2.5\"/><path d=\"M8 3v4M16 3v4M3.5 9.5h17\"/><path class=\"ac\" d=\"M12 11.6l1.2 2.4 2.6.4-1.9 1.8.5 2.6-2.4-1.3-2.4 1.3.5-2.6-1.9-1.8 2.6-.4z\"/></svg>", "inv": "<svg class=\"ic i-inv\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"8\" y=\"3\" width=\"11\" height=\"15\" rx=\"2.2\"/><path d=\"M5.5 6.5v11.5A2.5 2.5 0 0 0 8 20.5h8.5\"/><path class=\"ac\" d=\"M13.5 7.5l.8 1.7 1.7.8-1.7.8-.8 1.7-.8-1.7-1.7-.8 1.7-.8z\"/></svg>", "ccs": "<svg class=\"ic i-ccs\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"5\" y=\"3\" width=\"14\" height=\"18\" rx=\"2.5\"/><path d=\"M9 16.5h6\"/><path class=\"ac\" d=\"M12 6.3l1.4 2.9 3.1.4-2.3 2.2.6 3.1-2.8-1.5-2.8 1.5.6-3.1-2.3-2.2 3.1-.4z\"/></svg>", "idx": "<svg class=\"ic i-idx\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"3.5\" y=\"3.5\" width=\"7\" height=\"8\" rx=\"1.6\"/><rect x=\"13.5\" y=\"3.5\" width=\"7\" height=\"8\" rx=\"1.6\"/><rect x=\"3.5\" y=\"14\" width=\"7\" height=\"6.5\" rx=\"1.6\"/><rect class=\"ac\" x=\"13.5\" y=\"14\" width=\"7\" height=\"6.5\" rx=\"1.6\"/></svg>", "trade": "<svg class=\"ic i-trade\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 8h13l-3.5-3.5M20 16H7l3.5 3.5\"/><circle class=\"ac\" cx=\"19\" cy=\"8\" r=\"1.8\"/><circle class=\"ac\" cx=\"5\" cy=\"16\" r=\"1.8\"/></svg>", "market": "<svg class=\"ic i-market\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M3.5 12.2V4.5a1 1 0 0 1 1-1h7.7l8.6 8.6a1.5 1.5 0 0 1 0 2.1l-6.6 6.6a1.5 1.5 0 0 1-2.1 0z\"/><circle class=\"ac\" cx=\"8\" cy=\"8\" r=\"1.9\"/></svg>", "guide": "<svg class=\"ic i-guide\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 6.5C10 5 7 4.5 3.5 5v13.5c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5zM12 6.5V20\"/><path class=\"ac\" d=\"M15 8.5h3v1.6h-3z\"/></svg>", "support": "<svg class=\"ic i-support\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.4 4.3 4.3 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z\"/><path class=\"ac\" d=\"M12 10.8l.6 1.3 1.3.6-1.3.6-.6 1.3-.6-1.3-1.3-.6 1.3-.6z\"/></svg>", "server": "<svg class=\"ic i-server\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 5.5h16a1.5 1.5 0 0 1 1.5 1.5v9a1.5 1.5 0 0 1-1.5 1.5h-9l-4.5 3.5v-3.5H4A1.5 1.5 0 0 1 2.5 16V7A1.5 1.5 0 0 1 4 5.5z\"/><circle class=\"ac\" cx=\"8.5\" cy=\"11.5\" r=\"1.4\"/><circle class=\"ac\" cx=\"15.5\" cy=\"11.5\" r=\"1.4\"/></svg>", "invite": "<svg class=\"ic i-invite\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"10\" cy=\"8\" r=\"3.8\"/><path d=\"M3 20.5c.6-3.8 3.5-6 7-6 1.6 0 3 .4 4.2 1.2\"/><path class=\"ac-s\" d=\"M18.5 14.5v6M15.5 17.5h6\"/></svg>", "memb": "<svg class=\"ic i-memb\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 18.5h16l1-10-5 3.5L12 5l-4 7-5-3.5z\"/><circle class=\"ac\" cx=\"12\" cy=\"14.5\" r=\"1.6\"/></svg>", "perfil": "<svg class=\"ic i-perfil\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"9\"/><circle cx=\"12\" cy=\"10\" r=\"3\"/><path d=\"M6.5 18.3c1.2-2.2 3.2-3.3 5.5-3.3s4.3 1.1 5.5 3.3\"/><circle class=\"ac\" cx=\"12\" cy=\"10\" r=\"1\"/></svg>", "ajustes": "<svg class=\"ic i-ajustes\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 7h9M17 7h3M4 17h3M11 17h9M4 12h3M11 12h9\"/><circle cx=\"15\" cy=\"7\" r=\"2\"/><circle cx=\"9\" cy=\"17\" r=\"2\"/><circle class=\"ac\" cx=\"9\" cy=\"12\" r=\"2\"/></svg>", "tema": "<svg class=\"ic i-tema\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 3a9 9 0 1 0 0 18c1.2 0 1.8-.8 1.8-1.7 0-1.2-1-1.6-1-2.6 0-1 .8-1.7 1.8-1.7h2.2A4.2 4.2 0 0 0 21 10.8C21 6.5 17 3 12 3z\"/><circle class=\"ac\" cx=\"7.5\" cy=\"11\" r=\"1.4\"/><circle cx=\"10\" cy=\"7\" r=\"1.2\"/><circle cx=\"15\" cy=\"7.5\" r=\"1.2\"/></svg>", "regalo": "<svg class=\"ic i-regalo\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"3.5\" y=\"8.5\" width=\"17\" height=\"4\" rx=\"1\"/><path d=\"M5 12.5v7a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-7M12 8.5v12\"/><path class=\"ac\" d=\"M12 8.5C10.5 5 7.5 4.5 7.5 6.5s3 2 4.5 2zm0 0c1.5-3.5 4.5-4 4.5-2s-3 2-4.5 2z\"/></svg>", "chispa": "<svg class=\"ic i-chispa\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path class=\"ac\" d=\"M12 2.5c.6 4.8 2.7 6.9 7.5 7.5-4.8.6-6.9 2.7-7.5 7.5-.6-4.8-2.7-6.9-7.5-7.5 4.8-.6 6.9-2.7 7.5-7.5z\"/><path class=\"ac\" d=\"M19 16l.6 1.4 1.4.6-1.4.6-.6 1.4-.6-1.4-1.4-.6 1.4-.6z\"/></svg>", "nft": "<svg class=\"ic i-nft\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"5\" y=\"3\" width=\"14\" height=\"18\" rx=\"2.5\"/><path class=\"ac-s\" d=\"M9.5 9.5l5 5M14.5 9.5l-5 5\"/></svg>"};
 // CAMBIÁ ESTO: menú de arriba → [título, [[grupo, [[icono, opción, link]]]]] (los nombres están en TEXTOS)
 const MENUS = [
-  ["m_col", [["g_col", [["inv", "o_inv", "#inventario"], ["ccs", "o_ccs", "#ccs"], ["idx", "o_idx", "#index"]]]]],
+  ["m_col", [["g_col", [["inv", "o_inv", "#inventario"], ["ccs", "o_ccs", "#ccs"], ["idx", "o_idx", "#index"]]], ["g_top", [["top", "o_top", "#top"]]]]],
   ["m_com", [["g_com", [["trade", "o_trade", "#comandos"], ["market", "o_market", "#mercado"]]]]],
   ["m_games", []],
   ["m_res", [["g_about", [["guide", "o_guide", "#comandos"], ["support", "o_support", "#membresias"]]],
              ["g_discord", [["server", "o_server", "#comandos"], ["invite", "o_invite", "#comandos"]]]]]
 ];
+ICO.top = '<svg class="ic i-top" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.5 4h9v5.5a4.5 4.5 0 0 1-9 0z"/><path d="M7.5 6H4.5a3 3 0 0 0 3 4M16.5 6h3a3 3 0 0 1-3 4M12 14v3.5M8.5 20h7"/><path class="ac" d="M9.5 20l.6-2.5h3.8l.6 2.5"/></svg>';
 const cont = document.getElementById("menus");
 function construirMenus() {
   cont.replaceChildren();
@@ -1216,6 +1217,8 @@ function pintarNota(otro, datos) {
   else if (nota) b.innerHTML = `<span class="nt-t">${apEsc(nota)}</span>`; // hasta 3 renglones; el resto, tocándola
   else b.textContent = otro ? "" : pt("nota_ph");
   b.title = otro ? "" : pt("nota_ph");
+  // un solo artista: va centrado; si son varios, al costado
+  b.classList.toggle("un-art", !!can && !/,|&|\s(x|y|and|feat\.?|ft\.?|with)\s/i.test(String(can.a || "")));
   if (can) requestAnimationFrame(() => marquesina(b.querySelector(".nt-c b")));
   requestAnimationFrame(() => { const t = b.querySelector(".nt-t"); b.classList.toggle("larga", !!t && t.scrollHeight > t.clientHeight + 1); });
 }
@@ -3209,9 +3212,27 @@ function pintarMercado(irA) {
   mostrarMk({ items: lista.slice((pintarMercado.pag - 1) * POR_PAGINA, pintarMercado.pag * POR_PAGINA), total: lista.length, porPagina: POR_PAGINA });
 }
 const cacheMk = new Map();
-function pintarMercadoSrv() {
+// la última página que viste queda guardada: al volver al market aparece al toque y se actualiza de fondo
+try { const g = JSON.parse(localStorage.getItem("mk_cache") || "null"); if (g && Array.isArray(g) && !enPrueba()) for (const [k, v] of g) if (v && v.r && Date.now() - v.t < 864e5) cacheMk.set(k, { r: v.r, t: 0 }); } catch {}
+function mkGuardarCache() { clearTimeout(mkGuardarCache.t); mkGuardarCache.t = setTimeout(() => { try { localStorage.setItem("mk_cache", JSON.stringify([...cacheMk].slice(-6).map(([k, v]) => [k, { r: { ...v.r, coins: undefined }, t: v.t }]))); } catch {} }, 500); }
+function mkPregunta() {
   const [idol, grupo, era, evento, rareza, max, vend, orden] = mkF.map(f => f.value.trim());
-  const q = new URLSearchParams({ idol, grupo, era, evento, rareza, max, vendedor: vend, orden, faltan: campo("mFaltan").checked ? 1 : "", mias: mkSoloMias ? 1 : "", tipo: mkTipo, cat: mkTipo === "packs" ? campo("mPCat").value : "", pack: mkTipo === "packs" ? campo("mPack").value : "", pag: pintarMercado.pag });
+  return new URLSearchParams({ idol, grupo, era, evento, rareza, max, vendedor: vend, orden, faltan: campo("mFaltan").checked ? 1 : "", mias: mkSoloMias ? 1 : "", tipo: mkTipo, cat: mkTipo === "packs" ? campo("mPCat").value : "", pack: mkTipo === "packs" ? campo("mPack").value : "", pag: pintarMercado.pag || 1 });
+}
+// apenas entras a la página (con sesión) el market se baja de fondo, con sus fotos, así cuando vas ya está
+function mkPrecargar() {
+  if (!mkReal() || mkPrecargar.hecho || location.hash === "#mercado") return;
+  mkPrecargar.hecho = true;
+  const q = mkPregunta(), clave = q.toString();
+  if (cacheMk.has(clave) && cacheMk.get(clave).t) return;
+  api("/api/mercado?" + q, true).then(r => {
+    if (cacheMk.has(clave) && cacheMk.get(clave).t) return;
+    cacheMk.set(clave, { r, t: Date.now() }); mkGuardarCache();
+    precargar((r.items || []).filter(x => !x.pack && x.img).map(x => [imgApi(x.img) || x.img, x.rareza]));
+  }).catch(() => { mkPrecargar.hecho = false; });
+}
+function pintarMercadoSrv() {
+  const q = mkPregunta();
   const clave = q.toString(), n = (pintarMercadoSrv.n || 0) + 1, en = idioma === "en";
   pintarMercadoSrv.n = n;
   const g = cacheMk.get(clave);
@@ -3220,7 +3241,7 @@ function pintarMercadoSrv() {
   clearTimeout(pintarMercadoSrv.t);
   pintarMercadoSrv.t = setTimeout(() => api("/api/mercado?" + q, true).then(r => {
     if (n !== pintarMercadoSrv.n) return;
-    cacheMk.set(clave, { r, t: Date.now() }); if (cacheMk.size > 40) cacheMk.delete(cacheMk.keys().next().value);
+    cacheMk.delete(clave); cacheMk.set(clave, { r, t: Date.now() }); if (cacheMk.size > 40) cacheMk.delete(cacheMk.keys().next().value); mkGuardarCache();
     if (typeof r.coins === "number") { DEMO.monedas = r.coins; mkSaldo(); }
     mostrarMk(r);
   }).catch(e => {
@@ -3230,7 +3251,8 @@ function pintarMercadoSrv() {
     campo("mk-cuenta").textContent = /404/.test(String(e && e.message))
       ? (en ? "The market isn't connected to the bot yet. Coming very soon 👀" : "El mercado todavía no está conectado con el bot. ¡Muy pronto! 👀")
       : (en ? "The bot didn't answer. Try again." : "El bot no respondió. Prueba de nuevo.");
-  }), g ? 0 : 200);
+  }), g || !pintarMercadoSrv.escribiendo ? 0 : 200);
+  pintarMercadoSrv.escribiendo = false;
 }
 function mostrarMk(r) {
   const en = idioma === "en";
@@ -3338,7 +3360,7 @@ async function mkComprar() {
     const ok = new Set((r.compradas || []).map(String)), mal = r.fallaron || [];
     if (typeof r.coins === "number") DEMO.monedas = r.coins;
     mkGuardarCarro(mkCarro().filter(x => !ok.has(x.codigo) && !mal.some(m => m.codigo === x.codigo && m.sacar)));
-    cacheMk.clear();
+    cacheMk.clear(); try { localStorage.removeItem("mk_cache"); } catch {}
     msg.className = "mk-msg " + (ok.size ? "ok" : "mal");
     msg.textContent = (ok.size ? (en ? `Done! You bought ${ok.size} card(s). They're in your inventory now.` : `¡Listo! Compraste ${ok.size} carta(s). Ya están en tu inventario.`) : "") +
       (mal.length ? (ok.size ? " " : "") + (en ? `${mal.length} couldn't be bought: ` : `${mal.length} no se pudo comprar: `) + mal.map(m => m.motivo || m.codigo).slice(0, 3).join(" · ") : "");
@@ -3514,7 +3536,7 @@ async function mkPublicar() {
     msg.className = "mk-msg " + (ok ? "ok" : "mal");
     msg.textContent = (ok ? (en ? `Listed ${qu(ok)}!` : `¡Publicaste ${qu(ok)}!`) : "") + (mal.length ? " " + mal.map(m => m.motivo || m.codigo).slice(0, 3).join(" · ") : "");
     for (const c of r.publicadas || []) { mkSel.delete(String(c)); mkSel.delete("pk:" + c); }
-    cacheMk.clear(); mkValores.clear();
+    cacheMk.clear(); try { localStorage.removeItem("mk_cache"); } catch {} mkValores.clear();
     try { cargarYo(true); } catch {}
     if (!mkSel.size) irPaso(1, true); else pintarSelVender();
     pintarMercado(pintarMercado.pag);
@@ -3526,7 +3548,7 @@ async function mkPublicar() {
 async function mkQuitar(x) {
   const en = idioma === "en";
   if (!mkReal()) { mkGuardarMiasPrueba(mkMiasPrueba().filter(y => y.codigo !== x.codigo)); try { localStorage.setItem("mk_packs_prueba", JSON.stringify(mkPacksMiosPrueba().filter(y => y.codigo !== x.codigo))); } catch {} if (detalle.open) detalle.close(); pintarMercado(pintarMercado.pag); return; }
-  try { await apPost("/api/mercado/quitar", { codigo: x.codigo }); cacheMk.clear(); if (detalle.open) detalle.close(); try { cargarYo(true); } catch {} pintarMercado(pintarMercado.pag); }
+  try { await apPost("/api/mercado/quitar", { codigo: x.codigo }); cacheMk.clear(); try { localStorage.removeItem("mk_cache"); } catch {} if (detalle.open) detalle.close(); try { cargarYo(true); } catch {} pintarMercado(pintarMercado.pag); }
   catch (e) { campo(detalle.open ? "det-aviso" : "mk-cuenta").textContent = e && e.status === 404 ? (en ? "The market isn't connected to the bot yet." : "El mercado todavía no está conectado con el bot.") : (e && e.message) || ""; }
 }
 // lo que compraste en la tienda aparece en tu inventario (Ítems) al toque; después el bot lo confirma
@@ -3616,7 +3638,7 @@ campo("mk-tienda").addEventListener("click", async e => {
   } finally { b.disabled = false; b.textContent = antes; }
 });
 // eventos
-for (const f of [...mkF, campo("mFaltan"), campo("mPack")]) f.addEventListener("input", () => pintarMercado());
+for (const f of [...mkF, campo("mFaltan"), campo("mPack")]) f.addEventListener("input", () => { pintarMercadoSrv.escribiendo = f.tagName === "INPUT" && f.type !== "checkbox"; pintarMercado(); });
 campo("mPCat").addEventListener("input", () => { mkLlenarPacks(); pintarMercado(); });
 for (const id of ["tCat", "tBuscar", "tMoneda", "tOrden"]) campo(id).addEventListener("input", () => pintarTienda(true));
 campo("tLimpiar").addEventListener("click", () => { for (const id of ["tCat", "tBuscar", "tMoneda", "tOrden"]) campo(id).value = ""; pintarTienda(true); });
@@ -4442,6 +4464,7 @@ async function cargarYo(forzar) {
     const datos = await pedirYo();
     const texto = JSON.stringify(datos);
     ultimoYo = { id: s.id, t: Date.now(), texto, datos };
+    try { (window.requestIdleCallback || setTimeout)(() => { try { mkPrecargar(); } catch {} }, { timeout: 2500 }); } catch {}
     if (texto === guardado) return; // no cambió nada
     aplicarYo(datos);
     guardarGrande(clave, texto);
@@ -4460,7 +4483,132 @@ addEventListener("focus", refrescarAlVolver);
 // lo que regalaste hace poco: si el bot tarda en enterarse, no vuelve a aparecer en tu inventario
 var rgDados = new Map(); // código → cuándo
 var notaLocal = null; // { web: { nota, cancion, notaColor }, hasta }
+// TOP: los primeros en cowons, tinkets, packs, y quién tiene más cartas de un grupo o de un idol
+const TP_TXT = {
+  es: { cowons: "Cowons", tinkets: "Tickets", packs: "Packs", cartas: "Cartas", nota: "Se actualiza cada 10 minutos", grupoPh: "aespa", idolPh: "Karina", lGrupo: "Grupo", lIdol: "Idol",
+        ayuda: "Pon un grupo, un idol o los dos. Por ejemplo: aespa y Karina.",
+        u: { cowons: "cowons", tinkets: "tickets", packs: "packs", cartas: "cartas" }, cargando: "Cargando…", nadie: "Todavía no hay nadie aquí.", error: "El bot no respondió. Prueba de nuevo.", elegi: "Elige un grupo o un idol.",
+        orden: { cartas: "Más cartas", progreso: "Progreso", primero: "Primero en completar" }, nadieAll: "Nadie lo completó todavía.", ordenPor: "Ordenar por" },
+  en: { cowons: "Cowons", tinkets: "Tickets", packs: "Packs", cartas: "Cards", nota: "Updates every 10 minutes", grupoPh: "aespa", idolPh: "Karina", lGrupo: "Group", lIdol: "Idol",
+        ayuda: "Type a group, an idol or both. For example: aespa and Karina.",
+        u: { cowons: "cowons", tinkets: "tickets", packs: "packs", cartas: "cards" }, cargando: "Loading…", nadie: "Nobody here yet.", error: "The bot didn't answer. Try again.", elegi: "Pick a group or an idol.",
+        orden: { cartas: "Most cards", progreso: "Progress", primero: "First to complete" }, nadieAll: "Nobody has completed it yet.", ordenPor: "Sort by" },
+};
+let tpTipo = "cowons";
+const tpCache = new Map();
+const tpT = () => TP_TXT[idioma === "en" ? "en" : "es"];
+// para Grupos e Idols arranca con el que más tienes (o el más común del Index)
+function tpPorDefecto(col) {
+  const n = new Map();
+  for (const c of (inventario.length ? inventario : catalogo)) if (c[col]) n.set(c[col], (n.get(c[col]) || 0) + 1);
+  return [...n].sort((a, b) => b[1] - a[1])[0]?.[0] || "";
+}
+function tpPrueba(tipo, q) {
+  const nombres = ["minji.luv", "haerin_cat", "wonyoungism", "karinabby", "yujin.ssi", "danielle_m", "sakura.cherry", "jiwoo☆", "lunacollects", "cortis.fan", "rome", "yuqi_vibes", "bbangsaz", "kiki.daisy", "ivedive"];
+  const base = { cowons: 900000, tinkets: 3000, packs: 60, grupo: 400, idol: 120 }[tipo] || 100;
+  let x = [...(tipo + q)].reduce((a, c) => a + c.charCodeAt(0), 0);
+  const l = nombres.map((u, i) => { x = (x * 9301 + 49297) % 233280; return { id: "", usuario: u, nombre: u, avatar: null, n: Math.max(1, Math.round(base / (1 + i * .55) * (.8 + x / 233280 * .4))) }; }).sort((a, b) => b.n - a.n);
+  const orden = campo("tpOrden").value;
+  if (tipo === "cartas") {
+    const total = campo("tpIdol").value.trim() ? 12 : 48;
+    const conProg = l.map((y, i) => ({ ...y, copias: y.n, total, distintas: i < 4 ? total : Math.max(1, total - Math.floor(i * 1.3)) }));
+    if (orden === "progreso") return conProg.sort((a, b) => b.distintas - a.distintas).map(y => ({ ...y, n: y.distintas })).slice(0, 10);
+    if (orden === "primero") return conProg.sort((a, b) => b.distintas - a.distintas).slice(0, 10).map((y, i) => ({ ...y, n: y.distintas, fecha: y.distintas >= total ? Date.now() - (300 - i * 37) * 864e5 : null }));
+    return conProg.slice(0, 10);
+  }
+  return l.slice(0, 10);
+}
+function pintarTop() {
+  const t = tpT(), en = idioma === "en";
+  campo("tp-nota").textContent = t.nota;
+  for (const b of campo("tp-tabs").children) { b.textContent = t[b.dataset.tp]; b.setAttribute("aria-selected", b.dataset.tp === tpTipo); }
+  const porNombre = tpTipo === "cartas";
+  campo("tp-busca").hidden = !porNombre;
+  campo("tp-l-g").textContent = t.lGrupo; campo("tp-l-i").textContent = t.lIdol; campo("tp-l-o").textContent = t.ordenPor; campo("tp-ayuda").textContent = t.ayuda;
+  const sel = campo("tpOrden"); sel.setAttribute("aria-label", t.ordenPor); for (const o of sel.options) o.textContent = t.orden[o.value];
+  const orden = porNombre ? sel.value : "";
+  campo("tpGrupo").placeholder = t.grupoPh; campo("tpIdol").placeholder = t.idolPh;
+  if (porNombre && !campo("tpGrupo").value.trim() && !campo("tpIdol").value.trim() && !pintarTop.tocado) campo("tpGrupo").value = tpPorDefecto(1);
+  const grupo = porNombre ? campo("tpGrupo").value.trim() : "", idol = porNombre ? campo("tpIdol").value.trim() : "";
+  const q = [grupo, idol].filter(Boolean).join("|");
+  const clave = tpTipo + "|" + q.toLowerCase() + "|" + orden, n = (pintarTop.n || 0) + 1; pintarTop.n = n;
+  const mostrar = (lista, msj) => {
+    if (n !== pintarTop.n) return;
+    const u = t.u[tpTipo], fmt = v => Number(v || 0).toLocaleString(en ? "en-US" : "es-AR");
+    // grupos e idols: al lado sale "Completa" o cuánto te falta (en %)
+    const insignia = x => {
+      if (!orden || !x.total) return "";
+      const d = x.distintas ?? (orden === "cartas" ? null : x.n);
+      if (d == null) return "";
+      return d >= x.total ? `<em class="tp-ok">🏆 ${en ? "Complete" : "Completa"}</em>` : `<em class="tp-pct">${Math.min(99, Math.floor(d / x.total * 100))} %</em>`;
+    };
+    const valor = x => `<span class="tp-v"><b>${fmt(orden ? (x.copias ?? x.n) : x.n)}</b> ${u}</span>` + insignia(x);
+    const dia = f => new Date(f).toLocaleDateString(en ? "en-US" : "es-AR", { day: "numeric", month: "short", year: "numeric" });
+    const fila = (x, i) => `<span class="dueno" role="link" tabindex="0" data-quien="${apEsc(x.id || "")}">${iconoDueno(x.nombre || x.usuario, x.avatar, x.id)}<span>${apEsc(x.nombre || x.usuario)}</span></span>`;
+    // "Primero en completar": una lista (sin podio) con medallas y la fecha abajo del nombre
+    const enLista = false;
+    const fecha = x => x.fecha ? `<small class="tp-fecha"><span class="tp-fl">${en ? "Completed on" : "Completada el"} </span>${dia(x.fecha)}</small>` : "";
+    campo("top").classList.toggle("tp-solo-lista", enLista);
+    if (enLista) {
+      campo("tp-podio").replaceChildren();
+      campo("tp-lista").innerHTML = lista.slice(0, 10).map((x, i) => `<li class="tp-l${i < 3 ? " tp-m" + (i + 1) : ""}"><b class="tp-pos">${i < 3 ? ["🥇", "🥈", "🥉"][i] : "#" + (i + 1)}</b><span class="tp-quien">${fila(x, i)}${x.fecha ? `<small class="tp-fecha"><span class="tp-fl">${en ? "Completed on" : "Completada el"} </span>${dia(x.fecha)}</small>` : ""}</span><span class="tp-n">${valor(x)}</span></li>`).join("");
+      campo("tp-vacio").hidden = !!lista.length; campo("tp-vacio").textContent = msj || t.nadie;
+      return;
+    }
+    const podio = lista.slice(0, 3);
+    campo("tp-podio").replaceChildren(...[1, 0, 2].filter(i => podio[i]).map(i => {
+      const x = podio[i], d = document.createElement("div");
+      d.className = "tp-p tp-p" + (i + 1);
+      d.innerHTML = `<b class="tp-pos">${i + 1}</b>${fila(x, i)}${fecha(x)}<span class="tp-n">${valor(x)}</span>`;
+      return d;
+    }));
+    campo("tp-lista").innerHTML = lista.slice(3, 10).map((x, i) => `<li><b class="tp-pos">${i + 4}</b><span class="tp-quien">${fila(x, i + 3)}${fecha(x)}</span><span class="tp-n">${valor(x)}</span></li>`).join("");
+    campo("tp-vacio").hidden = !!lista.length; campo("tp-vacio").textContent = msj || (orden === "primero" ? t.nadieAll : t.nadie);
+  };
+  if (porNombre && !q) return mostrar([], t.elegi);
+  if (enPrueba() || !(typeof API === "string")) return mostrar(tpPrueba(tpTipo, q));
+  const g = tpCache.get(clave);
+  if (g) { mostrar(g.l); if (Date.now() - g.t < 120e3) return; }
+  else { campo("tp-podio").replaceChildren(); campo("tp-lista").textContent = ""; campo("tp-vacio").hidden = false; campo("tp-vacio").textContent = t.cargando; }
+  clearTimeout(pintarTop.t);
+  pintarTop.t = setTimeout(() => api("/api/top?" + new URLSearchParams(porNombre ? { tipo: "cartas", grupo, idol, orden } : { tipo: tpTipo })).then(r => {
+    const l = (r && r.lista) || []; tpCache.set(clave, { l, t: Date.now() }); mostrar(l);
+  }).catch(e => { console.warn("API /api/top:", e); if (!g) mostrar([], t.error); }), g || !pintarTop.escribiendo ? 0 : 300);
+  pintarTop.escribiendo = false;
+}
+campo("tp-tabs").addEventListener("click", e => { const b = e.target.closest("button[data-tp]"); if (!b) return; tpTipo = b.dataset.tp; pintarTop(); });
+campo("tpOrden").addEventListener("change", () => pintarTop());
+campo("tp-busca").addEventListener("submit", e => { e.preventDefault(); pintarTop(); });
+for (const id of ["tpGrupo", "tpIdol"]) campo(id).addEventListener("input", () => { pintarTop.tocado = true; pintarTop.escribiendo = true; pintarTop(); });
+sugerencias({ tpGrupo: 1, tpIdol: 0 }, catalogo, () => pintarTop());
+addEventListener("hashchange", () => { if (location.hash === "#top") pintarTop(); });
+if (location.hash === "#top") setTimeout(pintarTop, 0);
+// el botoncito de membresía del menú de cuenta: si tienes una, sale su logo (la foto del plan con sus colores)
+var miMemb = "";
+// los logos (las gemitas de cada plan, sacadas de sus fotos)
+const GEMA_MEMB = { lullaby: "img/1e322f75b268.webp", go: "img/f120d1f1a36a.webp", fashion: "img/2b911e05e454.webp" };
+function pintarMembYo() {
+  const a = document.querySelector("#cu-quien .cu-memb"); if (!a) return;
+  let i = -1; try { i = CLAVES_MEMB.indexOf(miMemb); } catch { return; }
+  const m = i >= 0 && membresias[i];
+  if (!a._ico) a._ico = a.querySelector("svg");
+  a.classList.toggle("tiene", !!m);
+  if (m) {
+    a.style.setProperty("--a", m[3]); a.style.setProperty("--b", m[4]);
+    let f = a.querySelector(".cu-memb-f"); if (!f) { f = document.createElement("span"); f.className = "cu-memb-f"; f.setAttribute("aria-hidden", "true"); a.prepend(f); }
+    f.style.backgroundImage = `url("${GEMA_MEMB[miMemb]}")`;
+    if (a._ico) a._ico.hidden = true;
+    a.title = L(m[0]); const sp = a.querySelector("span:not(.cu-memb-f)"); sp.textContent = L(m[0]); a.removeAttribute("data-i18n-title"); sp.removeAttribute("data-i18n");
+  } else {
+    const f = a.querySelector(".cu-memb-f"); if (f) f.remove();
+    if (a._ico) a._ico.hidden = false;
+    a.setAttribute("data-i18n-title", "u_nomem"); a.querySelector("span:not(.cu-memb-f)").setAttribute("data-i18n", "u_nomem");
+    a.title = tr("u_nomem"); a.querySelector("span:not(.cu-memb-f)").textContent = tr("u_nomem");
+  }
+}
 function aplicarYo(datos) {
+  miMemb = (datos && typeof datos.membresia === "string") ? datos.membresia : "";
+  try { pintarMembYo(); } catch {}
   if (datos && notaLocal && Date.now() < notaLocal.hasta) datos.web = { ...(datos.web || {}), ...notaLocal.web };
   const s = sesionDiscord();
   inventario.length = 0;
@@ -4530,9 +4678,9 @@ function precargarLote(nombre, lista, max) {
 var ccsTodas = [];
 var misCcs = new Set();
 var CCS_TXT = {
-  es: { titulo: "Tus CCs", que: "Las Completion Cards se consiguen al completar una era.", buscar: "Buscar grupo, era o idol", faltan: "Ocultar las que tengo",
+  es: { titulo: "Tus CCs", que: "Las Completion Cards se consiguen al completar una era.", buscar: "Buscar grupo, era o idol", faltan: "Ocultar completadas",
     cuenta: "{a} de {b}", ninguna: "Todavía no tienes CCs. ¡Completa una era para conseguir la primera!", nada: "No hay CCs que coincidan.", sin: "Todavía no hay CCs para mostrar.", falta: "Falta", tengo: "✓ Tengo" },
-  en: { titulo: "Your CCs", que: "Completion Cards are earned by completing an era.", buscar: "Search group, era or idol", faltan: "Hide the ones I have",
+  en: { titulo: "Your CCs", que: "Completion Cards are earned by completing an era.", buscar: "Search group, era or idol", faltan: "Hide completed",
     cuenta: "{a} of {b}", ninguna: "You don't have any CCs yet. Complete an era to get your first one!", nada: "No CCs match.", sin: "No CCs to show yet.", falta: "Missing", tengo: "✓ Owned" }
 };
 function pintarCcs(irA) {
@@ -4556,13 +4704,16 @@ function pintarCcs(irA) {
   campo("cartas-ccs").replaceChildren(...lista.slice((pag - 1) * POR, pag * POR).map(c => {
     const [a, b] = coloresDe(c.id);
     const tengo = misCcs.has(c.id);
-    return crearCarta({ nombre: c.era, r: 0, a, b, img: grandeApi(c.img), falta: !tengo, // las CCs en buena calidad (800 de ancho)
+    return crearCarta({ nombre: c.era, r: 0, a, b, img: ccMini(c.img), falta: !tengo, // en compu común va la liviana; en pantallas nítidas, la de 800
       lineas: `<small>${c.idol ? c.idol + " · " : ""}${c.grupo}</small><small class="cc-id" title="ID">ID: <b>${c.id}</b></small>` + (todas ? `<small class="estado${tengo ? " tengo" : ""}">${tengo ? t("tengo") : t("falta")}</small>` : "") });
   }));
   if (!lista.length) campo("cartas-ccs").textContent = !ccsTodas.length ? t("sin") : busco || todas ? t("nada") : t("ninguna");
   campo("ccs-cuenta").textContent = t("cuenta").replace("{a}", ccsTodas.filter(c => misCcs.has(c.id)).length).replace("{b}", ccsTodas.length);
   armarPaginas(campo("pag-ccs"), pag, paginas, pintarCcs);
+  // la página siguiente se baja de fondo, así al pasar ya está
+  setTimeout(() => { for (const c of lista.slice(pag * POR, (pag + 1) * POR)) { const u = ccMini(c.img); if (u && !esLocal(u)) { const im = new Image(); im.decoding = "async"; im.src = u; } } }, 600);
 }
+function ccMini(u) { return typeof API === "string" && u && u.startsWith(API + "/img/cc/") && !u.includes("?") ? u + "?w=" + ((window.devicePixelRatio || 1) >= 1.2 ? 800 : 320) : grandeApi(u); }
 for (const id of ["cIdol", "cGrupo", "cEra"]) campo(id).addEventListener("input", () => pintarCcs(1));
 // sugerencias mientras escribes (como en el inventario): salen de las CCs del bot
 var ccsFilas = [];
@@ -4573,13 +4724,15 @@ campo("ccs-faltan").addEventListener("click", e => {
   b.setAttribute("aria-pressed", b.getAttribute("aria-pressed") !== "true");
   pintarCcs(1);
 });
-// todas las CCs del bot (no hace falta sesión)
+// todas las CCs del bot (no hace falta sesión): la lista guardada se muestra al toque y después se actualiza
+try { const g = !enPrueba() && JSON.parse(localStorage.getItem("ccs_cache") || "null"); if (g && Array.isArray(g.l) && g.l.length) { ccsTodas = g.l; ccsFilas.length = 0; for (const c of ccsTodas) ccsFilas.push([c.idol, c.grupo, c.era]); setTimeout(() => { try { pintarCcs(1); } catch {} }, 0); } } catch {}
 api("/api/ccs").then(lista => {
   ccsTodas = (lista || []).map(c => ({ id: String(c.id), grupo: c.grupo || "", era: c.era || "", idol: c.idol || "", img: /\/img\/cc\//.test(c.img || "") ? imgApi(c.img) : (c.img || "") })); // con el bot nuevo llegan en webp
   ccsFilas.length = 0;
   for (const c of ccsTodas) ccsFilas.push([c.idol, c.grupo, c.era]);
   if (enPrueba()) for (const c of ccsTodas) if (Math.random() < .5) misCcs.add(c.id);
-  pintarCcs(1); pintarRecientes(); // el perfil muestra tu CC favorita
+  else try { localStorage.setItem("ccs_cache", JSON.stringify({ t: Date.now(), l: ccsTodas })); } catch {}
+  pintarCcs(pintarCcs.pag || 1); pintarRecientes(); // el perfil muestra tu CC favorita
 }).catch(e => {
   console.warn("API /api/ccs:", e);
   // vista de prueba (Claude): no se puede hablar con el bot, así que usa una copia de las CCs reales del bot
@@ -4607,7 +4760,7 @@ function datosPrueba() {
   }
   // unos packs de ejemplo (sin customs inventadas)
   const packs = ["martin", "martin", "shuffle", "elite", "ultra", "mythical", "martin"].map((tipo, k) => ({ codigo: "P" + k, tipo, obtenida: Date.now() }));
-  return { coins: 561967, tinkets: 2465, racha: 4, bio: "coleccionista de STAYC y RIIZE ✿ cambio duplicados", cartas, items: { packs, otros: [] } };
+  return { coins: 561967, tinkets: 2465, racha: 4, membresia: "go", bio: "coleccionista de STAYC y RIIZE ✿ cambio duplicados", cartas, items: { packs, otros: [] } };
 }
 // botón de abajo a la derecha para entrar y salir del modo prueba
 // (solo en la vista de Claude; en la página real no aparece)
@@ -5078,6 +5231,7 @@ api("/api/membresias").then(d => {
   CLAVES_MEMB.forEach((k, i) => { if (d[k] && membresias[i]) { membresias[i][2] = d[k].n || 0; gentePlan[k] = d[k].gente || []; } });
   pintarApoyar();
 }).catch(e => console.warn("API /api/membresias:", e));
+setTimeout(() => { try { pintarMembYo(); } catch {} }, 0);
 function pintarApoyar() {
   document.getElementById("planes").replaceChildren(...membresias.map(([nombre, precio, n, a, b, img, lista], i) => {
     const c = document.createElement("article");
