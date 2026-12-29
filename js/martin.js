@@ -590,7 +590,7 @@ function apCab(titulo, sub, reloj) {
 }
 function apCarta(c, k) {
   const [a, b] = coloresDe(c.id || c.idol + c.era);
-  const t = crearCarta({ nombre: apEsc(c.idol), r: c.rareza, a, b, img: enPrueba() ? c.img : (imgApi(c.img) || c.img), evento: c.evento, lineas: `<small>${apEsc(c.evento || c.era)}</small>` });
+  const t = crearCarta({ nombre: apEsc(c.idol), r: c.rareza, a, b, img: enPrueba() ? c.img : (imgApi(c.img) || c.img), evento: c.evento, lineas: `<small>${apEsc(c.evento ? (c.grupo || c.evento) : (c.era || c.grupo))}</small>` }); // en los packs de evento va el grupo (es más fácil saber quién es)
   if (c.copia != null) t.insertAdjacentHTML("afterbegin", `<span class="copia-n">#${apEsc(c.copia)}</span>`);
   if (k != null) { t.dataset.k = k; t.tabIndex = 0; t.setAttribute("role", "button"); }
   return t;
@@ -993,8 +993,13 @@ campo("perfil-b1").addEventListener("click", () => {
   if (otroPerfil) { // su inventario: se muestra al toque con las cartas que ya vinieron con el perfil, y los packs llegan después
     const q = quienOtro(), o = otroPerfil;
     location.hash = "inventario";
-    if (o.cartas && o.cartas.length && !enPrueba()) {
-      return setTimeout(() => { otroInv = { id: o.id, nombre: o.nombre || o.usuario, avatar: o.avatar, cartas: o.cartas, items: { packs: [], otros: [] } }; tituloInv(); pintar(1); verOtroInv(q, true); }, 30);
+    // su inventario de verdad (no las cartas del perfil, que pueden ser solo sus favoritas): se ve su nombre al toque y la ruedita mientras llega
+    if (!enPrueba()) {
+      return setTimeout(() => {
+        otroInv = { id: o.id, q, nombre: o.nombre || o.usuario, avatar: o.avatar, cartas: [], items: { packs: [], otros: [] }, cargando: true };
+        tituloInv(); const g = campo("cartas-inv"); g.replaceChildren(); g.classList.add("esperando-fotos"); campo("pag-inv") && (campo("pag-inv").hidden = true);
+        verOtroInv(q, true).finally(() => campo("cartas-inv").classList.remove("esperando-fotos"));
+      }, 30);
     }
     return setTimeout(() => verOtroInv(q), 80);
   }
@@ -3054,6 +3059,8 @@ function irAlDueno(quien, el) {
   if (location.hash !== "#perfil") location.hash = "#perfil";
   verOtroPerfil(quien);
 }
+// pasando el mouse (o apoyando el dedo) por alguien, su perfil ya se empieza a pedir
+for (const ev of ["pointerover", "touchstart"]) document.addEventListener(ev, e => { const a = e.target.closest && e.target.closest('.dueno[data-quien]:not([data-quien=""])'); if (a && /^\d{15,21}$/.test(a.dataset.quien)) try { pedirPerfil(a.dataset.quien); } catch {} }, { passive: true });
 document.addEventListener("click", e => {
   const a = e.target.closest('.dueno[data-quien]:not([data-quien=""])');
   if (!a) return;
@@ -4292,10 +4299,10 @@ async function verOtroInv(q, callado) {
     if (enPrueba()) d = { id: "0", nombre: q.replace(/^@/, ""), avatar: null, cartas: inventario.filter(() => Math.random() < .6).map(c => c[10] || null).filter(Boolean), items: { packs: [], otros: [] }, prueba: inventario.filter(() => Math.random() < .6) };
     else d = await api("/api/inv/" + encodeURIComponent(q), true);
     const cartas = d.prueba ? d.prueba : (d.cartas || []).map(c => { const [a, b] = coloresDe(c.id); return [c.idol, c.grupo, c.era, c.rareza, c.copia, a, b, imgApi(c.img), c.evento, c.nft, c]; });
-    if (callado && (!otroInv || String(otroInv.id) !== String(d.id))) return; // ya te fuiste a otro lado
+    if (callado && (!otroInv || (String(otroInv.id) !== String(d.id) && otroInv.q !== q))) return; // ya te fuiste a otro lado
     otroInv = { id: d.id, nombre: d.nombre || d.usuario, avatar: d.avatar, cartas, items: d.items || { packs: [], otros: [] } };
     tituloInv(); pintar(callado ? (pintar.pag || 1) : 1);
-  } catch (e) { if (!callado) msg.textContent = tr("idx_no"); }
+  } catch (e) { if (!callado || (otroInv && otroInv.cargando)) msg.textContent = tr("idx_no"); }
 }
 campo("inv-otro").addEventListener("submit", e => { e.preventDefault(); verOtroInv(campo("inv-quien").value); });
 campo("inv-mia").addEventListener("click", () => { otroInv = null; campo("inv-quien").value = ""; campo("inv-msg").textContent = ""; pintarSesion(); pintar(1); });
@@ -4532,6 +4539,11 @@ function pintarTop() {
   const orden = porNombre ? sel.value : "";
   campo("tpGrupo").placeholder = t.grupoPh; campo("tpIdol").placeholder = t.idolPh;
   const grupo = porNombre ? campo("tpGrupo").value.trim() : "", idol = porNombre ? campo("tpIdol").value.trim() : "";
+  // mientras escribes, solo se busca cuando lo escrito ya es un grupo/idol que existe (así no se piden cosas a medias)
+  if (porNombre && pintarTop.escribiendo && catalogo.length) {
+    const existe = (v, col) => !v || catalogo.some(c => String(c[col] || "").toLowerCase() === v.toLowerCase());
+    if (!existe(grupo, 1) || !existe(idol, 0)) { pintarTop.escribiendo = false; return; }
+  }
   const q = [grupo, idol].filter(Boolean).join("|");
   const clave = tpTipo + "|" + q.toLowerCase() + "|" + orden, n = (pintarTop.n || 0) + 1; pintarTop.n = n;
   const mostrar = (lista, msj) => {
@@ -4557,6 +4569,9 @@ function pintarTop() {
       campo("tp-vacio").hidden = !!lista.length; campo("tp-vacio").textContent = msj || t.nadie;
       return;
     }
+    // así al tocar a alguien su perfil abre al toque con su nombre y foto, y los 3 primeros ya se piden de fondo
+    for (const x of lista) if (x.id && !perfilPista.has(String(x.id))) perfilPista.set(String(x.id), { usuario: x.usuario, nombre: x.nombre, avatar: x.avatar });
+    setTimeout(() => { for (const x of lista.slice(0, 3)) if (x.id) try { pedirPerfil(x.id); } catch {} }, 400);
     const podio = lista.slice(0, 3);
     campo("tp-podio").replaceChildren(...[1, 0, 2].filter(i => podio[i]).map(i => {
       const x = podio[i], d = document.createElement("div");

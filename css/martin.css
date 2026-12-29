@@ -2583,10 +2583,10 @@ html.claro select.sel-abierto{background-image:url("data:image/svg+xml,%3Csvg xm
 }
 #mercado .mk-hero-deco{display:none!important}
 @media(min-width:701px){#perfil .ig-nota.con-cancion.un-art .nt-c small{text-align:center}}
-.cu-memb.tiene{position:relative;border:0;padding:0;background:none;width:38px;height:38px}
+.cu-memb.tiene{position:relative;padding:5px;width:38px;height:38px;border-radius:11px;border:1px solid color-mix(in srgb,var(--a) 70%,transparent);background:linear-gradient(140deg,color-mix(in srgb,var(--a) 22%,transparent),color-mix(in srgb,var(--b) 30%,transparent))}
 .cu-memb.tiene .ic{display:none!important}
 .cu-quien .cu-memb.tiene .cu-memb-f{position:static;clip-path:none;overflow:visible;display:block;width:100%;height:100%;background:center/contain no-repeat;filter:drop-shadow(0 3px 8px var(--b));transition:transform .2s}
-.cu-memb.tiene:hover{background:none}
+.cu-memb.tiene:hover{background:linear-gradient(140deg,color-mix(in srgb,var(--a) 34%,transparent),color-mix(in srgb,var(--b) 44%,transparent))}
 .cu-quien .cu-memb.tiene:hover .cu-memb-f{transform:scale(1.1) rotate(-6deg)}
 /* TOP */
 #top .tp-tabs{display:flex;gap:6px;width:max-content;max-width:100%;overflow-x:auto;scrollbar-width:none;margin:0 auto 18px;padding:5px;background:var(--panel);border:1px solid var(--l12);border-radius:99px}
