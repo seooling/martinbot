@@ -481,6 +481,13 @@ const INFO_PACK = {
 const FOTOS_ALBUM = Object.fromEntries(["lngshot_sc","adp_adp","p1h_unique","team_wof","stayc_2love","kard_re","ateez_ghp5","itzy_motto","twice_tif","rv_queendom","enhypen_tsv","seventeen_fml","txt_bluehour","nct127_2baddies","bts_arirang","h2h_lemontang","katseye_wild","lesserafim_hot","aespa_lemonade","ive_wave"].map(k => [k, "img/album_" + k + ".webp"]));
 const NOMBRES_ALBUM = { lngshot_sc: "LNGSHOT — SHOT CALLERS", team_wof: "&TEAM — We On Fire", p1h_unique: "P1Harmony — UNIQUE", ateez_ghp5: "ATEEZ — Golden Hour Part.5", adp_adp: "ALLDAY PROJECT", kard_re: "KARD — RE:", stayc_2love: "STAYC — 2:LOVE", rv_queendom: "Red Velvet — Queendom", twice_tif: "TWICE — THIS IS FOR", itzy_motto: "ITZY — MOTTO", enhypen_tsv: "ENHYPEN — THE SIN : VANISH", seventeen_fml: "SEVENTEEN — FML", txt_bluehour: "TXT — Blue Hour", nct127_2baddies: "NCT 127 — 2 Baddies", bts_arirang: "BTS — ARIRANG", h2h_lemontang: "Hearts2Hearts — Lemon Tang", katseye_wild: "KATSEYE — WILD", lesserafim_hot: "LE SSERAFIM — HOT", aespa_lemonade: "aespa — LEMONADE", ive_wave: "IVE — WAVE" };
 const COLOR_ALBUM = {"adp_adp":"hsl(28 25% 55%)","aespa_lemonade":"hsl(71 85% 55%)","ateez_ghp5":"hsl(317 85% 55%)","bts_arirang":"hsl(224 25% 55%)","enhypen_tsv":"hsl(205 25% 55%)","h2h_lemontang":"hsl(203 77% 55%)","itzy_motto":"hsl(190 20% 62%)","ive_wave":"hsl(351 85% 55%)","kard_re":"hsl(240 15% 62%)","katseye_wild":"hsl(330 45% 65%)","lesserafim_hot":"hsl(30 54% 55%)","lngshot_sc":"hsl(351 85% 55%)","nct127_2baddies":"hsl(213 70% 50%)","p1h_unique":"hsl(181 85% 45%)","rv_queendom":"hsl(197 29% 55%)","seventeen_fml":"hsl(0 0% 62%)","stayc_2love":"hsl(199 38% 55%)","team_wof":"hsl(36 35% 50%)","twice_tif":"hsl(350 55% 62%)","txt_bluehour":"hsl(214 51% 65%)"};
+// el color de cada pack (sale de su foto): para el fondo en el mercado y la tienda
+const COLOR_PACK = {"birthday":"hsl(335 70% 58%)","booster":"hsl(305 70% 58%)","easter":"hsl(305 70% 58%)","fashion":"hsl(255 70% 58%)","go":"hsl(215 70% 58%)","greengreen":"hsl(125 70% 58%)","halloween":"hsl(35 70% 58%)","lullaby":"hsl(25 70% 58%)","martin":"hsl(205 70% 58%)","martinbirthday":"hsl(335 70% 58%)","motion":"hsl(55 70% 58%)","plushie":"hsl(175 70% 58%)","pride":"hsl(315 70% 58%)","redred":"hsl(5 70% 58%)","seasongreetings":"hsl(215 70% 58%)","summer":"hsl(215 70% 58%)","tnt":"hsl(5 70% 58%)","xmas":"hsl(5 70% 52%)","worldcup":"hsl(140 60% 45%)"};
+function colorPack(tipo, nombre) {
+  const k = String(tipo || ""), ip = INFO_PACK[k] || INFO_PACK[k.toLowerCase()] || [];
+  const porNombre = String(nombre || "").toLowerCase().replace(/\s+pack$/, "").replace(/[^a-z0-9]/g, "");
+  return COLOR_ALBUM[k] || COLOR_PACK[ip[1]] || COLOR_PACK[k.toLowerCase().replace(/[^a-z0-9]/g, "")] || COLOR_PACK[porNombre] || coloresDe("item-" + k)[0];
+}
 const esAlbumTipo = t => !!fotoAlbum(t) || /album$/i.test(String((packsVistos()[t] || {}).nombre || ""));
 const fotoAlbum = k => FOTOS_ALBUM[String(k || "")] || FOTOS_ALBUM[String(k || "").toLowerCase()] || "";
 function infoPack(tipo) {
@@ -2912,7 +2919,6 @@ function pintarDetalle() {
   const desdePerfil = !!vista[pos].closest("#perfil"); // abierta desde un perfil: sin botones, sin "en venta" ni dueño
   const esMk = !!d.mk, en_ = idioma === "en";
   if (esMk) {
-    campo("det-chips").insertAdjacentHTML("beforeend", `<span class="chip mk-chip">${mkCoin(d.mk.precio)}</span>`); // el precio a la vista (en el celu los datos van plegados)
     filas.push([en_ ? "Price" : "Precio", mkCoin(d.mk.precio)]);
     filas.push([en_ ? "Seller" : "Vendedor", d.mk.mia ? (en_ ? "You" : "Tú") : `<a href="#perfil" class="dueno" data-quien="${apEsc(d.mk.vendedorId || (enPrueba() ? d.mk.vendedor : ""))}">${iconoDueno(d.mk.vendedor, d.mk.vendedorAvatar)}<span>${apEsc(d.mk.vendedor)}</span></a>`]);
     if (d.mk.desde) filas.push([en_ ? "Listed" : "Publicada", new Date(d.mk.desde).toLocaleDateString(en_ ? "en-GB" : "es-AR", { day: "2-digit", month: "2-digit", year: "numeric" })]);
@@ -3131,7 +3137,9 @@ campo("mk-tabs").addEventListener("click", e => {
   if (mkTipo === "packs" && campo("mOrden").selectedOptions[0] && campo("mOrden").selectedOptions[0].hidden) campo("mOrden").value = "barato";
   if (mkTipo === "packs") mkLlenarPacks();
   campo("mk-tienda").hidden = mkTipo !== "tienda"; campo("mk-inv").hidden = mkTipo === "tienda";
-  if (mkTipo === "tienda") pintarTienda(); else pintarMercado();
+  // lo que había (cartas o packs) se saca enseguida, así no queda a la vista mientras llega lo nuevo
+  { const c = campo("cartas-mk"); c._tok = (c._tok || 0) + 1; c.classList.remove("esperando-fotos"); c.replaceChildren(); campo("pag-mk").hidden = true; }
+  if (mkTipo === "tienda") pintarTienda(); else pintarMercado(1);
 });
 var mkLista = [], mkDemo = null, mkSoloMias = false;
 const mkReal = () => typeof modoReal !== "undefined" && modoReal && !enPrueba();
@@ -3238,7 +3246,7 @@ function mostrarMk(r) {
       t.className = "mk-pack" + (x.mia ? " mk-mia" : "");
       const alb = esAlbumTipo(x.tipo), partes = String(x.nombre || "").replace(/\s+Album$/i, "").split(/\s+[—–-]\s+/);
       t.className += alb && fotoAlbum(x.tipo) ? " tc-alb" : "";
-      t.style.setProperty("--tc", COLOR_ALBUM[x.tipo] || coloresDe("item-" + x.tipo)[0]);
+      t.style.setProperty("--tc", colorPack(x.tipo, x.nombre));
       t.innerHTML = `<div class="tc-foto"><img class="mk-t-f" onerror="this.style.visibility='hidden'" src="${apEsc(fotoAlbum(x.tipo) || x.img || "")}" alt="" loading="lazy"></div>` +
         `<div class="tc-info"><small>${apEsc(partes.length > 1 ? partes[0] : (alb ? (en ? "Album" : "Álbum") : "Pack"))}</small><b>${apEsc(partes.length > 1 ? partes.slice(1).join(" — ") : x.nombre)}</b></div>` +
         `<div class="mk-pf">${mkCoin(x.precio)}<span class="mk-cp">${apEsc(x.codigo)}</span><button type="button" class="mk-mas${carro.has(x.codigo) ? " en" : ""}" data-mk-k="${k}" aria-label="${en ? "Add to cart" : "Agregar al carrito"}"${x.mia ? " hidden" : ""}>${carro.has(x.codigo) ? MK_ICO_OK : MK_ICO_MAS}</button></div>` +
@@ -3246,9 +3254,22 @@ function mostrarMk(r) {
         "";
       return t;
     }
+    // abajo de la carta: nombre y precio en la primera fila; grupo · era y quién la vende en la segunda
+    const ge = [x.grupo, x.evento || x.era].filter(Boolean).map(apEsc).join(" · ");
     const t = crearCarta({ nombre: x.idol, r: x.rareza, a: x.a, b: x.b, img: x.img, evento: x.evento, ref: "mk:" + k,
-      lineas: `<small>${apEsc(x.evento || x.era || "")}</small><div class="mk-pf">${mkCoin(x.precio)}<span class="mk-cp">#${x.copia}</span>${x.mia ? "" : `<button type="button" class="mk-mas${carro.has(x.codigo) ? " en" : ""}" data-mk-k="${k}" aria-label="${carro.has(x.codigo) ? (en ? "Remove from cart" : "Quitar del carrito") : (en ? "Add to cart" : "Agregar al carrito")}">${carro.has(x.codigo) ? MK_ICO_OK : MK_ICO_MAS}</button>`}</div>` + (x.mia ? `<span class="mk-tuya">${en ? "Your listing" : "Tu publicación"}</span>`
+      lineas: `${mkCoin(x.precio)}<small class="mk-ge" title="${ge}">${ge}</small>` + (x.mia ? `<span class="mk-tuya">${en ? "Yours" : "Tuya"}</span>`
         : `<span class="dueno" role="link" tabindex="0" data-quien="${apEsc(x.vendedorId || (enPrueba() ? x.vendedor : ""))}" title="${apEsc(x.vendedor)}">${iconoDueno(x.vendedor, x.vendedorAvatar)}<span>${apEsc(x.vendedor)}</span></span>`) });
+    t.classList.add("mk-c2");
+    { const pie = t.querySelector(".pie"); if (pie) { const r1 = document.createElement("div"), r2 = document.createElement("div"); r1.className = "mk-r1"; r2.className = "mk-r2";
+      r1.append(...[pie.querySelector(":scope>.fila"), pie.querySelector(":scope>.mk-precio")].filter(Boolean));
+      r2.append(...[pie.querySelector(":scope>.mk-ge"), pie.querySelector(":scope>.dueno, :scope>.mk-tuya")].filter(Boolean));
+      pie.prepend(r1, r2); } }
+    // el número de copia y el botón + van arriba de la foto, en las esquinas
+    const art = t.querySelector(".carta");
+    if (art) {
+      if (x.copia != null && x.copia !== "") art.insertAdjacentHTML("beforeend", `<span class="mk-cp2">#${apEsc(x.copia)}</span>`);
+      if (!x.mia) art.insertAdjacentHTML("beforeend", `<button type="button" class="mk-mas mk-mas2${carro.has(x.codigo) ? " en" : ""}" data-mk-k="${k}" aria-label="${carro.has(x.codigo) ? (en ? "Remove from cart" : "Quitar del carrito") : (en ? "Add to cart" : "Agregar al carrito")}">${carro.has(x.codigo) ? MK_ICO_OK : MK_ICO_MAS}</button>`);
+    }
     t.classList.toggle("mk-mia", !!x.mia);
     t.setAttribute("aria-label", `${x.idol}, #${x.copia}, ${fmtNum(x.precio)} Cowons`);
     return t;
@@ -3553,7 +3574,7 @@ async function pintarTienda(soloFiltro) {
   const tarjeta = (x, esAlb) => {
     const k = esAlb ? x.key : x.id, partes = String(x.nombre || "").split(/\s+[—–-]\s+/);
     const grupo = partes.length > 1 ? partes[0] : (esAlb ? (en ? "Album" : "Álbum") : "Pack"), titulo = partes.length > 1 ? partes.slice(1).join(" — ") : x.nombre;
-    const c = (esAlb && COLOR_ALBUM[k]) || coloresDe("item-" + k)[0];
+    const c = esAlb ? (COLOR_ALBUM[k] || coloresDe("item-" + k)[0]) : colorPack(k, x.nombre);
     return `<div class="mk-t-c${esAlb && fotoAlbum(k) ? " tc-alb" : ""}" style="--tc:${c}"><div class="tc-foto">${foto(x)}</div><div class="tc-info"><small>${apEsc(grupo)}</small><b>${apEsc(titulo)}</b></div><div class="tc-pie">${precio(x)}<button type="button" class="mk-pri" data-${esAlb ? "album" : "pack"}="${apEsc(k)}">${en ? "Buy" : "Comprar"}</button></div></div>`;
   };
   const tc = campo("tCat").value, tq = campo("tBuscar").value.trim().toLowerCase(), tm = campo("tMoneda").value, to = campo("tOrden").value;
@@ -3843,7 +3864,11 @@ function pintarCuenta() {
 function abrirCuenta(si) {
   menuCuenta.hidden = !si;
   yo.setAttribute("aria-expanded", si);
-  if (!si) return;
+  if (!si) { // al cerrarlo vuelve al principio: Ajustes, Tema y el saldo quedan cerrados para la próxima vez
+    for (const [btn, det] of [["cu-saldo", "cu-saldo-det"], ["cu-ajustes", "cu-ajustes-det"], ["aj-tema", "aj-tema-det"]]) { const b = campo(btn), d = campo(det); if (b) b.setAttribute("aria-expanded", "false"); if (d) d.hidden = true; }
+    menuCuenta.classList.remove("en-ajustes");
+    return;
+  }
   notis.hidden = true;
   menuCel(false);
   campo("cu-aviso").textContent = "";
