@@ -387,8 +387,8 @@ function cwWork(r, m) {
   }
   const foto = r.img ? apEsc(cwImg(r.img)) : "";
   d.querySelector(".ap-cuerpo").innerHTML = `<div class="cw-wk">
-    <div class="cw-wk-hero"${foto ? ` style="--foto:url('${foto}')"` : ""}>
-      ${foto ? `<img class="cw-wk-img" alt="" src="${foto}">` : `<div class="cw-wk-img cw-wk-ico">${cwIco("work")}</div>`}
+    <div class="cw-wk-hero">
+      <div class="cw-wk-img cw-wk-ico">${cwIco("work")}</div>
       <div class="cw-wk-gana"><small>${en ? "You earned" : "Ganaste"}</small><b>+${num(r.coins)}</b><span>${cwTexto(emo)} Cowons</span></div>
     </div>
     <p class="cw-wk-t"><span class="cw-wk-tag">${cwIco("work")}${en ? "Work done" : "Trabajo hecho"}</span>${cwTexto(titulo)}</p>
@@ -470,22 +470,24 @@ function cwUna(r, m, chips) {
   const foto = apEsc(imgApi(c.img) || c.img || "");
   const estrella = cwTexto("<:Star:1539115583789080648>");
   const caja = (k, v, x = "") => `<div class="cw-dp-c${x}"><small>${k}</small><b>${v}</b></div>`;
-  cwCuerpo().innerHTML = `<div class="cw-dp">
+  const lista = [[en ? "Card ID" : "ID de la carta", apEsc(c.codigo || "")],
+    [en ? "Group" : "Grupo", apEsc(c.grupo || "")], ["Era", apEsc(c.era || "")], [en ? "Event" : "Evento", apEsc(c.evento || (en ? "No event" : "Sin evento"))],
+    [tr("d_obt"), apEsc(fecha)]].filter(x => x[1]).map(([k, v]) => `<div><dt>${apEsc(k)}</dt><dd>${v}</dd></div>`).join("");
+  cwCuerpo().innerHTML = `<h3 class="cw-dp-tit"><button type="button" class="cw-volver" aria-label="${en ? "Back" : "Volver"}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>/${apEsc(r.comando)}</h3><div class="cw-dp">
     <div class="cw-dp-hero"${foto ? ` style="--foto:url('${foto}')"` : ""}>
       ${foto ? `<img class="cw-dp-img" alt="${apEsc(c.idol)}" src="${foto}">` : ""}
     </div>
     <div class="cw-dp-info">
-      <span class="cw-dp-tag">${cwIco(r.comando)}${en ? "New card!" : "¡Carta nueva!"}</span>
+      <span class="cw-dp-tag">${cwIco(r.comando)}${en ? "New card" : "Carta nueva"}</span>
       <h3 class="cw-dp-idol">${apEsc(c.idol)}</h3>
-      <p class="cw-dp-sub">${apEsc([c.grupo, c.evento || c.era].filter(Boolean).join(" · "))}</p>
-      <div class="cw-dp-cajas">
-        ${c.copia != null ? caja(en ? "Copy" : "Copia", "#" + apEsc(c.copia)) : ""}
-        ${caja(en ? "Rarity" : "Rareza", `<span class="cw-dp-est">${estrella.repeat(Math.max(1, Math.min(3, Number(c.rareza) || 1)))}</span>`)}
-        ${c.codigo ? caja("ID", `<button type="button" class="cw-dp-id" data-copiar="${apEsc(c.codigo)}" title="${en ? "Copy" : "Copiar"}">${apEsc(c.codigo)}</button>`, " cw-dp-c-id") : ""}
+      <p class="cw-dp-sub">${apEsc([c.grupo, c.era].filter(Boolean).join(" · "))}</p>
+      <div class="cw-dp-pills">
+        ${c.copia != null ? `<span>${en ? "Copy" : "Copia"} <b>#${apEsc(c.copia)}</b></span>` : ""}
+        <span>${en ? "Rarity" : "Rareza"} <b class="cw-dp-est">${estrella.repeat(Math.max(1, Math.min(3, Number(c.rareza) || 1)))}</b></span>
       </div>
+      <dl class="cw-dp-lista">${lista}</dl>
       ${chips.length ? `<div class="cw-chips cw-dp-chips">${chips.join("")}</div>` : ""}
       ${extra.length ? `<div class="cw-msj cw-dp-msj">${extra.join("<br>")}</div>` : ""}
-      <p class="cw-dp-fecha">${apEsc(tr("d_obt"))}: ${apEsc(fecha)}</p>
     </div>
   </div><footer class="ap-pie"><button type="button" class="ap-boton cw-listo">${en ? "Done" : "¡Genial!"}</button></footer>`;
   const idb = cwCuerpo().querySelector(".cw-dp-id");
@@ -570,6 +572,7 @@ document.getElementById("cmd-web").addEventListener("click", e => {
   const d = e.currentTarget;
   if (CW.ocupado) return;
   if (e.target.closest(".ap-cerrar,.cw-listo") || e.target === d) return d.close();
+  if (e.target.closest(".cw-volver")) { d.close(); campo("abrir")?.click(); return; }
   const o = e.target.closest(".cw-otra");
   if (o) cwHacer(o.dataset.cmd);
 });
@@ -928,6 +931,24 @@ function apSimular(tipo, conToken) {
   const cartas = Array.from({ length: n }, () => { const c = pool[Math.floor(Math.random() * pool.length)] || catalogo[0]; return { id: c[8], idol: c[0], grupo: c[1], era: c[2], evento: c[4], rareza: c[3], copia: 1 + Math.floor(Math.random() * 40), img: c[7] }; });
   return conToken ? { pack: infoPack(tipo).nombre + " Pack", token: "prueba", elegir: ELIGE_PACK[tipo] ?? 2, segundos: 180, cartas } : { pack: infoPack(tipo).nombre + " Pack", cartas };
 }
+// otro pack tuyo que se ve en el mismo casillero (mismo nombre, aunque el tipo sea otro)
+function apOtroPack(tipo) {
+  const nom = infoPack(tipo).nombre, l = (window.misItems && misItems.packs) || [];
+  return l.find(p => p.tipo === tipo) || l.find(p => infoPack(p.tipo).nombre === nom) || null;
+}
+// si la lista de la página estaba vieja (el bot dice que ese pack ya no está), la actualiza y prueba una vez más con otro
+async function apAbrirPedir(b, grupo, idol) {
+  const pedir = () => apPost("/api/packs/abrir", { codigo: b.dataset.codigo, tipo: b.dataset.tipo, grupo, idol });
+  try { return await pedir(); }
+  catch (e) {
+    if (e.status !== 404 || e.message === "viejo") throw e;
+    try { await cargarYo(true); } catch {}
+    const otro = apOtroPack(b.dataset.tipo);
+    if (!otro) throw e;
+    b.dataset.codigo = otro.codigo; b.dataset.tipo = otro.tipo;
+    return await pedir();
+  }
+}
 async function apAbrir() {
   if (AP.ocupado) return;
   const b = AP.b, tipo = b.dataset.tipo, en = apEn();
@@ -936,14 +957,14 @@ async function apAbrir() {
   apCuerpo().innerHTML = `<div class="ap-cargando"></div><p class="ap-p">${en ? "Opening your pack…" : "Abriendo tu pack…"}</p>`;
   try {
     const r = enPrueba() ? await new Promise(ok => setTimeout(() => ok(apSimular(tipo, ELIGE_PACK[tipo] !== 0)), 700))
-      : await apPost("/api/packs/abrir", { codigo: b.dataset.codigo, tipo, grupo, idol });
+      : await apAbrirPedir(b, grupo, idol);
     AP.ocupado = false;
     // ese pack ya no está: se saca de la lista enseguida (así el próximo "Abrir" usa otro código)
     if (!enPrueba() && window.misItems && misItems.packs) {
       const i = misItems.packs.findIndex(p => p.codigo === b.dataset.codigo);
       if (i >= 0) misItems.packs.splice(i, 1);
-      const otro = misItems.packs.find(p => p.tipo === tipo);
-      if (otro) b.dataset.codigo = otro.codigo;
+      const otro = apOtroPack(b.dataset.tipo);
+      if (otro) { b.dataset.codigo = otro.codigo; b.dataset.tipo = otro.tipo; }
       try { if (campo("fTipo").value === "items") pintarItems(); } catch {}
     }
     r.token ? apElegir(r) : apResultado(r);
@@ -5031,7 +5052,7 @@ function pintarCcs(irA) {
   // la página siguiente se baja de fondo, así al pasar ya está
   setTimeout(() => { for (const c of lista.slice(pag * POR, (pag + 1) * POR)) { const u = ccMini(c.img); if (u && !esLocal(u)) { const im = new Image(); im.decoding = "async"; im.src = u; } } }, 600);
 }
-function ccMini(u) { return typeof API === "string" && u && u.startsWith(API + "/img/cc/") && !u.includes("?") ? u + "?w=" + ((window.devicePixelRatio || 1) >= 1.2 ? 800 : 320) : grandeApi(u); }
+function ccMini(u) { return typeof API === "string" && u && u.startsWith(API + "/img/cc/") && !u.includes("?") ? u + "?w=" + (((window.devicePixelRatio || 1) >= 1.2 || innerWidth > 1000) ? 800 : 320) : grandeApi(u); } // en pantallas grandes las cartas se ven anchas: va la de 800 para que no salga pixelada
 for (const id of ["cIdol", "cGrupo", "cEra"]) campo(id).addEventListener("input", () => pintarCcs(1));
 // sugerencias mientras escribes (como en el inventario): salen de las CCs del bot
 var ccsFilas = [];
