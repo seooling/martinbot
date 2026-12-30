@@ -30,7 +30,7 @@ const TEXTOS = {
   idx_title:["Index","Index"], idx_de:["Index de {q}","{q}'s index"], inv_otro_t:["Ver el inventario de otra persona","See someone else's inventory"], nft_otro_t:["Ver los NFT de otra persona","See someone else's NFTs"], nft_viendo:["Estás viendo los NFT de {q}.","You're viewing {q}'s NFTs."], nft_de:["NFT list de {q}","{q}'s NFT list"], inv_viendo:["Estás viendo el inventario de {q}.","You're viewing {q}'s inventory."], idx_otro_t:["Ver la Index de otra persona","See someone else's Index"], idx_ph:["Usuario o ID de Discord","Discord username or ID"], idx_ver:["Ver","View"], idx_mia:["Volver a la mía","Back to mine"], idx_no:["No encontré a ese usuario.","Couldn't find that user."], idx_buscando:["Buscando…","Searching…"], idx_login:["Inicia sesión para ver la Index de otra persona.","Log in to see someone else's Index."], idx_viendo:["Estás viendo lo que tiene {q}: lo gris es lo que le falta.","You're viewing what {q} owns: grey cards are the ones they're missing."], prog:["Progreso","Progress"], prog_en:["Progreso en {q}","Progress in {q}"], pag_aria:["Paginación del Index","Index pagination"], pag_first:["Primera página","First page"], pag_prev:["Página anterior","Previous page"], pag_next:["Página siguiente","Next page"], pag_last:["Última página","Last page"],
   tengo:["✓ Tengo","✓ Owned"], falta:["Falta","Missing"], todas:["¡Las tienes todas! ✿","You have them all! ✿"], falta1:["¡Te falta 1 carta para completar la colección!","You're 1 card away from completing the collection!"], faltan:["¡Te faltan {n} cartas para completar la colección!","You're {n} cards away from completing the collection!"], ninguna:["¡No te falta ninguna!","You are not missing any!"],
   a_title:["Apoyar","Support"], a_tabs_aria:["Qué quieres ver","What do you want to see"], a_mem:["Membresías","Memberships"], a_gen:["Generates","Generates"], a_kofi:["Ver todo en Ko-fi","See everything on Ko-fi"],
-  a_mes:["al mes","per month"], a_sumarme:["Sumarme","Join"], a_regalar_aria:["Regalar esta membresía","Gift this membership"], a_miembro:["miembro","member"], a_miembros:["miembros","members"],
+  a_mes:["al mes","per month"], a_sumarme:["Sumarme","Join"], a_pop:["La más elegida","Most popular"], a_regalar_aria:["Regalar esta membresía","Gift this membership"], a_miembro:["miembro","member"], a_miembros:["miembros","members"],
   a_av_sumar:["Sumarte a {n}: todavía no está activo ✿","Join {n}: not active yet ✿"], a_av_regalo:["Regalar {n}: todavía no está activo ✿","Gift {n}: not active yet ✿"],
   s_title:["Búsqueda","Search"], s_ph:["Busca una carta, idol, grupo, era o evento…","Search a card, idol, group, era or event…"], s_aria:["Buscar cartas","Search cards"], s_copia:["Copia #","Copy #"], s_orden:["Ordenar por","Sort by"], o_era:["Era","Era"], o_grupo:["Grupo","Group"], s_copia_ph:["Cualquier copia","Any copy"], s_dueno:["Dueño: {u}","Owner: {u}"],
   nt_title:["Notificaciones","Notifications"], nt_f_todo:["Todas","All"], nt_f_venta:["Ventas","Sales"], nt_f_regalo:["Regalos","Gifts"], nt_f_sigue:["Seguidores","Followers"], n1:["te compró una carta","bought a card from you"], n1t:["hace 5 minutos","5 minutes ago"], n2:["te propuso un intercambio","proposed a trade"], n2t:["hace 1 hora","1 hour ago"], n3:["empezó a seguirte","started following you"], n3t:["hace 3 horas","3 hours ago"], nt_nota:["Son de ejemplo ✿","These are examples ✿"],
@@ -301,6 +301,8 @@ function cwTexto(t) {
   return h;
 }
 function cwIco(cmd) { const b = acciones.querySelector(`[data-cmd="/${cmd}"] svg`); return b ? b.outerHTML : ""; }
+// la foto que manda el bot: si es de la API de Martin pasa por imgApi; si es de otro lado (Discord, imgchest…) va tal cual
+function cwImg(u) { u = String(u || ""); if (!u || /^data:/.test(u)) return u; try { return new URL(u).origin === new URL(API).origin ? (imgApi(u) || u) : u; } catch { return u; } }
 function cwCuerpo() { return campo("cmd-web").querySelector(".ap-cuerpo"); }
 function cwCab(cmd, titulo, sub) {
   return `<header class="ap-cab"><div class="ap-mini cw-mini">${cwIco(cmd)}</div><div class="ap-cab-t"><h3>${apEsc(titulo)}</h3>${sub ? `<p>${sub}</p>` : ""}</div></header>`;
@@ -347,7 +349,7 @@ function cwResultado(r) {
   for (const p of r.packs || []) chips.push(`<span class="cw-chip">${p.img ? `<img src="${apEsc(p.img)}" alt="">` : ""}${apEsc(p.nombre || p.tipo)}</span>`);
   const texto = m.map(x => `<div class="cw-msj">${x.desc ? cwTexto(x.desc) : ""}${(x.campos || []).map(f => `<p><b>${cwTexto(f.n)}</b><br>${cwTexto(f.v)}</p>`).join("")}</div>`).join("");
   const cartas = r.cartas || [];
-  const foto = !cartas.length && r.img ? `<img class="cw-foto" alt="" src="${apEsc(/^data:/.test(r.img) ? r.img : (imgApi(r.img) || r.img))}">` : "";
+  const foto = !cartas.length && r.img ? `<img class="cw-foto" alt="" src="${apEsc(cwImg(r.img))}">` : "";
   const voto = r.votar ? `<a class="ap-boton cw-votar" href="${apEsc(r.votar)}" target="_blank" rel="noopener">${en ? "Vote on top.gg" : "Votar en top.gg"}</a><button type="button" class="ap-boton cw-otra" data-cmd="${cmd}">${en ? "I voted, claim it" : "Ya voté, reclamar"}</button>` : "";
   if (cartas.length === 1 && !r.votar) return cwUna(r, m, chips);
   campo("cmd-web").classList.remove("cw-una-d", "cw-work-d");
@@ -383,7 +385,7 @@ function cwWork(r, m) {
     const txt = l.replace(/<a?:\w+:\d+>/g, "").replace(/\*{0,2}\+\s*\d[\d.,]*\*{0,2}/g, "").replace(/\s*(earned|ganó|ganaron|han ganado|ganaste|ganhou|ganharam)?\s*(an |un |uns )?(extra)?\s*(de)?\s*$/i, "").replace(/^(and being|y siendo|siendo|e sendo)\s+/i, "").trim();
     filas.push([txt || (en ? "Extra" : "Extra"), n ? "+" + num(n) : ""]);
   }
-  const foto = r.img ? apEsc(/^data:/.test(r.img) ? r.img : (imgApi(r.img) || r.img)) : "";
+  const foto = r.img ? apEsc(cwImg(r.img)) : "";
   d.querySelector(".ap-cuerpo").innerHTML = `<div class="cw-wk">
     <div class="cw-wk-hero"${foto ? ` style="--foto:url('${foto}')"` : ""}>
       ${foto ? `<img class="cw-wk-img" alt="" src="${foto}">` : `<div class="cw-wk-img cw-wk-ico">${cwIco("work")}</div>`}
@@ -400,7 +402,7 @@ function cwElegir(r) {
   const en = cwEn(), d = campo("cmd-web"), ms = Math.max(0, r.quedan || 30000);
   d.classList.remove("cw-premios-d", "cw-con-cartas", "cw-una-d", "cw-work-d"); d.classList.add("cw-elegir-d");
   if (!d.dataset.elegir) { d.dataset.elegir = 1; d.addEventListener("click", e => { const b = e.target.closest(".cw-el-op"); if (b && !b.disabled) cwElegido(Number(b.dataset.o)); }); }
-  const foto = r.img ? apEsc(/^data:/.test(r.img) ? r.img : (imgApi(r.img) || r.img)) : "";
+  const foto = r.img ? apEsc(cwImg(r.img)) : "";
   const op = (o, i) => {
     const [l1 = "", l2 = ""] = String(o.txt || "").split("\n");
     const [idol = "", grupo = "", era = ""] = l2.split("|").map(x => x.trim());
@@ -465,21 +467,30 @@ function cwUna(r, m, chips) {
   const extra = m.map(x => String(x.desc || "").split(/\n\s*\n/).slice(1).join("\n\n")).map(t => cwTexto(t)).filter(Boolean);
   const fila = (k, v) => v ? `<div><dt>${k}</dt><dd>${v}</dd></div>` : "";
   const fecha = new Date(c.obtenida || Date.now()).toLocaleString(en ? "en" : "es", { dateStyle: "short", timeStyle: "short" });
-  cwCuerpo().innerHTML = `<div class="cw-una">
-    <div class="cw-una-carta"></div>
-    <div class="cw-una-info">
-      <span class="cw-nueva">${cwIco(r.comando)}${en ? "New card!" : "¡Carta nueva!"}</span>
-      <p class="cw-grupo">${apEsc(c.grupo)}</p>
-      <h3 class="cw-idol">${apEsc(c.idol)}</h3>
-      <p class="cw-era">${apEsc(c.evento ? tr("d_evento", { x: c.evento }) : tr("d_era", { x: c.era }))}</p>
-      <div class="cw-chips cw-chips-una">${c.copia != null ? `<span class="cw-chip">${apEsc(tr("d_copia", { n: c.copia }))}</span>` : ""}<span class="cw-chip">${apEsc(tr("d_rareza", { r: c.rareza || 1 }))}</span>${chips.join("")}</div>
-      <dl class="cw-datos">${fila(tr("d_id"), c.codigo ? `<code>${apEsc(c.codigo)}</code>` : "")}${fila(en ? "Group" : "Grupo", apEsc(c.grupo))}${fila(c.evento ? (en ? "Event" : "Evento") : "Era", apEsc(c.evento || c.era))}${fila(tr("d_obt"), apEsc(fecha))}</dl>
-      ${extra.length ? `<div class="cw-msj">${extra.join("<br>")}</div>` : ""}
+  const foto = apEsc(imgApi(c.img) || c.img || "");
+  const estrella = cwTexto("<:Star:1539115583789080648>");
+  const caja = (k, v, x = "") => `<div class="cw-dp-c${x}"><small>${k}</small><b>${v}</b></div>`;
+  cwCuerpo().innerHTML = `<div class="cw-dp">
+    <div class="cw-dp-hero"${foto ? ` style="--foto:url('${foto}')"` : ""}>
+      ${foto ? `<img class="cw-dp-img" alt="${apEsc(c.idol)}" src="${foto}">` : ""}
+    </div>
+    <div class="cw-dp-info">
+      <span class="cw-dp-tag">${cwIco(r.comando)}${en ? "New card!" : "¡Carta nueva!"}</span>
+      <h3 class="cw-dp-idol">${apEsc(c.idol)}</h3>
+      <p class="cw-dp-sub">${apEsc([c.grupo, c.evento || c.era].filter(Boolean).join(" · "))}</p>
+      <div class="cw-dp-cajas">
+        ${c.copia != null ? caja(en ? "Copy" : "Copia", "#" + apEsc(c.copia)) : ""}
+        ${caja(en ? "Rarity" : "Rareza", `<span class="cw-dp-est">${estrella.repeat(Math.max(1, Math.min(3, Number(c.rareza) || 1)))}</span>`)}
+        ${c.codigo ? caja("ID", `<button type="button" class="cw-dp-id" data-copiar="${apEsc(c.codigo)}" title="${en ? "Copy" : "Copiar"}">${apEsc(c.codigo)}</button>`, " cw-dp-c-id") : ""}
+      </div>
+      ${chips.length ? `<div class="cw-chips cw-dp-chips">${chips.join("")}</div>` : ""}
+      ${extra.length ? `<div class="cw-msj cw-dp-msj">${extra.join("<br>")}</div>` : ""}
+      <p class="cw-dp-fecha">${apEsc(tr("d_obt"))}: ${apEsc(fecha)}</p>
     </div>
   </div><footer class="ap-pie"><button type="button" class="ap-boton cw-listo">${en ? "Done" : "¡Genial!"}</button></footer>`;
-  const t = apCarta(c);
-  t.querySelector(".copia-n")?.remove();
-  cwCuerpo().querySelector(".cw-una-carta").append(t);
+  const idb = cwCuerpo().querySelector(".cw-dp-id");
+  if (idb) idb.addEventListener("click", async () => { try { await navigator.clipboard.writeText(idb.dataset.copiar); idb.classList.add("ok"); setTimeout(() => idb.classList.remove("ok"), 1200); } catch {} });
+  if (!foto) { const t = apCarta(c); t.querySelector(".copia-n")?.remove(); cwCuerpo().querySelector(".cw-dp-hero").append(t); }
 }
 // el reloj de cada botón: cuánto falta para poder usarlo otra vez
 function cwPintarRelojes() {
@@ -4893,7 +4904,7 @@ if (location.hash === "#top") setTimeout(pintarTop, 0);
 // el botoncito de membresía del menú de cuenta: si tienes una, sale su logo (la foto del plan con sus colores)
 var miMemb = "";
 // los logos (las gemitas de cada plan, sacadas de sus fotos)
-const GEMA_MEMB = { lullaby: "img/1e322f75b268.webp", go: "img/f120d1f1a36a.webp", fashion: "img/2b911e05e454.webp" };
+const GEMA_MEMB = {"lullaby": "img/6c1e50abb777.webp", "go": "img/fc8797f01fe3.webp", "fashion": "img/5a231bc106ac.webp"};
 function pintarMembYo() {
   const a = document.querySelector("#cu-quien .cu-memb"); if (!a) return;
   let i = -1; try { i = CLAVES_MEMB.indexOf(miMemb); } catch { return; }
@@ -5484,6 +5495,10 @@ const generates = [
   ["Generate 3",{es:"Aquí va lo que incluye.",en:"What it includes goes here."},"$ —","#ffd36e","#a13a00",""]
 ];
 const KOFI = "https://ko-fi.com/martinbot";
+// dónde se compra cada membresía (Ko-fi pone el rol solo). Si tienes el link de cada nivel, ponlo acá en el mismo orden.
+const KOFI_PLANES = [KOFI + "/tiers", KOFI + "/tiers", KOFI + "/tiers"];
+// pagar con tarjeta: el link de Stripe (Payment Link) de cada plan, en el mismo orden. Vacío = todavía no está.
+const STRIPE_PLANES = ["", "", ""];
 // PRECIOS REGIONALES: los precios están en dólares ("$4") y se pasan solos a la moneda del país de quien mira,
 // con el dólar del día (open.er-api.com, se guarda 12 horas). Si no se puede, queda en dólares.
 const MONEDA = (() => {
@@ -5543,15 +5558,19 @@ function pintarApoyar() {
   document.getElementById("planes").replaceChildren(...membresias.map(([nombre, precio, n, a, b, img, lista], i) => {
     const c = document.createElement("article");
     c.className = "plan" + (i === DESTACADA ? " destacado" : "");
-    c.append(banner(a, b, img, "✦"));
+    c.style.setProperty("--a", a); c.style.setProperty("--b", b);
+    if (i === DESTACADA) c.insertAdjacentHTML("beforeend", `<span class="plan-pop">${tr("a_pop")}</span>`);
+    c.append(banner(a, b, img));
+    const gema = (typeof GEMA_MEMB !== "undefined" && GEMA_MEMB[CLAVES_MEMB[i]]) || "";
     c.insertAdjacentHTML("beforeend",
-      `<h3></h3><p class="precio"><span></span><small> ${tr("a_mes")}</small></p>
-       <div class="plan-botones"><button type="button" class="btn lleno" data-plan="${i}">${tr("a_sumarme")}</button><button type="button" class="regalo" data-regalo="${i}" aria-label="${tr("a_regalar_aria")}">${ICO.regalo}</button></div>
+      `<div class="plan-tit">${gema ? `<img class="plan-gema" alt="" src="${gema}">` : ""}<h3></h3></div><p class="precio"><span></span><small> ${tr("a_mes")}</small></p>
+       <div class="plan-botones"><button type="button" class="btn lleno plan-unirse" data-unirse="${i}">${tr("a_sumarme")}</button><button type="button" class="regalo" data-regalo="${i}" aria-label="${tr("a_regalar_aria")}">${ICO.regalo}</button></div>
        <p class="miembros"><span>${[0, 1, 2].map(k => { const f = (gentePlan[CLAVES_MEMB[i]] || [])[k]; const fondo = [`--a:${a};--b:${b}`, `--a:${b};--b:${a}`, `--a:${a};--b:#ffffff`][k]; return `<i style="${fondo}${f && /^https:\/\//.test(f.avatar) ? `;background-image:url('${f.avatar.replace(/'/g, "")}')` : ""}"${f ? ` title="${apEsc(f.nombre)}"` : ""}></i>`; }).join("")}</span><b>${n}</b> ${tr(n === 1 ? "a_miembro" : "a_miembros")}</p>
        <ul class="beneficios"></ul>`);
     c.querySelector("h3").textContent = L(nombre);
     c.querySelector(".precio span").textContent = precioDe(precio);
-    c.querySelector(".beneficios").replaceChildren(...lista.map(t => Object.assign(document.createElement("li"), { textContent: L(t) })));
+    // los números (8', +50, 3 cartas…) resaltados para ver rápido la diferencia entre planes
+    c.querySelector(".beneficios").innerHTML = lista.map(t => `<li><span>${apEsc(L(t)).replace(/(\+?\d+(?:[.,]\d+)?[′'’]?)(?![\w])/g, "<b>$1</b>")}</span></li>`).join("");
     return c;
   }));
   document.getElementById("generates").replaceChildren(...generates.map(([nombre, desc, precio, a, b, img]) => {
@@ -5569,6 +5588,8 @@ function pintarApoyar() {
   }));
 }
 pintarApoyar();
+// las fotos de los planes quedan listas de antemano, así la ventanita de pago abre sin trabarse
+setTimeout(() => { for (const m of membresias) if (m[5]) { const im = new Image(); im.decoding = "async"; im.src = m[5]; im.decode?.().catch(() => {}); } }, 1500);
 // pestañas (con flechas del teclado)
 const pestanas = [...document.querySelectorAll(".tabs button")];
 function irA(i) {
@@ -5591,7 +5612,35 @@ let avisoPlan = null;
 function pintarAvisoPlan() {
   document.getElementById("plan-aviso").textContent = avisoPlan ? tr(avisoPlan.regalo ? "a_av_regalo" : "a_av_sumar", { n: L(membresias[avisoPlan.i][0]) }) : "";
 }
+// la ventanita de pago: el plan, su precio y cómo pagar (se termina en Ko-fi, que pone el rol solo)
+function abrirPago(i) {
+  const m = membresias[i]; if (!m) return;
+  let d = document.getElementById("plan-pago");
+  if (!d) {
+    d = document.createElement("dialog"); d.id = "plan-pago"; d.className = "abrir-pack plan-pago";
+    document.body.append(d);
+    d.addEventListener("click", e => { if (e.target === d || e.target.closest(".ap-cerrar")) d.close(); });
+  }
+  const [nombre, precio, n, a, b, img] = m, en = idioma === "en";
+  const gema = (typeof GEMA_MEMB !== "undefined" && GEMA_MEMB[CLAVES_MEMB[i]]) || "";
+  const link = apEsc(KOFI_PLANES[i] || KOFI);
+  d.style.setProperty("--a", a); d.style.setProperty("--b", b);
+  d.innerHTML = `<button type="button" class="ap-cerrar" aria-label="${en ? "Close" : "Cerrar"}">✕</button>
+    <div class="pp-banner"${img ? ` style="background-image:url('${img}')"` : ""}></div>
+    <div class="pp-cuerpo">
+      <div class="pp-tit">${gema ? `<img alt="" src="${gema}">` : ""}<h3>${apEsc(en ? `${L(nombre)}!` : `¡${L(nombre)}!`)}</h3></div>
+      <p class="pp-precio"><b>${apEsc(precioDe(precio))}</b> <small>${tr("a_mes")}</small></p>
+      ${STRIPE_PLANES[i] ? `<a class="pp-b pp-tarjeta" href="${apEsc(STRIPE_PLANES[i])}" target="_blank" rel="noopener">` : `<a class="pp-b pp-tarjeta" aria-disabled="true">`}<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M4.5 5h15A2.5 2.5 0 0 1 22 7.5v1H2v-1A2.5 2.5 0 0 1 4.5 5ZM2 11h20v5.5a2.5 2.5 0 0 1-2.5 2.5h-15A2.5 2.5 0 0 1 2 16.5V11Zm3.5 3.2a.9.9 0 0 0 0 1.8h4a.9.9 0 0 0 0-1.8h-4Z"/></svg>${en ? "Pay with card" : "Pagar con tarjeta"}${STRIPE_PLANES[i] ? "" : `<small class="pp-pronto">${en ? "Soon" : "Pronto"}</small>`}</a>
+      <span class="pp-o">${en ? "or" : "o"}</span>
+      <a class="pp-b pp-kofi" href="${link}" target="_blank" rel="noopener"><img class="pp-kofi-i" alt="" src="data:image/webp;base64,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">${en ? "Pay with Ko-fi" : "Pagar con Ko-fi"}</a>
+      <p class="pp-miembros">${n} ${tr(n === 1 ? "a_miembro" : "a_miembros")}</p>
+      <p class="pp-nota">${en ? "The payment is completed safely outside the site. Your role in the Martin server is added automatically." : "El pago se termina de forma segura fuera de la página. Tu rol en el server de Martin se pone solo."}</p>
+    </div>`;
+  if (!d.open) d.showModal();
+}
 document.getElementById("planes").addEventListener("click", e => {
+  const u = e.target.closest("[data-unirse]");
+  if (u) return abrirPago(+u.dataset.unirse);
   const bt = e.target.closest("[data-plan],[data-regalo]");
   if (!bt) return;
   avisoPlan = { regalo: bt.dataset.regalo !== undefined, i: +(bt.dataset.plan ?? bt.dataset.regalo) };
