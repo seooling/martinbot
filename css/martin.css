@@ -2988,3 +2988,40 @@ html.claro select.sel-abierto{background-image:url("data:image/svg+xml,%3Csvg xm
 @media(max-width:700px){.cw-dp-info .cw-dp-tag{justify-content:flex-start}}
 .cw-dp-hero[style]::before,.cw-dp-hero::after{display:none!important}
 .cw-dp-hero{background:var(--l08)!important}
+/* ventanitas de los comandos: sin animaciones, el resultado aparece directo (menos la ruedita de carga y la barra del tiempo) */
+dialog.cmd-web[open],.cmd-web *{animation:none!important}
+.cmd-web .ap-cargando{animation:apGira .8s linear infinite!important}
+.cmd-web .cw-el-tiempo i{animation:cwElT var(--t) linear forwards!important}
+/* cuando termina de cargar, el resultado entra todo junto con una animación cortita */
+@keyframes cwEntra{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:none}}
+.cmd-web .ap-cuerpo>*:not(.ap-cargando):not(.ap-p):not(.ap-cerrar):not(.cw-cerrar){animation:cwEntra .32s cubic-bezier(.2,.8,.3,1) both!important}
+/* premios del daily/weekly: hasta 5 cartas por fila, todas del mismo tamaño */
+.cmd-web.cw-premios-d{width:min(820px,95vw)}
+.cw-p-cartas{grid-template-columns:repeat(var(--n),minmax(0,150px))}
+@media(max-width:560px){.cw-p-cartas{grid-template-columns:repeat(min(var(--n),3),minmax(0,1fr))}}
+/* daily/weekly al estilo del drop: flecha + /daily, lo que ganaste en pastillas y las cartas en un panel gris */
+.cmd-web.cw-premios-d{width:min(860px,95vw);padding:0}
+.cw-p2{display:flex;flex-direction:column;align-items:center;gap:6px;padding:4px 24px 24px;text-align:center}
+.cw-p2 .cw-dp-tag{justify-content:center}
+.cw-p2-tit{margin:2px 0 4px;font-size:30px;line-height:1.1}
+.cw-p2-items{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:2px 0 8px}
+.cw-p2-it{display:inline-flex;align-items:center;gap:6px;padding:6px 12px 6px 8px;border-radius:999px;background:color-mix(in srgb,var(--lima) 12%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--lima) 40%,transparent);font-size:13.5px;font-weight:600;color:var(--blanco);white-space:nowrap}
+.cw-p2-it b{color:var(--lima);font-size:14.5px}
+.cw-p2-ico{display:grid;place-items:center;width:22px;height:22px;font-size:17px;line-height:1}
+.cw-p2-ico img,.cw-p2-ico .cw-emo{width:22px;height:22px;object-fit:contain}
+.cw-p-cartas.cw-p2-cartas{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;width:100%;margin:6px 0 0;padding:20px 14px;border-radius:18px;background:var(--l08);box-sizing:border-box}
+.cw-p2-cartas .tile{flex:0 0 140px;width:140px;min-width:0}
+.cw-p2-una .tile{flex-basis:200px;width:200px}
+.cw-p2-cartas .tile .fila{flex-wrap:nowrap;gap:4px}
+.cw-p2-cartas .tile .fila>span{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cw-p2-cartas .tile .rareza{flex:none}
+.cmd-web.cw-premios-d .ap-pie{display:none}
+@media(max-width:560px){
+ .cw-p2{padding:0 14px 16px}
+ .cw-p2-tit{font-size:24px}
+ .cw-p2-cartas .tile .rareza i{width:9px;height:9px}
+ .cw-p2-it{font-size:12.5px;padding:5px 10px 5px 6px}
+ .cw-p-cartas.cw-p2-cartas{gap:8px;padding:12px 8px}
+ .cw-p2-cartas .tile{flex:0 0 calc((100% - 16px)/3);width:auto}
+ .cw-p2-una .tile{flex-basis:170px}
+}

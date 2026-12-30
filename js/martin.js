@@ -341,6 +341,15 @@ function cwSumarAlInv(r) {
   cargarYo(true).catch(() => {});
   setTimeout(() => { cargarYo(true).catch(() => {}); }, 2000);
 }
+// la foto de la carta en un tamaño que alcanza para la ventanita (la original es enorme y tarda)
+function cwFotoCarta(c) { const u = imgApi(c.img) || c.img || ""; try { return grandeApi(u); } catch { return u; } }
+// baja las fotos del resultado (sigue la ruedita mientras tanto, como mucho 3 segundos)
+function cwPrecargar(r) {
+  const urls = [...(r.cartas || []).slice(0, 4).map(c => (r.cartas.length === 1 ? cwFotoCarta(c) : imgApi(c.img) || c.img)), ...(r.packs || []).slice(0, 4).map(p => p.img)].filter(Boolean);
+  if (!urls.length) return Promise.resolve();
+  const una = u => new Promise(ok => { const im = new Image(); im.onload = im.onerror = () => ok(); im.src = u; (im.decode ? im.decode().catch(() => {}) : Promise.resolve()).then(ok); });
+  return Promise.race([Promise.all(urls.map(una)), new Promise(ok => setTimeout(ok, 3000))]);
+}
 async function cwHacer(cmd) {
   if (CW.ocupado) return;
   const en = cwEn(), d = campo("cmd-web");
@@ -353,6 +362,7 @@ async function cwHacer(cmd) {
     if (r.faltan && Object.keys(r.faltan).length) { CW.faltan = r.faltan; CW.desde = Date.now(); }
     else if (enPrueba()) { const resto = {}; for (const [k, v] of Object.entries(CW.faltan)) resto[k] = Math.max(0, v - (Date.now() - CW.desde)); CW.faltan = { ...resto, [cmd]: { drop: 6e5, work: 6e5, spin: 216e5, choicedrop: 216e5, daily: 432e5, weekly: 6048e5 }[cmd] }; CW.desde = Date.now(); }
     cwPintarRelojes();
+    await cwPrecargar(r); // la carta ya cargada antes de mostrar el resultado: sale todo de una
     cwResultado(r);
     if (!enPrueba() && (r.cartas?.length || r.coins || r.tinkets || r.packs?.length)) cwSumarAlInv(r);
   } catch (e) {
@@ -374,10 +384,11 @@ function cwResultado(r) {
   const cartas = r.cartas || [];
   const foto = !cartas.length && r.img ? `<img class="cw-foto" alt="" src="${apEsc(cwImg(r.img))}">` : "";
   const voto = r.votar ? `<a class="ap-boton cw-votar" href="${apEsc(r.votar)}" target="_blank" rel="noopener">${en ? "Vote on top.gg" : "Votar en top.gg"}</a><button type="button" class="ap-boton cw-otra" data-cmd="${cmd}">${en ? "I voted, claim it" : "Ya voté, reclamar"}</button>` : "";
+  // daily y weekly: siempre la ventanita de premios (con todas las cartas que te tocaron, aunque sea 1)
+  if ((cmd === "daily" || cmd === "weekly") && !r.votar && (cartas.length || r.coins > 0 || r.tinkets > 0 || (r.packs || []).length)) { campo("cmd-web").classList.remove("cw-una-d", "cw-work-d"); return cwPremios(r, m); }
   if (cartas.length === 1 && !r.votar) return cwUna(r, m, chips);
   campo("cmd-web").classList.remove("cw-una-d", "cw-work-d");
   if (cmd === "work" && r.coins > 0 && m.length) return cwWork(r, m);
-  if ((cmd === "daily" || cmd === "weekly") && !r.votar && (cartas.length || r.coins > 0 || (r.packs || []).length)) return cwPremios(r, m);
   campo("cmd-web").classList.remove("cw-premios-d");
   campo("cmd-web").classList.toggle("cw-con-cartas", !!cartas.length);
   cwCuerpo().innerHTML = cwCab(cmd, titulo.replace(/<a?:\w+:\d+>\s*/g, ""), chips.length ? `<span class="cw-chips">${chips.join("")}</span>` : "") +
@@ -469,17 +480,20 @@ function cwPremios(r, m) {
   // los packs iguales van juntos con su cantidad (Birthday Pack x2)
   const packs = new Map();
   for (const p of r.packs || []) { const k = p.tipo || p.nombre; const x = packs.get(k) || { ...p, n: 0 }; x.n++; packs.set(k, x); }
-  const item = (ico, n, t) => `<div class="cw-p-item"><span class="cw-p-ico">${ico}</span><b>${n}</b><small>${t}</small></div>`;
+  const item = (ico, n, t) => `<span class="cw-p2-it"><span class="cw-p2-ico">${ico}</span><b>${n}</b> ${t}</span>`;
   const items = [];
   if (r.coins > 0) items.push(item(cwTexto(eCowon), "+" + num(r.coins), "Cowons"));
   if (r.tinkets > 0) items.push(item(cwTexto(eTinket), "+" + num(r.tinkets), "Tinkets"));
   for (const p of packs.values()) items.push(item(p.img ? `<img src="${apEsc(p.img)}" alt="">` : "📦", "x" + p.n, apEsc(p.nombre || p.tipo)));
   const titulo = ((m.find(x => x.titulo) || {}).titulo || CW_NOMBRE[r.comando]).replace(/<a?:\w+:\d+>\s*/g, "");
   const n = cartas.length;
-  d.querySelector(".ap-cuerpo").innerHTML = cwCab(r.comando, titulo, n ? (en ? `${n} new ${n === 1 ? "card" : "cards"}` : `${n} ${n === 1 ? "carta nueva" : "cartas nuevas"}`) : "") +
-    (items.length ? `<h4 class="cw-p-h">${en ? "Rewards" : "Recompensas"}</h4><div class="cw-p-items">${items.join("")}</div>` : "") +
-    (n ? `<h4 class="cw-p-h cw-p-h2">${en ? (n === 1 ? "Card" : "Cards") : (n === 1 ? "Carta" : "Cartas")}</h4><div class="cw-p-cartas" style="--n:${Math.min(n, 4)}"></div>` : "") +
-    `<footer class="ap-pie"><button type="button" class="ap-boton cw-listo">${en ? "Done" : "¡Genial!"}</button></footer>`;
+  const volver = `<button type="button" class="cw-volver" aria-label="${en ? "Back" : "Volver"}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>`;
+  d.querySelector(".ap-cuerpo").innerHTML = `<h3 class="cw-dp-tit">${volver}/${apEsc(r.comando)}</h3><div class="cw-p2">
+    <span class="cw-dp-tag">${cwIco(r.comando)}${apEsc(titulo)}</span>
+    <h3 class="cw-p2-tit">${n ? (en ? `${n} new ${n === 1 ? "card" : "cards"}` : `${n} ${n === 1 ? "carta nueva" : "cartas nuevas"}`) : (en ? "Rewards claimed" : "Recompensas cobradas")}</h3>
+    ${items.length ? `<div class="cw-p2-items">${items.join("")}</div>` : ""}
+    ${n ? `<div class="cw-p-cartas cw-p2-cartas${n === 1 ? " cw-p2-una" : ""}"></div>` : ""}
+  </div><footer class="ap-pie"><button type="button" class="ap-boton cw-listo">${en ? "Done" : "¡Genial!"}</button></footer>`;
   if (n) d.querySelector(".cw-p-cartas").append(...cartas.map(c => apCarta(c)));
 }
 // una sola carta (el drop): la carta grande y sus datos al lado
@@ -490,7 +504,7 @@ function cwUna(r, m, chips) {
   const extra = m.map(x => String(x.desc || "").split(/\n\s*\n/).slice(1).join("\n\n")).map(t => cwTexto(t)).filter(Boolean);
   const fila = (k, v) => v ? `<div><dt>${k}</dt><dd>${v}</dd></div>` : "";
   const fecha = new Date(c.obtenida || Date.now()).toLocaleString(en ? "en" : "es", { dateStyle: "short", timeStyle: "short" });
-  const foto = apEsc(imgApi(c.img) || c.img || "");
+  const foto = apEsc(cwFotoCarta(c));
   const estrella = cwTexto("<:Star:1539115583789080648>");
   const caja = (k, v, x = "") => `<div class="cw-dp-c${x}"><small>${k}</small><b>${v}</b></div>`;
   const lista = [[en ? "Card ID" : "ID de la carta", apEsc(c.codigo || "")],
