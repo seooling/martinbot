@@ -34,7 +34,7 @@ const TEXTOS = {
   a_av_sumar:["Sumarte a {n}: todavía no está activo ✿","Join {n}: not active yet ✿"], a_av_regalo:["Regalar {n}: todavía no está activo ✿","Gift {n}: not active yet ✿"],
   s_title:["Búsqueda","Search"], s_ph:["Busca una carta, idol, grupo, era o evento…","Search a card, idol, group, era or event…"], s_aria:["Buscar cartas","Search cards"], s_copia:["Copia #","Copy #"], s_orden:["Ordenar por","Sort by"], o_era:["Era","Era"], o_grupo:["Grupo","Group"], s_copia_ph:["Cualquier copia","Any copy"], s_dueno:["Dueño: {u}","Owner: {u}"],
   nt_title:["Notificaciones","Notifications"], nt_f_todo:["Todas","All"], nt_f_venta:["Ventas","Sales"], nt_f_regalo:["Regalos","Gifts"], nt_f_sigue:["Seguidores","Followers"], n1:["te compró una carta","bought a card from you"], n1t:["hace 5 minutos","5 minutes ago"], n2:["te propuso un intercambio","proposed a trade"], n2t:["hace 1 hora","1 hour ago"], n3:["empezó a seguirte","started following you"], n3t:["hace 3 horas","3 hours ago"], nt_nota:["Son de ejemplo ✿","These are examples ✿"],
-  ac_title:["ACCIONES","ACTIONS"], ac_aria:["Acciones","Actions"], ac_hint:["Toca uno para copiar el comando.","Tap one to copy the command."], ac_hint_web:["Toca uno y Martin lo hace aquí mismo.","Tap one and Martin does it right here."], ac_d_drop:["Una carta nueva","A new card"], ac_d_work:["Cowons con tu favorita","Cowons with your fave"], ac_d_spin:["Gira la ruleta","Spin the wheel"], ac_d_daily:["Vota y gana premios","Vote and win rewards"], ac_d_weekly:["Premios de la semana","Weekly rewards"], ac_listo:["Disponible","Ready"], ac_modal:["Tus recompensas","Your rewards"], ac_en:["En {t}","In {t}"], ac_ok:["Copiado: {c}. Pégalo en Discord.","Copied: {c}. Paste it in Discord."], ac_no:["Escribe {c} en Discord.","Type {c} in Discord."],
+  ac_title:["ACCIONES","ACTIONS"], ac_aria:["Acciones","Actions"], ac_hint:["Toca uno para copiar el comando.","Tap one to copy the command."], ac_hint_web:["Toca uno y Martin lo hace aquí mismo.","Tap one and Martin does it right here."], ac_d_drop:["Una carta nueva","A new card"], ac_d_work:["Cowons con tu favorita","Cowons with your fave"], ac_d_spin:["Gira la ruleta","Spin the wheel"], ac_d_choicedrop:["Elige 1 de 2 cartas","Pick 1 of 2 cards"], ac_d_daily:["Vota y gana premios","Vote and win rewards"], ac_d_weekly:["Premios de la semana","Weekly rewards"], ac_listo:["Disponible","Ready"], ac_modal:["Tus recompensas","Your rewards"], ac_en:["En {t}","In {t}"], ac_ok:["Copiado: {c}. Pégalo en Discord.","Copied: {c}. Paste it in Discord."], ac_no:["Escribe {c} en Discord.","Type {c} in Discord."],
   d_title:["Detalles de la carta","Card details"], d_prev:["Carta anterior","Previous card"], d_next:["Carta siguiente","Next card"], d_cerrar:["Cerrar","Close"],
   d_transferir:["Transferir","Transfer"], d_vender:["Vender","Sell"], d_reembolsar:["Reembolsar","Refund"], d_ver:["Ver detalles de {n}","View details of {n}"], d_rareza_aria:["Rareza {r}","Rarity {r}"],
   d_evento:["Evento: {x}","Event: {x}"], d_era:["Era: {x}","Era: {x}"], d_copia:["✨ Copia #{n}","✨ Copy #{n}"], d_te_falta:["Te falta","Missing"], d_la_tenes:["La tienes","You have it"], d_primera:["La conseguiste el","First obtained"], d_rareza_t:["Rareza","Rarity"],
@@ -305,11 +305,13 @@ function cwCuerpo() { return campo("cmd-web").querySelector(".ap-cuerpo"); }
 function cwCab(cmd, titulo, sub) {
   return `<header class="ap-cab"><div class="ap-mini cw-mini">${cwIco(cmd)}</div><div class="ap-cab-t"><h3>${apEsc(titulo)}</h3>${sub ? `<p>${sub}</p>` : ""}</div></header>`;
 }
-const CW_NOMBRE = { drop: "Drop", work: "Work", spin: "Spin", daily: "Daily", weekly: "Weekly" };
+const CW_NOMBRE = { drop: "Drop", work: "Work", spin: "Spin", choicedrop: "Choice Drop", daily: "Daily", weekly: "Weekly" };
 // en el modo prueba no se toca el bot: inventa un resultado con cartas del Índice
 function cwSimular(cmd) {
   const pool = catalogo.filter(c => c[7]), carta = () => { const c = pool[Math.floor(Math.random() * pool.length)] || catalogo[0]; return { id: c[8], idol: c[0], grupo: c[1], era: c[2], evento: c[4], rareza: c[3], copia: 1 + Math.floor(Math.random() * 40), img: c[7] }; };
   const r = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+  if (cmd === "choicedrop") { const a = carta(), b = carta(); CW.prueba = [a, b];
+    return { comando: cmd, elegir: true, img: null, prueba: [a, b], opciones: [a, b].map((c, i) => ({ n: i + 1, txt: `<:MaCards:1551313778497298522> | <:copy:1551310664138625054> ${c.copia} | ${c.rareza}<:Star:1539115583789080648>\n${c.idol} | ${c.grupo} | ${c.era || c.evento || "—"}` })), quedan: 30000, faltan: {} }; }
   const x = { drop: { cartas: [carta()], coins: 0, tinkets: 0 }, work: { cartas: [], coins: r(40, 70), tinkets: 0 }, spin: { cartas: [], coins: r(500, 1000), tinkets: 0 },
     daily: { cartas: [carta()], coins: r(1000, 1500), tinkets: r(15, 40) }, weekly: { cartas: [carta(), carta()], coins: r(1000, 1500), tinkets: r(20, 50) } }[cmd];
   return { comando: cmd, mensajes: [{ titulo: "", desc: cwEn() ? "(Test mode: nothing was saved in the bot.)" : "(Modo prueba: no se guardó nada en el bot.)" }], packs: [], faltan: {}, ...x };
@@ -318,13 +320,13 @@ async function cwHacer(cmd) {
   if (CW.ocupado) return;
   const en = cwEn(), d = campo("cmd-web");
   CW.ocupado = true; CW.cmd = cmd;
-  cwCuerpo().innerHTML = `<div class="ap-cargando"></div><p class="ap-p">${cmd === "spin" ? (en ? "Spinning the wheel…" : "Girando la ruleta…") : (en ? `Doing /${cmd}…` : `Haciendo /${cmd}…`)}</p>`;
+  cwCuerpo().innerHTML = `<div class="ap-cargando" aria-label="${en ? "Loading" : "Cargando"}"></div>`;
   if (!d.open) d.showModal();
   try {
     const r = enPrueba() ? await new Promise(ok => setTimeout(() => ok(cwSimular(cmd)), cmd === "spin" ? 1500 : 600)) : await apPost("/api/comandos/" + cmd, {});
     CW.ocupado = false;
     if (r.faltan && Object.keys(r.faltan).length) { CW.faltan = r.faltan; CW.desde = Date.now(); }
-    else if (enPrueba()) { const resto = {}; for (const [k, v] of Object.entries(CW.faltan)) resto[k] = Math.max(0, v - (Date.now() - CW.desde)); CW.faltan = { ...resto, [cmd]: { drop: 6e5, work: 6e5, spin: 216e5, daily: 216e5, weekly: 6048e5 }[cmd] }; CW.desde = Date.now(); }
+    else if (enPrueba()) { const resto = {}; for (const [k, v] of Object.entries(CW.faltan)) resto[k] = Math.max(0, v - (Date.now() - CW.desde)); CW.faltan = { ...resto, [cmd]: { drop: 6e5, work: 6e5, spin: 216e5, choicedrop: 216e5, daily: 216e5, weekly: 6048e5 }[cmd] }; CW.desde = Date.now(); }
     cwPintarRelojes();
     cwResultado(r);
     if (!enPrueba() && (r.cartas?.length || r.coins || r.tinkets || r.packs?.length)) cargarYo(true);
@@ -335,6 +337,7 @@ async function cwHacer(cmd) {
   }
 }
 function cwResultado(r) {
+  if (r.elegir) return cwElegir(r);
   const en = cwEn(), cmd = r.comando;
   const m = (r.mensajes || []).filter(x => x.titulo || x.desc || (x.campos || []).length);
   const titulo = (m.find(x => x.titulo) || {}).titulo || CW_NOMBRE[cmd];
@@ -371,15 +374,64 @@ function cwWork(r, m) {
   const base = (/\+(\d[\d.,]*)/.exec(corte > 0 ? principal.slice(corte) : "") || [])[1];
   const extras = lineas.slice(1).filter(l => !esTotal(l));
   const t = (m[0].titulo || "").replace(/<a?:\w+:\d+>\s*/g, "").trim();
-  d.querySelector(".ap-cuerpo").innerHTML = `<header class="ap-cab"><div class="ap-mini cw-mini">${cwIco("work")}</div><div class="ap-cab-t"><h3>${apEsc(en ? "Work done!" : "¡Trabajo hecho!")}</h3>${t && !/^work$/i.test(t) ? `<p>${apEsc(t)}</p>` : ""}</div></header>
-  <div class="cw-work">
-    <p class="cw-w-t">${cwTexto(titulo)}</p>
-    ${r.img ? `<img class="cw-foto cw-w-foto" alt="" src="${apEsc(/^data:/.test(r.img) ? r.img : (imgApi(r.img) || r.img))}">` : ""}
-    <div class="cw-w-pill">${cwTexto(emo)}<b>+${r.coins.toLocaleString(en ? "en" : "es")}</b></div>
-    ${base && extras.length ? `<p class="cw-w-s">${cwTexto(emo)} ${apEsc(base)} ${en ? "for working" : "por trabajar"}</p>` : ""}
-    ${extras.map(l => `<p class="cw-w-s">${cwTexto(l)}</p>`).join("")}
-    ${r.total && r.total.coins != null ? `<p class="cw-w-s cw-w-ahora">${en ? "You now have" : "Ahora tienes"} ${cwTexto(emo)} ${Number(r.total.coins).toLocaleString(en ? "en" : "es")}</p>` : ""}
+  const loc = en ? "en" : "es", num = x => Number(String(x).replace(/[.,]/g, "")).toLocaleString(loc);
+  // cada renglón del extra: el texto a la izquierda y el +número a la derecha
+  const filas = [];
+  if (base) filas.push([en ? "For working" : "Por trabajar", "+" + num(base)]);
+  for (const l of extras) {
+    const n = (/\+\s*(\d[\d.,]*)/.exec(l.replace(/<a?:\w+:\d+>/g, "")) || [])[1];
+    const txt = l.replace(/<a?:\w+:\d+>/g, "").replace(/\*{0,2}\+\s*\d[\d.,]*\*{0,2}/g, "").replace(/\s*(earned|ganó|ganaron|han ganado|ganaste|ganhou|ganharam)?\s*(an |un |uns )?(extra)?\s*(de)?\s*$/i, "").replace(/^(and being|y siendo|siendo|e sendo)\s+/i, "").trim();
+    filas.push([txt || (en ? "Extra" : "Extra"), n ? "+" + num(n) : ""]);
+  }
+  const foto = r.img ? apEsc(/^data:/.test(r.img) ? r.img : (imgApi(r.img) || r.img)) : "";
+  d.querySelector(".ap-cuerpo").innerHTML = `<div class="cw-wk">
+    <div class="cw-wk-hero"${foto ? ` style="--foto:url('${foto}')"` : ""}>
+      ${foto ? `<img class="cw-wk-img" alt="" src="${foto}">` : `<div class="cw-wk-img cw-wk-ico">${cwIco("work")}</div>`}
+      <div class="cw-wk-gana"><small>${en ? "You earned" : "Ganaste"}</small><b>+${num(r.coins)}</b><span>${cwTexto(emo)} Cowons</span></div>
+    </div>
+    <p class="cw-wk-t"><span class="cw-wk-tag">${cwIco("work")}${en ? "Work done" : "Trabajo hecho"}</span>${cwTexto(titulo)}</p>
+    ${t && !/^work$/i.test(t) ? `<p class="cw-wk-sub">${apEsc(t)}</p>` : ""}
+    ${filas.length > 1 ? `<dl class="cw-wk-filas">${filas.map(([k, v]) => `<div><dt>${cwTexto(k)}</dt><dd>${v}</dd></div>`).join("")}</dl>` : ""}
+    ${r.total && r.total.coins != null ? `<div class="cw-wk-ahora"><span>${en ? "You now have" : "Ahora tienes"}</span><b>${cwTexto(emo)} ${num(r.total.coins)}</b></div>` : ""}
   </div><footer class="ap-pie"><button type="button" class="ap-boton cw-listo">${en ? "Done" : "¡Genial!"}</button></footer>`;
+}
+// choicedrop: las 2 cartas lado a lado, tocas la que quieres antes de que se acabe el tiempo
+function cwElegir(r) {
+  const en = cwEn(), d = campo("cmd-web"), ms = Math.max(0, r.quedan || 30000);
+  d.classList.remove("cw-premios-d", "cw-con-cartas", "cw-una-d", "cw-work-d"); d.classList.add("cw-elegir-d");
+  if (!d.dataset.elegir) { d.dataset.elegir = 1; d.addEventListener("click", e => { const b = e.target.closest(".cw-el-op"); if (b && !b.disabled) cwElegido(Number(b.dataset.o)); }); }
+  const foto = r.img ? apEsc(/^data:/.test(r.img) ? r.img : (imgApi(r.img) || r.img)) : "";
+  const op = (o, i) => {
+    const [l1 = "", l2 = ""] = String(o.txt || "").split("\n");
+    const [idol = "", grupo = "", era = ""] = l2.split("|").map(x => x.trim());
+    const pr = r.prueba && r.prueba[i];
+    const img = foto ? `<span class="cw-el-img" style="background-image:url('${foto}');background-position:${i ? "100%" : "0%"} 50%"></span>` : pr && pr.img ? `<span class="cw-el-img"><img alt="" src="${apEsc(imgApi(pr.img) || pr.img)}"></span>` : `<span class="cw-el-img"></span>`;
+    return `<button type="button" class="cw-el-op" data-o="${o.n}">${img}<span class="cw-el-n">${o.n}</span><span class="cw-el-i"><b>${apEsc(idol)}</b><small>${apEsc([grupo, era].filter(Boolean).join(" · "))}</small>${(() => { const x = /(\d+)\s*\|\s*(\d+)/.exec(l1.replace(/<a?:\w+:\d+>/g, "")); if (!x) return ""; const e = l1.match(/<a?:\w+:\d+>/g) || []; const copia = e.find(z => /copy/i.test(z)) || "", estrella = e.find(z => /star/i.test(z)) || ""; return `<em>${copia ? cwTexto(copia) : "#"}${x[1]}<i class="cw-el-sep"></i>${x[2]}${estrella ? cwTexto(estrella) : "⭐"}</em>`; })()}</span></button>`;
+  };
+  cwCuerpo().innerHTML = cwCab("choicedrop", "Choice Drop", en ? "Pick the card you want" : "Elige la carta que quieres") +
+    `<div class="cw-el-tiempo" style="--t:${ms}ms"><i></i></div><div class="cw-el">${(r.opciones || []).map(op).join("")}</div>`;
+  if (foto) { const im = new Image(); im.onload = () => { const a = (im.naturalWidth / 2) / im.naturalHeight; if (a > .3 && a < 2) for (const x of cwCuerpo().querySelectorAll(".cw-el-img")) x.style.aspectRatio = a; }; im.src = foto; }
+  clearTimeout(CW.elT);
+  CW.elT = setTimeout(() => { if (d.classList.contains("cw-elegir-d") && cwCuerpo().querySelector(".cw-el")) cwCuerpo().innerHTML = cwCab("choicedrop", en ? "Time's up" : "Se acabó el tiempo", "") + `<p class="ap-p">${en ? "You didn't pick a card in time, so both went away." : "No elegiste a tiempo, así que las 2 cartas se fueron."}</p><footer class="ap-pie"><button type="button" class="ap-boton cw-listo">${en ? "Close" : "Cerrar"}</button></footer>`; }, ms + 300);
+}
+async function cwElegido(o) {
+  if (CW.ocupado) return;
+  const en = cwEn(), caja = cwCuerpo().querySelector(".cw-el");
+  if (!caja) return;
+  CW.ocupado = true; clearTimeout(CW.elT);
+  for (const b of caja.querySelectorAll("button")) { b.disabled = true; b.classList.toggle("cw-el-si", b.dataset.o === String(o)); }
+  try {
+    const r = enPrueba() ? await new Promise(ok => setTimeout(() => ok({ comando: "choicedrop", mensajes: [], cartas: [CW.prueba[o - 1]], packs: [], coins: 0, tinkets: 0, faltan: {} }), 500)) : await apPost("/api/comandos/choicedrop/elegir", { opcion: o });
+    CW.ocupado = false;
+    if (r.faltan && Object.keys(r.faltan).length) { CW.faltan = r.faltan; CW.desde = Date.now(); cwPintarRelojes(); }
+    campo("cmd-web").classList.remove("cw-elegir-d");
+    cwResultado(r);
+    if (!enPrueba() && r.cartas?.length) cargarYo(true);
+  } catch (e) {
+    CW.ocupado = false;
+    campo("cmd-web").classList.remove("cw-elegir-d");
+    cwCuerpo().innerHTML = cwCab("choicedrop", en ? "Something went wrong" : "Algo salió mal", "") + `<p class="ap-p">${apEsc(e.message)}</p><footer class="ap-pie"><button type="button" class="ap-boton cw-listo">${en ? "Close" : "Cerrar"}</button></footer>`;
+  }
 }
 // daily y weekly: las cartas en fila y abajo los premios, cada cosa una sola vez
 function cwPremios(r, m) {

@@ -10,7 +10,7 @@ if (window.CSS && CSS.supports("-webkit-touch-callout", "none")) document.queryS
 </script>
 <title>Martin Bot</title>
 <meta name="claude:search" content="Sitio web en español del bot de Discord Martin, para coleccionar e intercambiar cartas. Tiene comandos, perfil, inventario, índice de cartas, búsqueda y membresías, con un menú de cuenta para iniciar sesión con Discord. Estilo oscuro con acentos lima y azul.">
-<link rel="stylesheet" href="css/martin.css?v=4064b10604">
+<link rel="stylesheet" href="css/martin.css?v=7d06fc0e4f">
 <script>
 // ¿ya iniciaste sesión? se sabe antes de dibujar la página, así no aparece un ratito como si no hubieras entrado
 (function () {
@@ -651,6 +651,7 @@ if (window.CSS && CSS.supports("-webkit-touch-callout", "none")) document.queryS
     <button data-cmd="/drop"><svg class="ic i-drop" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="3.2" y="4.6" width="10.6" height="14.6" rx="2.6" transform="rotate(-12 8.5 11.9)" opacity=".45"/><path fill-rule="evenodd" d="M11.1 3.6h7.2a2.7 2.7 0 0 1 2.7 2.7v11.4a2.7 2.7 0 0 1-2.7 2.7h-7.2a2.7 2.7 0 0 1-2.7-2.7V6.3a2.7 2.7 0 0 1 2.7-2.7Zm3.6 4.6c-.25 0-.43.13-.53.34l-.86 1.86-2.02.24c-.48.06-.67.65-.32.98l1.5 1.4-.4 2c-.1.47.41.83.83.6l1.8-1 1.8 1c.42.23.93-.13.83-.6l-.4-2 1.5-1.4c.35-.33.16-.92-.32-.98l-2.02-.24-.86-1.86a.58.58 0 0 0-.53-.34Z"/></svg><b>/drop</b><small class="acc-d" data-i18n="ac_d_drop"></small><span class="cw-est"></span></button>
     <button data-cmd="/work"><svg class="ic i-work" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M9.6 3.2h4.8a2.2 2.2 0 0 1 2.2 2.2v1.3h-1.9V5.4a.3.3 0 0 0-.3-.3H9.6a.3.3 0 0 0-.3.3v1.3H7.4V5.4a2.2 2.2 0 0 1 2.2-2.2Z"/><path d="M5 7.6h14a2.6 2.6 0 0 1 2.6 2.6v2.3c-2.9 1.3-6 2-9.6 2s-6.7-.7-9.6-2v-2.3A2.6 2.6 0 0 1 5 7.6Z"/><path d="M2.4 14.6c2.9 1.15 6 1.7 8.6 1.8V17a1 1 0 0 0 2 0v-.6c2.6-.1 5.7-.65 8.6-1.8v3.2a2.6 2.6 0 0 1-2.6 2.6H5a2.6 2.6 0 0 1-2.6-2.6Z"/></svg><b>/work</b><small class="acc-d" data-i18n="ac_d_work"></small><span class="cw-est"></span></button>
     <button data-cmd="/spin"><svg class="ic i-spin" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M12 3.2a8.8 8.8 0 1 1 0 17.6 8.8 8.8 0 0 1 0-17.6Zm0 2.1a6.7 6.7 0 1 0 0 13.4 6.7 6.7 0 0 0 0-13.4Z"/><path d="M12 12V6.6a5.4 5.4 0 0 1 5.4 5.4ZM12 12v5.4A5.4 5.4 0 0 1 6.6 12Z"/><path d="M12 12h5.4a5.4 5.4 0 0 1-5.4 5.4ZM12 12H6.6A5.4 5.4 0 0 1 12 6.6Z" opacity=".45"/><path d="M9.7 1h4.6L12 4.6Z"/></svg><b>/spin</b><small class="acc-d" data-i18n="ac_d_spin"></small><span class="cw-est"></span></button>
+    <button data-cmd="/choicedrop"><svg class="ic i-choice" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="2.4" y="5.2" width="8.8" height="13.6" rx="2.3" transform="rotate(-6 6.8 12)" opacity=".5"/><path fill-rule="evenodd" d="M15.1 4.4h4.3a2.3 2.3 0 0 1 2.3 2.3v10.6a2.3 2.3 0 0 1-2.3 2.3h-4.3a2.3 2.3 0 0 1-2.3-2.3V6.7a2.3 2.3 0 0 1 2.3-2.3Zm4 5.5a.8.8 0 0 0-1.2-1l-2.4 2.8-1-1a.8.8 0 1 0-1.1 1.1l1.6 1.6a.8.8 0 0 0 1.2 0Z"/></svg><b>/choicedrop</b><small class="acc-d" data-i18n="ac_d_choicedrop"></small><span class="cw-est"></span></button>
     <button data-cmd="/daily"><svg class="ic i-daily" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6.6" y="2" width="2.1" height="4.6" rx="1.05"/><rect x="15.3" y="2" width="2.1" height="4.6" rx="1.05"/><path fill-rule="evenodd" d="M5.6 4.4h.4v1.2a1.65 1.65 0 0 0 3.3 0V4.4h5.4v1.2a1.65 1.65 0 0 0 3.3 0V4.4h.4a2.8 2.8 0 0 1 2.8 2.8v11.6a2.8 2.8 0 0 1-2.8 2.8H5.6a2.8 2.8 0 0 1-2.8-2.8V7.2a2.8 2.8 0 0 1 2.8-2.8ZM4.9 9.6v9.2c0 .4.3.7.7.7h12.8c.4 0 .7-.3.7-.7V9.6Zm10.66 1.9a.95.95 0 0 1 .13 1.34l-3.9 4.6a.95.95 0 0 1-1.42.04l-2.1-2.2a.95.95 0 1 1 1.37-1.31l1.37 1.43 3.21-3.78a.95.95 0 0 1 1.34-.12Z"/></svg><b>/daily</b><small class="acc-d" data-i18n="ac_d_daily"></small><span class="cw-est"></span></button>
     <button data-cmd="/weekly"><svg class="ic i-weekly" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8.3 2.6c1.5 0 2.7 1.3 3.7 3.1 1-1.8 2.2-3.1 3.7-3.1a2.6 2.6 0 0 1 1.9 4.4h1.6a1.8 1.8 0 0 1 1.8 1.8v1.6a1.2 1.2 0 0 1-1.2 1.2H13V7h-2v4.6H4.2A1.2 1.2 0 0 1 3 10.4V8.8A1.8 1.8 0 0 1 4.8 7h1.6a2.6 2.6 0 0 1 1.9-4.4Zm0 1.9a.7.7 0 0 0 0 1.4c.6.1 1.4.1 2 .1-.5-.9-1.2-1.5-2-1.5Zm7.4 0c-.8 0-1.5.6-2 1.5.6 0 1.4 0 2-.1a.7.7 0 0 0 0-1.4Z"/><path d="M4.2 13.3H11v8.1H6.6a2.4 2.4 0 0 1-2.4-2.4ZM13 13.3h6.8v5.7a2.4 2.4 0 0 1-2.4 2.4H13Z"/></svg><b>/weekly</b><small class="acc-d" data-i18n="ac_d_weekly"></small><span class="cw-est"></span></button>
     <p id="aviso" role="status"></p>
@@ -688,6 +689,6 @@ if (window.CSS && CSS.supports("-webkit-touch-callout", "none")) document.queryS
   } catch {}
 })();
 </script>
-<script src="js/martin.js?v=2913a79853"></script>
+<script src="js/martin.js?v=809e214a68"></script>
 </body>
 </html>
