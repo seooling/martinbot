@@ -2986,3 +2986,5 @@ html.claro select.sel-abierto{background-image:url("data:image/svg+xml,%3Csvg xm
 .cw-dp-lista dd{font-size:13.5px}
 .cw-dp-lista div:first-child dd{user-select:all}
 @media(max-width:700px){.cw-dp-info .cw-dp-tag{justify-content:flex-start}}
+.cw-dp-hero[style]::before,.cw-dp-hero::after{display:none!important}
+.cw-dp-hero{background:var(--l08)!important}

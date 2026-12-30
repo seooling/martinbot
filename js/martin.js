@@ -318,6 +318,29 @@ function cwSimular(cmd) {
     daily: { cartas: [carta()], coins: r(1000, 1500), tinkets: r(15, 40) }, weekly: { cartas: [carta(), carta()], coins: r(1000, 1500), tinkets: r(20, 50) } }[cmd];
   return { comando: cmd, mensajes: [{ titulo: "", desc: cwEn() ? "(Test mode: nothing was saved in the bot.)" : "(Modo prueba: no se guardó nada en el bot.)" }], packs: [], faltan: {}, ...x };
 }
+// lo que ganaste con un comando aparece en tu inventario al toque, y después se trae todo del bot
+// (otra vez a los 2 segundos, por si el bot todavía estaba terminando de guardar)
+const cwRecientes = []; // cartas que acabas de ganar: se muestran aunque el bot tarde un poco en devolverlas
+function cwSumarAlInv(r) {
+  try {
+    const d = ultimoYo && ultimoYo.datos;
+    if (d) {
+      const ya = new Set((d.cartas || []).map(c => c.codigo));
+      const nuevas = (r.cartas || []).filter(c => c && c.codigo && !ya.has(c.codigo));
+      for (const c of nuevas) cwRecientes.push({ c, t: Date.now() });
+      if (nuevas.length) d.cartas = [...nuevas, ...(d.cartas || [])];
+      if (r.total) { if (r.total.coins != null) d.coins = r.total.coins; if (r.total.tinkets != null) d.tinkets = r.total.tinkets; }
+      if (r.packs?.length) {
+        d.items = d.items || { packs: [], otros: [] }; d.items.packs = d.items.packs || [];
+        for (const p of r.packs) if (p && p.codigo && !d.items.packs.some(x => x.codigo === p.codigo)) d.items.packs.push(p);
+      }
+      ultimoYo.texto = JSON.stringify(d); ultimoYo.t = Date.now();
+      aplicarYo(d);
+    }
+  } catch (e) { console.warn("inventario:", e); }
+  cargarYo(true).catch(() => {});
+  setTimeout(() => { cargarYo(true).catch(() => {}); }, 2000);
+}
 async function cwHacer(cmd) {
   if (CW.ocupado) return;
   const en = cwEn(), d = campo("cmd-web");
@@ -328,10 +351,10 @@ async function cwHacer(cmd) {
     const r = enPrueba() ? await new Promise(ok => setTimeout(() => ok(cwSimular(cmd)), cmd === "spin" ? 1500 : 600)) : await apPost("/api/comandos/" + cmd, {});
     CW.ocupado = false;
     if (r.faltan && Object.keys(r.faltan).length) { CW.faltan = r.faltan; CW.desde = Date.now(); }
-    else if (enPrueba()) { const resto = {}; for (const [k, v] of Object.entries(CW.faltan)) resto[k] = Math.max(0, v - (Date.now() - CW.desde)); CW.faltan = { ...resto, [cmd]: { drop: 6e5, work: 6e5, spin: 216e5, choicedrop: 216e5, daily: 216e5, weekly: 6048e5 }[cmd] }; CW.desde = Date.now(); }
+    else if (enPrueba()) { const resto = {}; for (const [k, v] of Object.entries(CW.faltan)) resto[k] = Math.max(0, v - (Date.now() - CW.desde)); CW.faltan = { ...resto, [cmd]: { drop: 6e5, work: 6e5, spin: 216e5, choicedrop: 216e5, daily: 432e5, weekly: 6048e5 }[cmd] }; CW.desde = Date.now(); }
     cwPintarRelojes();
     cwResultado(r);
-    if (!enPrueba() && (r.cartas?.length || r.coins || r.tinkets || r.packs?.length)) cargarYo(true);
+    if (!enPrueba() && (r.cartas?.length || r.coins || r.tinkets || r.packs?.length)) cwSumarAlInv(r);
   } catch (e) {
     CW.ocupado = false;
     if (e.status === 404 && e.message === "viejo") { CW.sinWeb = true; d.close(); return cwCopiar(cmd); }
@@ -428,7 +451,7 @@ async function cwElegido(o) {
     if (r.faltan && Object.keys(r.faltan).length) { CW.faltan = r.faltan; CW.desde = Date.now(); cwPintarRelojes(); }
     campo("cmd-web").classList.remove("cw-elegir-d");
     cwResultado(r);
-    if (!enPrueba() && r.cartas?.length) cargarYo(true);
+    if (!enPrueba() && r.cartas?.length) cwSumarAlInv(r);
   } catch (e) {
     CW.ocupado = false;
     campo("cmd-web").classList.remove("cw-elegir-d");
@@ -929,7 +952,7 @@ function apResultado(r) {
 function apSimular(tipo, conToken) {
   const n = ELIGE_PACK[tipo] === 0 ? 5 : 12, pool = catalogo.filter(c => c[7]);
   const cartas = Array.from({ length: n }, () => { const c = pool[Math.floor(Math.random() * pool.length)] || catalogo[0]; return { id: c[8], idol: c[0], grupo: c[1], era: c[2], evento: c[4], rareza: c[3], copia: 1 + Math.floor(Math.random() * 40), img: c[7] }; });
-  return conToken ? { pack: infoPack(tipo).nombre + " Pack", token: "prueba", elegir: ELIGE_PACK[tipo] ?? 2, segundos: 180, cartas } : { pack: infoPack(tipo).nombre + " Pack", cartas };
+  return conToken ? { pack: infoPack(tipo).nombre + " Pack", token: "prueba", elegir: ELIGE_PACK[tipo] ?? 2, segundos: 120, cartas } : { pack: infoPack(tipo).nombre + " Pack", cartas };
 }
 // otro pack tuyo que se ve en el mismo casillero (mismo nombre, aunque el tipo sea otro)
 function apOtroPack(tipo) {
@@ -4768,8 +4791,9 @@ function guardarGrande(k, texto) {
 }
 // pide /api/yo una sola vez aunque lo llamen de varios lados a la vez
 var yoEnCamino = null, ultimoYo = null;
-function pedirYo() {
-  if (!yoEnCamino) yoEnCamino = api("/api/yo", true).finally(() => { setTimeout(() => { yoEnCamino = null; }, 0); });
+function pedirYo(nuevo) {
+  // "nuevo": acabas de ganar algo, así que no sirve una respuesta que ya venía en camino (podría ser de antes)
+  if (!yoEnCamino || nuevo) { const pr = api("/api/yo", true).finally(() => { setTimeout(() => { if (yoEnCamino === pr) yoEnCamino = null; }, 0); }); yoEnCamino = pr; }
   return yoEnCamino;
 }
 // tu inventario, tus monedas y tus tinkets (hace falta haber iniciado sesión con Discord)
@@ -4791,7 +4815,7 @@ async function cargarYo(forzar) {
     if (guardado) { try { aplicarYo(JSON.parse(guardado)); } catch { guardado = null; } }
   }
   try {
-    const datos = await pedirYo();
+    const datos = await pedirYo(forzar);
     const texto = JSON.stringify(datos);
     ultimoYo = { id: s.id, t: Date.now(), texto, datos };
     try { (window.requestIdleCallback || setTimeout)(() => { try { mkPrecargar(); } catch {} }, { timeout: 2500 }); } catch {}
@@ -4951,6 +4975,15 @@ function aplicarYo(datos) {
   if (datos && notaLocal && Date.now() < notaLocal.hasta) datos.web = { ...(datos.web || {}), ...notaLocal.web };
   const s = sesionDiscord();
   inventario.length = 0;
+  // lo que ganaste hace menos de un minuto con un comando, si el bot todavía no lo devuelve
+  try {
+    while (cwRecientes.length && Date.now() - cwRecientes[0].t > 60e3) cwRecientes.shift();
+    if (datos && cwRecientes.length && !otroInv) {
+      const ya = new Set((datos.cartas || []).map(c => c.codigo));
+      const faltan = cwRecientes.map(x => x.c).filter(c => !ya.has(c.codigo));
+      if (faltan.length) datos.cartas = [...faltan, ...(datos.cartas || [])];
+    }
+  } catch {}
   for (const [k, t] of rgDados) if (Date.now() - t > 10 * 60e3) rgDados.delete(k);
   if (datos && datos.items && Array.isArray(datos.items.packs) && rgDados.size) datos.items.packs = datos.items.packs.filter(p => !rgDados.has(p.codigo));
   for (const c of (datos && datos.cartas) || []) {
