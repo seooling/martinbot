@@ -5558,15 +5558,22 @@ const membresias = [
 const DESTACADA = 1; // cuál plan lleva el borde verde (0 = el primero)
 // Cada generate: [nombre, descripción, precio, color1, color2, imagen opcional]
 const generates = [
-  ["Generate 1",{es:"Aquí va lo que incluye.",en:"What it includes goes here."},"$ —","#d8f23c","#2d5a00",""],
-  ["Generate 2",{es:"Aquí va lo que incluye.",en:"What it includes goes here."},"$ —","#c9d2ff","#25306e",""],
-  ["Generate 3",{es:"Aquí va lo que incluye.",en:"What it includes goes here."},"$ —","#ffd36e","#a13a00",""]
+  [{es:"10 Generates",en:"10 Generates"},{es:"10 usos de /generate",en:"10 uses of /generate"},"$9","#7d9bff","#3b3fa8","img/8d6a29bf700e.webp"],
+  [{es:"15 Generates",en:"15 Generates"},{es:"15 usos de /generate",en:"15 uses of /generate"},"$12","#ff8a7a","#a8322a","img/247d20ca6f26.webp"],
+  [{es:"20 Generates",en:"20 Generates"},{es:"20 usos de /generate",en:"20 uses of /generate"},"$15","#e8b46a","#6e5a2a","img/a2f4433ed768.webp"]
 ];
 const KOFI = "https://ko-fi.com/martinbot";
 // dónde se compra cada membresía (Ko-fi pone el rol solo). Si tienes el link de cada nivel, ponlo acá en el mismo orden.
 const KOFI_PLANES = [KOFI + "/tiers", KOFI + "/tiers", KOFI + "/tiers"];
 // pagar con tarjeta: el link de Stripe (Payment Link) de cada plan, en el mismo orden. Vacío = todavía no está.
 const STRIPE_PLANES = ["", "", ""];
+// los Generates: dónde se compra cada uno en Ko-fi (la tienda) y su link de Stripe, en el mismo orden (10, 15, 20)
+// REGALOS de membresía: tienen que ser un pago ÚNICO (un producto de la tienda de Ko-fi por plan), NO /tiers
+// (/tiers cobra todos los meses y le da el rol a quien paga). Vacío = el regalo todavía no se puede pagar.
+const KOFI_REGALO = ["https://ko-fi.com/s/91f22f5732", "https://ko-fi.com/s/d8f8836529", "https://ko-fi.com/s/87f3dc185f"];
+const STRIPE_REGALO = ["", "", ""];
+const KOFI_GEN = ["https://ko-fi.com/s/da10eba73b", "https://ko-fi.com/s/a381831b98", "https://ko-fi.com/s/8925c2d1b1"];
+const STRIPE_GEN = ["", "", ""];
 // PRECIOS REGIONALES: los precios están en dólares ("$4") y se pasan solos a la moneda del país de quien mira,
 // con el dólar del día (open.er-api.com, se guarda 12 horas). Si no se puede, queda en dólares.
 const MONEDA = (() => {
@@ -5627,7 +5634,6 @@ function pintarApoyar() {
     const c = document.createElement("article");
     c.className = "plan" + (i === DESTACADA ? " destacado" : "");
     c.style.setProperty("--a", a); c.style.setProperty("--b", b);
-    if (i === DESTACADA) c.insertAdjacentHTML("beforeend", `<span class="plan-pop">${tr("a_pop")}</span>`);
     c.append(banner(a, b, img));
     const gema = (typeof GEMA_MEMB !== "undefined" && GEMA_MEMB[CLAVES_MEMB[i]]) || "";
     c.insertAdjacentHTML("beforeend",
@@ -5641,18 +5647,23 @@ function pintarApoyar() {
     c.querySelector(".beneficios").innerHTML = lista.map(t => `<li><span>${apEsc(L(t)).replace(/(\+?\d+(?:[.,]\d+)?[′'’]?)(?![\w])/g, "<b>$1</b>")}</span></li>`).join("");
     return c;
   }));
-  document.getElementById("generates").replaceChildren(...generates.map(([nombre, desc, precio, a, b, img]) => {
-    const l = document.createElement("a");
-    l.className = "gen";
-    l.href = KOFI;
-    l.target = "_blank";
-    l.rel = "noopener";
-    l.append(banner(a, b, img));
-    l.insertAdjacentHTML("beforeend", "<b></b><span></span><em></em>");
-    l.children[1].textContent = L(nombre);
-    l.children[2].textContent = L(desc);
-    l.children[3].textContent = precioDe(precio);
-    return l;
+  // los generates con el mismo bloque que las membresías (foto, nombre, precio, botón y lo que incluye)
+  document.getElementById("generates").replaceChildren(...generates.map(([nombre, desc, precio, a, b, img], i) => {
+    const c = document.createElement("article");
+    c.className = "plan plan-gen";
+    c.style.setProperty("--a", a); c.style.setProperty("--b", b);
+    c.append(banner(a, b, img));
+    const en = idioma === "en";
+    c.insertAdjacentHTML("beforeend",
+      `<div class="plan-tit"><h3></h3></div><p class="precio"><span></span><small> ${en ? "one-time" : "pago único"}</small></p>
+       <div class="plan-botones"><button type="button" class="btn lleno plan-unirse" data-gen="${i}">${en ? "Buy" : "Comprar"}</button></div>
+       <ul class="beneficios"></ul>`);
+    c.querySelector("h3").textContent = L(nombre);
+    c.querySelector(".precio span").textContent = precioDe(precio);
+    const n = (String(L(nombre)).match(/\d+/) || [""])[0];
+    const lista = [L(desc), en ? "One-time payment, not monthly" : "Se paga una sola vez, no es mensual"];
+    c.querySelector(".beneficios").innerHTML = lista.map(t => `<li><span>${apEsc(t).replace(/(\+?\d+)(?![\w])/, "<b>$1</b>")}</span></li>`).join("");
+    return c;
   }));
 }
 pintarApoyar();
@@ -5681,34 +5692,87 @@ function pintarAvisoPlan() {
   document.getElementById("plan-aviso").textContent = avisoPlan ? tr(avisoPlan.regalo ? "a_av_regalo" : "a_av_sumar", { n: L(membresias[avisoPlan.i][0]) }) : "";
 }
 // la ventanita de pago: el plan, su precio y cómo pagar (se termina en Ko-fi, que pone el rol solo)
-function abrirPago(i) {
-  const m = membresias[i]; if (!m) return;
+function abrirPago(i, gen, para) {
+  const m = gen ? generates[i] : membresias[i]; if (!m) return;
   let d = document.getElementById("plan-pago");
   if (!d) {
     d = document.createElement("dialog"); d.id = "plan-pago"; d.className = "abrir-pack plan-pago";
     document.body.append(d);
-    d.addEventListener("click", e => { if (e.target === d || e.target.closest(".ap-cerrar")) d.close(); });
+    d.addEventListener("click", e => {
+      if (e.target === d || e.target.closest(".ap-cerrar")) return d.close();
+      const c = e.target.closest(".pp-copiar");
+      if (c) { try { navigator.clipboard.writeText(c.dataset.copiar); } catch {} c.classList.add("ok"); c.querySelector("span").textContent = idioma === "en" ? "Copied!" : "¡Copiado!"; }
+    });
   }
-  const [nombre, precio, n, a, b, img] = m, en = idioma === "en";
-  const gema = (typeof GEMA_MEMB !== "undefined" && GEMA_MEMB[CLAVES_MEMB[i]]) || "";
-  const link = apEsc(KOFI_PLANES[i] || KOFI);
+  const en = idioma === "en";
+  // los generates traen [nombre, desc, precio, a, b, img]; las membresías [nombre, precio, n, a, b, img]
+  const [nombre, precio, n, a, b, img] = gen ? [m[0], m[2], 0, m[3], m[4], m[5]] : m;
+  const gema = gen ? "" : (typeof GEMA_MEMB !== "undefined" && GEMA_MEMB[CLAVES_MEMB[i]]) || "";
+  const link = apEsc(para ? KOFI_REGALO[i] || "" : (gen ? KOFI_GEN[i] : KOFI_PLANES[i]) || KOFI);
+  const stripe = (para ? STRIPE_REGALO : gen ? STRIPE_GEN : STRIPE_PLANES)[i] || "";
   d.style.setProperty("--a", a); d.style.setProperty("--b", b);
   d.innerHTML = `<button type="button" class="ap-cerrar" aria-label="${en ? "Close" : "Cerrar"}">✕</button>
     <div class="pp-banner"${img ? ` style="background-image:url('${img}')"` : ""}></div>
     <div class="pp-cuerpo">
-      <div class="pp-tit">${gema ? `<img alt="" src="${gema}">` : ""}<h3>${apEsc(en ? `${L(nombre)}!` : `¡${L(nombre)}!`)}</h3></div>
-      <p class="pp-precio"><b>${apEsc(precioDe(precio))}</b> <small>${tr("a_mes")}</small></p>
-      ${STRIPE_PLANES[i] ? `<a class="pp-b pp-tarjeta" href="${apEsc(STRIPE_PLANES[i])}" target="_blank" rel="noopener">` : `<a class="pp-b pp-tarjeta" aria-disabled="true">`}<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M4.5 5h15A2.5 2.5 0 0 1 22 7.5v1H2v-1A2.5 2.5 0 0 1 4.5 5ZM2 11h20v5.5a2.5 2.5 0 0 1-2.5 2.5h-15A2.5 2.5 0 0 1 2 16.5V11Zm3.5 3.2a.9.9 0 0 0 0 1.8h4a.9.9 0 0 0 0-1.8h-4Z"/></svg>${en ? "Pay with card" : "Pagar con tarjeta"}${STRIPE_PLANES[i] ? "" : `<small class="pp-pronto">${en ? "Soon" : "Pronto"}</small>`}</a>
+      <div class="pp-tit">${gema ? `<img alt="" src="${gema}">` : ""}<h3>${apEsc(para ? (en ? `Gift ${L(nombre)}!` : `Regalar ¡${L(nombre)}!`) : en ? `${L(nombre)}!` : `¡${L(nombre)}!`)}</h3></div>
+      ${para ? `<p class="pp-para">${para.avatar ? `<img alt="" src="${apEsc(para.avatar)}">` : ""}<span>${en ? "For" : "Para"} <b>@${apEsc(para.nombre)}</b></span></p>` : ""}
+      <p class="pp-precio"><b>${apEsc(precioDe(precio))}</b> <small>${gen ? (en ? "one-time" : "pago único") : para ? (en ? "for one month · doesn't renew" : "por un mes · no se renueva") : tr("a_mes")}</small></p>
+      ${stripe ? `<a class="pp-b pp-tarjeta" href="${apEsc(stripe)}" target="_blank" rel="noopener">` : `<a class="pp-b pp-tarjeta" aria-disabled="true">`}<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M4.5 5h15A2.5 2.5 0 0 1 22 7.5v1H2v-1A2.5 2.5 0 0 1 4.5 5ZM2 11h20v5.5a2.5 2.5 0 0 1-2.5 2.5h-15A2.5 2.5 0 0 1 2 16.5V11Zm3.5 3.2a.9.9 0 0 0 0 1.8h4a.9.9 0 0 0 0-1.8h-4Z"/></svg>${en ? "Pay with card" : "Pagar con tarjeta"}${stripe ? "" : `<small class="pp-pronto">${en ? "Soon" : "Pronto"}</small>`}</a>
       <span class="pp-o">${en ? "or" : "o"}</span>
-      <a class="pp-b pp-kofi" href="${link}" target="_blank" rel="noopener"><img class="pp-kofi-i" alt="" src="data:image/webp;base64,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">${en ? "Pay with Ko-fi" : "Pagar con Ko-fi"}</a>
-      <p class="pp-miembros">${n} ${tr(n === 1 ? "a_miembro" : "a_miembros")}</p>
-      <p class="pp-nota">${en ? "The payment is completed safely outside the site. Your role in the Martin server is added automatically." : "El pago se termina de forma segura fuera de la página. Tu rol en el server de Martin se pone solo."}</p>
+      <a class="pp-b pp-kofi"${link ? ` href="${link}" target="_blank" rel="noopener"` : ` aria-disabled="true"`}><img class="pp-kofi-i" alt="" src="data:image/webp;base64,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">${en ? "Pay with Ko-fi" : "Pagar con Ko-fi"}${link ? "" : `<small class="pp-pronto">${en ? "Soon" : "Pronto"}</small>`}</a>
+      ${gen || para ? "" : `<p class="pp-miembros">${n} ${tr(n === 1 ? "a_miembro" : "a_miembros")}</p>`}
+      ${para && !link && !stripe ? `<p class="pp-nota pp-aviso">${en ? "Gifts can't be paid yet. Coming soon!" : "Los regalos todavía no se pueden pagar. ¡Muy pronto!"}</p>` : ""}
+      ${para && (link || stripe) ? `<div class="pp-msj"><small>${en ? "Write this in the Ko-fi message so we know who gets it:" : "Escribe esto en el mensaje de Ko-fi para saber a quién dárselo:"}</small><button type="button" class="pp-copiar" data-copiar="${apEsc(para.texto)}"><code>${apEsc(para.texto)}</code><span>${en ? "Copy" : "Copiar"}</span></button></div>` : ""}
+      <p class="pp-nota">${para && !link && !stripe ? "" : para ? (en ? "The payment is completed safely outside the site. The role goes to the person you chose." : "El pago se termina de forma segura fuera de la página. El rol se lo damos a la persona que elegiste.") : gen ? (en ? "The payment is completed safely outside the site." : "El pago se termina de forma segura fuera de la página.") : (en ? "The payment is completed safely outside the site. Your role in the Martin server is added automatically." : "El pago se termina de forma segura fuera de la página. Tu rol en el server de Martin se pone solo.")}</p>
     </div>`;
   if (!d.open) d.showModal();
+}
+document.getElementById("generates").addEventListener("click", e => {
+  const g = e.target.closest("[data-gen]");
+  if (g) abrirPago(+g.dataset.gen, true);
+});
+// REGALAR UNA MEMBRESÍA: primero a quién (usuario o ID de Discord), después la ventanita de pago
+function abrirRegaloPlan(i) {
+  const m = membresias[i]; if (!m) return;
+  let d = document.getElementById("plan-regalo");
+  if (!d) {
+    d = document.createElement("dialog"); d.id = "plan-regalo"; d.className = "plan-regalo";
+    document.body.append(d);
+    d.addEventListener("click", e => { if (e.target === d || e.target.closest(".pr-x")) d.close(); });
+    d.addEventListener("submit", async e => {
+      e.preventDefault();
+      const inp = d.querySelector("input"), q = inp.value.trim().replace(/^@/, ""), en = idioma === "en";
+      const err = d.querySelector(".pr-err"), bt = d.querySelector(".pr-sig");
+      if (!q) { err.textContent = en ? "Write a username or ID." : "Escribe un usuario o un ID."; inp.focus(); return; }
+      err.textContent = ""; bt.disabled = true; bt.textContent = "…";
+      // si hay sesión, buscamos a la persona para mostrar su nombre y foto (si no, se usa lo que escribiste)
+      let p = null;
+      try { const pr = pedirPerfil(q, true); p = pr ? await Promise.race([pr, new Promise(ok => setTimeout(() => ok(null), 4000))]) : null; } catch { p = null; }
+      bt.disabled = false; bt.textContent = en ? "Next" : "Siguiente";
+      if (p === null && sesionDiscord() && sesionDiscord().tok && !/^\d{15,21}$/.test(q)) { err.textContent = en ? "We couldn't find that user. Check the name or use their ID." : "No encontramos a esa persona. Revisa el nombre o usa su ID."; return; }
+      const nombre = (p && (p.usuario || p.nombre)) || q, id = (p && p.id) || (/^\d{15,21}$/.test(q) ? q : "");
+      const k = +d.dataset.i;
+      d.close();
+      abrirPago(k, false, { nombre, avatar: p && p.avatar, texto: `${en ? "Gift for" : "Regalo para"} @${nombre}${id ? ` (${id})` : ""}` });
+    });
+  }
+  const [nombre, precio, , a, b] = m, en = idioma === "en";
+  const gema = (typeof GEMA_MEMB !== "undefined" && GEMA_MEMB[CLAVES_MEMB[i]]) || "";
+  d.dataset.i = i;
+  d.style.setProperty("--a", a); d.style.setProperty("--b", b);
+  d.innerHTML = `<button type="button" class="pr-x" aria-label="${en ? "Close" : "Cerrar"}">✕</button>
+    <div class="pr-cab">${gema ? `<img alt="" src="${gema}">` : ""}<div><h3>${apEsc(en ? `Gift ${L(nombre)}!` : `Regalar ¡${L(nombre)}!`)}</h3><p>${apEsc(precioDe(precio))} ${en ? "for one month. Doesn't renew." : "por un mes. No se renueva."}</p></div></div>
+    <form class="pr-form"><label for="pr-q">${en ? "Discord username or ID" : "Nombre de usuario o ID de Discord"}</label>
+      <div class="pr-fila"><input id="pr-q" autocomplete="off" spellcheck="false" value="${apEsc(regaloPara || "")}"><button type="submit" class="pr-sig">${en ? "Next" : "Siguiente"}</button></div>
+      <p class="pr-err" aria-live="polite"></p></form>`;
+  d.showModal();
+  setTimeout(() => d.querySelector("input").focus(), 30);
 }
 document.getElementById("planes").addEventListener("click", e => {
   const u = e.target.closest("[data-unirse]");
   if (u) return abrirPago(+u.dataset.unirse);
+  const rg = e.target.closest("[data-regalo]");
+  if (rg) return abrirRegaloPlan(+rg.dataset.regalo);
   const bt = e.target.closest("[data-plan],[data-regalo]");
   if (!bt) return;
   avisoPlan = { regalo: bt.dataset.regalo !== undefined, i: +(bt.dataset.plan ?? bt.dataset.regalo) };
