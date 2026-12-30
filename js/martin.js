@@ -34,7 +34,7 @@ const TEXTOS = {
   a_av_sumar:["Sumarte a {n}: todavía no está activo ✿","Join {n}: not active yet ✿"], a_av_regalo:["Regalar {n}: todavía no está activo ✿","Gift {n}: not active yet ✿"],
   s_title:["Búsqueda","Search"], s_ph:["Busca una carta, idol, grupo, era o evento…","Search a card, idol, group, era or event…"], s_aria:["Buscar cartas","Search cards"], s_copia:["Copia #","Copy #"], s_orden:["Ordenar por","Sort by"], o_era:["Era","Era"], o_grupo:["Grupo","Group"], s_copia_ph:["Cualquier copia","Any copy"], s_dueno:["Dueño: {u}","Owner: {u}"],
   nt_title:["Notificaciones","Notifications"], nt_f_todo:["Todas","All"], nt_f_venta:["Ventas","Sales"], nt_f_regalo:["Regalos","Gifts"], nt_f_sigue:["Seguidores","Followers"], n1:["te compró una carta","bought a card from you"], n1t:["hace 5 minutos","5 minutes ago"], n2:["te propuso un intercambio","proposed a trade"], n2t:["hace 1 hora","1 hour ago"], n3:["empezó a seguirte","started following you"], n3t:["hace 3 horas","3 hours ago"], nt_nota:["Son de ejemplo ✿","These are examples ✿"],
-  ac_title:["ACCIONES","ACTIONS"], ac_aria:["Acciones","Actions"], ac_hint:["Toca uno para copiar el comando.","Tap one to copy the command."], ac_hint_web:["Toca uno y Martin lo hace aquí mismo.","Tap one and Martin does it right here."], ac_ok:["Copiado: {c}. Pégalo en Discord.","Copied: {c}. Paste it in Discord."], ac_no:["Escribe {c} en Discord.","Type {c} in Discord."],
+  ac_title:["ACCIONES","ACTIONS"], ac_aria:["Acciones","Actions"], ac_hint:["Toca uno para copiar el comando.","Tap one to copy the command."], ac_hint_web:["Toca uno y Martin lo hace aquí mismo.","Tap one and Martin does it right here."], ac_d_drop:["Una carta nueva","A new card"], ac_d_work:["Cowons con tu favorita","Cowons with your fave"], ac_d_spin:["Gira la ruleta","Spin the wheel"], ac_d_daily:["Vota y gana premios","Vote and win rewards"], ac_d_weekly:["Premios de la semana","Weekly rewards"], ac_listo:["Disponible","Ready"], ac_modal:["Tus recompensas","Your rewards"], ac_en:["En {t}","In {t}"], ac_ok:["Copiado: {c}. Pégalo en Discord.","Copied: {c}. Paste it in Discord."], ac_no:["Escribe {c} en Discord.","Type {c} in Discord."],
   d_title:["Detalles de la carta","Card details"], d_prev:["Carta anterior","Previous card"], d_next:["Carta siguiente","Next card"], d_cerrar:["Cerrar","Close"],
   d_transferir:["Transferir","Transfer"], d_vender:["Vender","Sell"], d_reembolsar:["Reembolsar","Refund"], d_ver:["Ver detalles de {n}","View details of {n}"], d_rareza_aria:["Rareza {r}","Rarity {r}"],
   d_evento:["Evento: {x}","Event: {x}"], d_era:["Era: {x}","Era: {x}"], d_copia:["✨ Copia #{n}","✨ Copy #{n}"], d_te_falta:["Te falta","Missing"], d_la_tenes:["La tienes","You have it"], d_primera:["La conseguiste el","First obtained"], d_rareza_t:["Rareza","Rarity"],
@@ -229,7 +229,7 @@ document.addEventListener("click", e => {
 // duplica cada columna para que el movimiento no se corte
 for (const col of muro.children) col.innerHTML += col.innerHTML + col.innerHTML + col.innerHTML;
 // ÍCONOS PROPIOS de Martin (dibujados para la página): trazo del color del texto + un detalle de tu color
-const ICO = {"desc": "<svg class=\"ic i-desc\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"8.5\"/><path class=\"ac\" d=\"M15.5 8.5l-2 5-5 2 2-5z\"/></svg>", "drop": "<svg class=\"ic i-drop\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"7\" y=\"3\" width=\"10\" height=\"14\" rx=\"2.2\" transform=\"rotate(-10 12 10)\"/><path d=\"M5 20h3M10 21h4M16 20h3\"/><path class=\"ac\" d=\"M17.5 2.5l.7 1.6 1.6.7-1.6.7-.7 1.6-.7-1.6-1.6-.7 1.6-.7z\"/></svg>", "work": "<svg class=\"ic i-work\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"3\" y=\"7\" width=\"18\" height=\"13\" rx=\"2.5\"/><path d=\"M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7M3 12.5h18\"/><rect class=\"ac\" x=\"10.5\" y=\"11\" width=\"3\" height=\"3\" rx=\".8\"/></svg>", "spin": "<svg class=\"ic i-spin\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M20 12a8 8 0 1 1-2.3-5.6\"/><path d=\"M20 4v4.5h-4.5\"/><rect class=\"ac\" x=\"9.5\" y=\"8.5\" width=\"5\" height=\"7\" rx=\"1.2\"/></svg>", "daily": "<svg class=\"ic i-daily\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"4\"/><path d=\"M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4\"/><circle class=\"ac\" cx=\"12\" cy=\"12\" r=\"1.8\"/></svg>", "weekly": "<svg class=\"ic i-weekly\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"3.5\" y=\"5\" width=\"17\" height=\"15.5\" rx=\"2.5\"/><path d=\"M8 3v4M16 3v4M3.5 9.5h17\"/><path class=\"ac\" d=\"M12 11.6l1.2 2.4 2.6.4-1.9 1.8.5 2.6-2.4-1.3-2.4 1.3.5-2.6-1.9-1.8 2.6-.4z\"/></svg>", "inv": "<svg class=\"ic i-inv\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"8\" y=\"3\" width=\"11\" height=\"15\" rx=\"2.2\"/><path d=\"M5.5 6.5v11.5A2.5 2.5 0 0 0 8 20.5h8.5\"/><path class=\"ac\" d=\"M13.5 7.5l.8 1.7 1.7.8-1.7.8-.8 1.7-.8-1.7-1.7-.8 1.7-.8z\"/></svg>", "ccs": "<svg class=\"ic i-ccs\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"5\" y=\"3\" width=\"14\" height=\"18\" rx=\"2.5\"/><path d=\"M9 16.5h6\"/><path class=\"ac\" d=\"M12 6.3l1.4 2.9 3.1.4-2.3 2.2.6 3.1-2.8-1.5-2.8 1.5.6-3.1-2.3-2.2 3.1-.4z\"/></svg>", "idx": "<svg class=\"ic i-idx\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"3.5\" y=\"3.5\" width=\"7\" height=\"8\" rx=\"1.6\"/><rect x=\"13.5\" y=\"3.5\" width=\"7\" height=\"8\" rx=\"1.6\"/><rect x=\"3.5\" y=\"14\" width=\"7\" height=\"6.5\" rx=\"1.6\"/><rect class=\"ac\" x=\"13.5\" y=\"14\" width=\"7\" height=\"6.5\" rx=\"1.6\"/></svg>", "trade": "<svg class=\"ic i-trade\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 8h13l-3.5-3.5M20 16H7l3.5 3.5\"/><circle class=\"ac\" cx=\"19\" cy=\"8\" r=\"1.8\"/><circle class=\"ac\" cx=\"5\" cy=\"16\" r=\"1.8\"/></svg>", "market": "<svg class=\"ic i-market\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M3.5 12.2V4.5a1 1 0 0 1 1-1h7.7l8.6 8.6a1.5 1.5 0 0 1 0 2.1l-6.6 6.6a1.5 1.5 0 0 1-2.1 0z\"/><circle class=\"ac\" cx=\"8\" cy=\"8\" r=\"1.9\"/></svg>", "guide": "<svg class=\"ic i-guide\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 6.5C10 5 7 4.5 3.5 5v13.5c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5zM12 6.5V20\"/><path class=\"ac\" d=\"M15 8.5h3v1.6h-3z\"/></svg>", "support": "<svg class=\"ic i-support\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.4 4.3 4.3 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z\"/><path class=\"ac\" d=\"M12 10.8l.6 1.3 1.3.6-1.3.6-.6 1.3-.6-1.3-1.3-.6 1.3-.6z\"/></svg>", "server": "<svg class=\"ic i-server\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 5.5h16a1.5 1.5 0 0 1 1.5 1.5v9a1.5 1.5 0 0 1-1.5 1.5h-9l-4.5 3.5v-3.5H4A1.5 1.5 0 0 1 2.5 16V7A1.5 1.5 0 0 1 4 5.5z\"/><circle class=\"ac\" cx=\"8.5\" cy=\"11.5\" r=\"1.4\"/><circle class=\"ac\" cx=\"15.5\" cy=\"11.5\" r=\"1.4\"/></svg>", "invite": "<svg class=\"ic i-invite\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"10\" cy=\"8\" r=\"3.8\"/><path d=\"M3 20.5c.6-3.8 3.5-6 7-6 1.6 0 3 .4 4.2 1.2\"/><path class=\"ac-s\" d=\"M18.5 14.5v6M15.5 17.5h6\"/></svg>", "memb": "<svg class=\"ic i-memb\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 18.5h16l1-10-5 3.5L12 5l-4 7-5-3.5z\"/><circle class=\"ac\" cx=\"12\" cy=\"14.5\" r=\"1.6\"/></svg>", "perfil": "<svg class=\"ic i-perfil\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"9\"/><circle cx=\"12\" cy=\"10\" r=\"3\"/><path d=\"M6.5 18.3c1.2-2.2 3.2-3.3 5.5-3.3s4.3 1.1 5.5 3.3\"/><circle class=\"ac\" cx=\"12\" cy=\"10\" r=\"1\"/></svg>", "ajustes": "<svg class=\"ic i-ajustes\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 7h9M17 7h3M4 17h3M11 17h9M4 12h3M11 12h9\"/><circle cx=\"15\" cy=\"7\" r=\"2\"/><circle cx=\"9\" cy=\"17\" r=\"2\"/><circle class=\"ac\" cx=\"9\" cy=\"12\" r=\"2\"/></svg>", "tema": "<svg class=\"ic i-tema\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 3a9 9 0 1 0 0 18c1.2 0 1.8-.8 1.8-1.7 0-1.2-1-1.6-1-2.6 0-1 .8-1.7 1.8-1.7h2.2A4.2 4.2 0 0 0 21 10.8C21 6.5 17 3 12 3z\"/><circle class=\"ac\" cx=\"7.5\" cy=\"11\" r=\"1.4\"/><circle cx=\"10\" cy=\"7\" r=\"1.2\"/><circle cx=\"15\" cy=\"7.5\" r=\"1.2\"/></svg>", "regalo": "<svg class=\"ic i-regalo\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"3.5\" y=\"8.5\" width=\"17\" height=\"4\" rx=\"1\"/><path d=\"M5 12.5v7a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-7M12 8.5v12\"/><path class=\"ac\" d=\"M12 8.5C10.5 5 7.5 4.5 7.5 6.5s3 2 4.5 2zm0 0c1.5-3.5 4.5-4 4.5-2s-3 2-4.5 2z\"/></svg>", "chispa": "<svg class=\"ic i-chispa\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path class=\"ac\" d=\"M12 2.5c.6 4.8 2.7 6.9 7.5 7.5-4.8.6-6.9 2.7-7.5 7.5-.6-4.8-2.7-6.9-7.5-7.5 4.8-.6 6.9-2.7 7.5-7.5z\"/><path class=\"ac\" d=\"M19 16l.6 1.4 1.4.6-1.4.6-.6 1.4-.6-1.4-1.4-.6 1.4-.6z\"/></svg>", "nft": "<svg class=\"ic i-nft\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"5\" y=\"3\" width=\"14\" height=\"18\" rx=\"2.5\"/><path class=\"ac-s\" d=\"M9.5 9.5l5 5M14.5 9.5l-5 5\"/></svg>"};
+const ICO = {"desc": "<svg class=\"ic i-desc\" viewBox=\"0 0 24 24\" fill=\"currentColor\" aria-hidden=\"true\"><path fill-rule=\"evenodd\" d=\"M12 2.5a9.5 9.5 0 1 1 0 19 9.5 9.5 0 0 1 0-19Zm4.1 5.4-5.6 2.1a.9.9 0 0 0-.5.5l-2.1 5.6c-.2.5.3 1 .8.8l5.6-2.1a.9.9 0 0 0 .5-.5l2.1-5.6c.2-.5-.3-1-.8-.8ZM12 10.6a1.4 1.4 0 1 1 0 2.8 1.4 1.4 0 0 1 0-2.8Z\"/></svg>", "drop": "<svg class=\"ic i-drop\" viewBox=\"0 0 24 24\" fill=\"currentColor\" aria-hidden=\"true\"><rect x=\"3.2\" y=\"4.6\" width=\"10.6\" height=\"14.6\" rx=\"2.6\" transform=\"rotate(-12 8.5 11.9)\" opacity=\".45\"/><path fill-rule=\"evenodd\" d=\"M11.1 3.6h7.2a2.7 2.7 0 0 1 2.7 2.7v11.4a2.7 2.7 0 0 1-2.7 2.7h-7.2a2.7 2.7 0 0 1-2.7-2.7V6.3a2.7 2.7 0 0 1 2.7-2.7Zm3.6 4.6c-.25 0-.43.13-.53.34l-.86 1.86-2.02.24c-.48.06-.67.65-.32.98l1.5 1.4-.4 2c-.1.47.41.83.83.6l1.8-1 1.8 1c.42.23.93-.13.83-.6l-.4-2 1.5-1.4c.35-.33.16-.92-.32-.98l-2.02-.24-.86-1.86a.58.58 0 0 0-.53-.34Z\"/></svg>", "work": "<svg class=\"ic i-work\" viewBox=\"0 0 24 24\" fill=\"currentColor\" aria-hidden=\"true\"><path d=\"M9.6 3.2h4.8a2.2 2.2 0 0 1 2.2 2.2v1.3h-1.9V5.4a.3.3 0 0 0-.3-.3H9.6a.3.3 0 0 0-.3.3v1.3H7.4V5.4a2.2 2.2 0 0 1 2.2-2.2Z\"/><path d=\"M5 7.6h14a2.6 2.6 0 0 1 2.6 2.6v2.3c-2.9 1.3-6 2-9.6 2s-6.7-.7-9.6-2v-2.3A2.6 2.6 0 0 1 5 7.6Z\"/><path d=\"M2.4 14.6c2.9 1.15 6 1.7 8.6 1.8V17a1 1 0 0 0 2 0v-.6c2.6-.1 5.7-.65 8.6-1.8v3.2a2.6 2.6 0 0 1-2.6 2.6H5a2.6 2.6 0 0 1-2.6-2.6Z\"/></svg>", "spin": "<svg class=\"ic i-spin\" viewBox=\"0 0 24 24\" fill=\"currentColor\" aria-hidden=\"true\"><path fill-rule=\"evenodd\" d=\"M12 3.2a8.8 8.8 0 1 1 0 17.6 8.8 8.8 0 0 1 0-17.6Zm0 2.1a6.7 6.7 0 1 0 0 13.4 6.7 6.7 0 0 0 0-13.4Z\"/><path d=\"M12 12V6.6a5.4 5.4 0 0 1 5.4 5.4ZM12 12v5.4A5.4 5.4 0 0 1 6.6 12Z\"/><path d=\"M12 12h5.4a5.4 5.4 0 0 1-5.4 5.4ZM12 12H6.6A5.4 5.4 0 0 1 12 6.6Z\" opacity=\".45\"/><path d=\"M9.7 1h4.6L12 4.6Z\"/></svg>", "daily": "<svg class=\"ic i-daily\" viewBox=\"0 0 24 24\" fill=\"currentColor\" aria-hidden=\"true\"><rect x=\"6.6\" y=\"2\" width=\"2.1\" height=\"4.6\" rx=\"1.05\"/><rect x=\"15.3\" y=\"2\" width=\"2.1\" height=\"4.6\" rx=\"1.05\"/><path fill-rule=\"evenodd\" d=\"M5.6 4.4h.4v1.2a1.65 1.65 0 0 0 3.3 0V4.4h5.4v1.2a1.65 1.65 0 0 0 3.3 0V4.4h.4a2.8 2.8 0 0 1 2.8 2.8v11.6a2.8 2.8 0 0 1-2.8 2.8H5.6a2.8 2.8 0 0 1-2.8-2.8V7.2a2.8 2.8 0 0 1 2.8-2.8ZM4.9 9.6v9.2c0 .4.3.7.7.7h12.8c.4 0 .7-.3.7-.7V9.6Zm10.66 1.9a.95.95 0 0 1 .13 1.34l-3.9 4.6a.95.95 0 0 1-1.42.04l-2.1-2.2a.95.95 0 1 1 1.37-1.31l1.37 1.43 3.21-3.78a.95.95 0 0 1 1.34-.12Z\"/></svg>", "weekly": "<svg class=\"ic i-weekly\" viewBox=\"0 0 24 24\" fill=\"currentColor\" aria-hidden=\"true\"><path d=\"M8.3 2.6c1.5 0 2.7 1.3 3.7 3.1 1-1.8 2.2-3.1 3.7-3.1a2.6 2.6 0 0 1 1.9 4.4h1.6a1.8 1.8 0 0 1 1.8 1.8v1.6a1.2 1.2 0 0 1-1.2 1.2H13V7h-2v4.6H4.2A1.2 1.2 0 0 1 3 10.4V8.8A1.8 1.8 0 0 1 4.8 7h1.6a2.6 2.6 0 0 1 1.9-4.4Zm0 1.9a.7.7 0 0 0 0 1.4c.6.1 1.4.1 2 .1-.5-.9-1.2-1.5-2-1.5Zm7.4 0c-.8 0-1.5.6-2 1.5.6 0 1.4 0 2-.1a.7.7 0 0 0 0-1.4Z\"/><path d=\"M4.2 13.3H11v8.1H6.6a2.4 2.4 0 0 1-2.4-2.4ZM13 13.3h6.8v5.7a2.4 2.4 0 0 1-2.4 2.4H13Z\"/></svg>", "inv": "<svg class=\"ic i-inv\" viewBox=\"0 0 24 24\" fill=\"currentColor\" aria-hidden=\"true\"><rect x=\"3\" y=\"6.2\" width=\"11\" height=\"15\" rx=\"2.6\" opacity=\".4\"/><rect x=\"5.8\" y=\"4.4\" width=\"11\" height=\"15\" rx=\"2.6\" opacity=\".7\"/><path fill-rule=\"evenodd\" d=\"M11.4 2.5h6.8A2.8 2.8 0 0 1 21 5.3v11a2.8 2.8 0 0 1-2.8 2.8h-6.8a2.8 2.8 0 0 1-2.8-2.8v-11a2.8 2.8 0 0 1 2.8-2.8Zm3.4 4.6-.75 1.9-1.95.2 1.5 1.3-.45 1.95 1.65-1 1.65 1-.45-1.95 1.5-1.3-1.95-.2Z\"/></svg>", "ccs": "<svg class=\"ic i-ccs\" viewBox=\"0 0 24 24\" fill=\"currentColor\" aria-hidden=\"true\"><path fill-rule=\"evenodd\" d=\"M7.2 2.5h9.6A2.7 2.7 0 0 1 19.5 5.2v13.6a2.7 2.7 0 0 1-2.7 2.7H7.2a2.7 2.7 0 0 1-2.7-2.7V5.2a2.7 2.7 0 0 1 2.7-2.7ZM12 6.6c-.3 0-.5.15-.6.4l-.95 2.1-2.3.27c-.55.06-.77.73-.37 1.1l1.7 1.6-.45 2.27c-.11.53.46.94.94.67l2.03-1.13 2.03 1.13c.48.27 1.05-.14.94-.67l-.45-2.27 1.7-1.6c.4-.37.18-1.04-.37-1.1l-2.3-.27-.95-2.1a.66.66 0 0 0-.6-.4ZM8 17.2a.9.9 0 0 0 0 1.8h8a.9.9 0 0 0 0-1.8Z\"/></svg>", "idx": "<svg class=\"ic i-idx\" viewBox=\"0 0 24 24\" fill=\"currentColor\" aria-hidden=\"true\"><rect x=\"3\" y=\"3\" width=\"8\" height=\"8\" rx=\"2.4\"/><rect x=\"13\" y=\"3\" width=\"8\" height=\"8\" rx=\"2.4\" opacity=\".55\"/><rect x=\"3\" y=\"13\" width=\"8\" height=\"8\" rx=\"2.4\" opacity=\".55\"/><rect x=\"13\" y=\"13\" width=\"8\" height=\"8\" rx=\"2.4\"/></svg>", "trade": "<svg class=\"ic i-trade\" viewBox=\"0 0 24 24\" fill=\"currentColor\" aria-hidden=\"true\"><path d=\"M15.3 2.9a1.1 1.1 0 0 1 1.55 0l3.8 3.8a1.1 1.1 0 0 1 0 1.55l-3.8 3.8a1.1 1.1 0 1 1-1.55-1.55l1.92-1.93H4.6a1.1 1.1 0 0 1 0-2.2h12.62L15.3 4.45a1.1 1.1 0 0 1 0-1.55Z\"/><path d=\"M8.7 12.1a1.1 1.1 0 0 1 0 1.55l-1.92 1.93H19.4a1.1 1.1 0 0 1 0 2.2H6.78l1.92 1.92a1.1 1.1 0 1 1-1.55 1.56l-3.8-3.8a1.1 1.1 0 0 1 0-1.56l3.8-3.8a1.1 1.1 0 0 1 1.55 0Z\" opacity=\".6\"/></svg>", "market": "<svg class=\"ic i-market\" viewBox=\"0 0 24 24\" fill=\"currentColor\" aria-hidden=\"true\"><path fill-rule=\"evenodd\" d=\"M3 5a2 2 0 0 1 2-2h5.6a2 2 0 0 1 1.42.59l8.4 8.4a2 2 0 0 1 0 2.83l-5.6 5.6a2 2 0 0 1-2.83 0l-8.4-8.4A2 2 0 0 1 3 10.6Zm5.2 1.3a1.9 1.9 0 1 0 0 3.8 1.9 1.9 0 0 0 0-3.8Z\"/></svg>", "guide": "<svg class=\"ic i-guide\" viewBox=\"0 0 24 24\" fill=\"currentColor\" aria-hidden=\"true\"><path d=\"M2.5 5.6c0-.75.6-1.37 1.35-1.37 2.7 0 5 .7 7.05 2.1v14a12 12 0 0 0-7.05-2.1A1.35 1.35 0 0 1 2.5 16.9Z\"/><path d=\"M21.5 5.6c0-.75-.6-1.37-1.35-1.37-2.7 0-5 .7-7.05 2.1v14a12 12 0 0 1 7.05-2.1c.75 0 1.35-.6 1.35-1.33Z\" opacity=\".6\"/></svg>", "support": "<svg class=\"ic i-support\" viewBox=\"0 0 24 24\" fill=\"currentColor\" aria-hidden=\"true\"><path fill-rule=\"evenodd\" d=\"M12 20.6c-.3 0-.6-.1-.84-.3C6.5 16.6 2.6 13.4 2.6 9.1A5.1 5.1 0 0 1 7.7 4c1.7 0 3.2.8 4.3 2.1A5.6 5.6 0 0 1 16.3 4a5.1 5.1 0 0 1 5.1 5.1c0 4.3-3.9 7.5-8.56 11.2-.24.2-.54.3-.84.3ZM12 9.3a.95.95 0 0 0-.95.95v1.3h-1.3a.95.95 0 0 0 0 1.9h1.3v1.3a.95.95 0 0 0 1.9 0v-1.3h1.3a.95.95 0 0 0 0-1.9h-1.3v-1.3A.95.95 0 0 0 12 9.3Z\"/></svg>", "server": "<svg class=\"ic i-server\" viewBox=\"0 0 24 24\" fill=\"currentColor\" aria-hidden=\"true\"><path fill-rule=\"evenodd\" d=\"M6 3.5h12A3.5 3.5 0 0 1 21.5 7v7.5A3.5 3.5 0 0 1 18 18h-6.2l-4.3 3.1c-.6.43-1.5 0-1.5-.76V18A3.5 3.5 0 0 1 2.5 14.5V7A3.5 3.5 0 0 1 6 3.5Zm2.8 5.4a1.85 1.85 0 1 0 0 3.7 1.85 1.85 0 0 0 0-3.7Zm6.4 0a1.85 1.85 0 1 0 0 3.7 1.85 1.85 0 0 0 0-3.7Z\"/></svg>", "invite": "<svg class=\"ic i-invite\" viewBox=\"0 0 24 24\" fill=\"currentColor\" aria-hidden=\"true\"><circle cx=\"9.5\" cy=\"7.6\" r=\"4.4\"/><path d=\"M1.8 19.4c0-3.6 3.4-6 7.7-6s7.7 2.4 7.7 6c0 .8-.6 1.4-1.4 1.4H3.2c-.8 0-1.4-.6-1.4-1.4Z\"/><path d=\"M19 8.3c.55 0 1 .45 1 1v1.7h1.7a1 1 0 0 1 0 2H20v1.7a1 1 0 0 1-2 0V13h-1.7a1 1 0 0 1 0-2H18V9.3c0-.55.45-1 1-1Z\" opacity=\".6\"/></svg>", "memb": "<svg class=\"ic i-memb\" viewBox=\"0 0 24 24\" fill=\"currentColor\" aria-hidden=\"true\"><path fill-rule=\"evenodd\" d=\"M12 3.6a1.3 1.3 0 0 1 1.13.66l2.9 5.1 3.85-2.7a1.15 1.15 0 0 1 1.8 1.12l-1.55 9.5a1.5 1.5 0 0 1-1.48 1.26H5.35a1.5 1.5 0 0 1-1.48-1.26L2.32 7.78a1.15 1.15 0 0 1 1.8-1.12l3.85 2.7 2.9-5.1A1.3 1.3 0 0 1 12 3.6Zm0 7.9a1.6 1.6 0 1 0 0 3.2 1.6 1.6 0 0 0 0-3.2Z\"/><rect x=\"5\" y=\"19.6\" width=\"14\" height=\"1.9\" rx=\".95\" opacity=\".6\"/></svg>", "perfil": "<svg class=\"ic i-perfil\" viewBox=\"0 0 24 24\" fill=\"currentColor\" aria-hidden=\"true\"><path fill-rule=\"evenodd\" d=\"M12 2.5a9.5 9.5 0 1 1 0 19 9.5 9.5 0 0 1 0-19Zm0 4.3a3.3 3.3 0 1 0 0 6.6 3.3 3.3 0 0 0 0-6.6Zm0 8.2c-2.3 0-4.3 1-5.4 2.6a7.4 7.4 0 0 0 10.8 0c-1.1-1.6-3.1-2.6-5.4-2.6Z\"/></svg>", "ajustes": "<svg class=\"ic i-ajustes\" viewBox=\"0 0 24 24\" fill=\"currentColor\" aria-hidden=\"true\"><rect x=\"3\" y=\"5.6\" width=\"18\" height=\"2.4\" rx=\"1.2\" opacity=\".45\"/><rect x=\"3\" y=\"11\" width=\"18\" height=\"2.4\" rx=\"1.2\" opacity=\".45\"/><rect x=\"3\" y=\"16.4\" width=\"18\" height=\"2.4\" rx=\"1.2\" opacity=\".45\"/><circle cx=\"15.5\" cy=\"6.8\" r=\"3\"/><circle cx=\"8.5\" cy=\"12.2\" r=\"3\"/><circle cx=\"14\" cy=\"17.6\" r=\"3\"/></svg>", "tema": "<svg class=\"ic i-tema\" viewBox=\"0 0 24 24\" fill=\"currentColor\" aria-hidden=\"true\"><path fill-rule=\"evenodd\" d=\"M12 2.5c5.3 0 9.5 3.9 9.5 8.6 0 3-2.4 5.1-5.3 5.1h-1.8c-.8 0-1.3.6-1.3 1.3 0 .3.1.6.3.9.3.4.5.9.5 1.4 0 1-.8 1.8-1.9 1.8A9.5 9.5 0 0 1 12 2.5ZM7.3 9.4a1.6 1.6 0 1 0 0 3.2 1.6 1.6 0 0 0 0-3.2Zm3.3-3.6a1.6 1.6 0 1 0 0 3.2 1.6 1.6 0 0 0 0-3.2Zm4.6.6a1.6 1.6 0 1 0 0 3.2 1.6 1.6 0 0 0 0-3.2Z\"/></svg>", "regalo": "<svg class=\"ic i-regalo\" viewBox=\"0 0 24 24\" fill=\"currentColor\" aria-hidden=\"true\"><path d=\"M8.3 2.6c1.5 0 2.7 1.3 3.7 3.1 1-1.8 2.2-3.1 3.7-3.1a2.6 2.6 0 0 1 1.9 4.4h1.6a1.8 1.8 0 0 1 1.8 1.8v1.6a1.2 1.2 0 0 1-1.2 1.2H13V7h-2v4.6H4.2A1.2 1.2 0 0 1 3 10.4V8.8A1.8 1.8 0 0 1 4.8 7h1.6a2.6 2.6 0 0 1 1.9-4.4Zm0 1.9a.7.7 0 0 0 0 1.4c.6.1 1.4.1 2 .1-.5-.9-1.2-1.5-2-1.5Zm7.4 0c-.8 0-1.5.6-2 1.5.6 0 1.4 0 2-.1a.7.7 0 0 0 0-1.4Z\"/><path d=\"M4.2 13.3H11v8.1H6.6a2.4 2.4 0 0 1-2.4-2.4ZM13 13.3h6.8v5.7a2.4 2.4 0 0 1-2.4 2.4H13Z\"/></svg>", "chispa": "<svg class=\"ic i-chispa\" viewBox=\"0 0 24 24\" fill=\"currentColor\" aria-hidden=\"true\"><path d=\"M10.2 3.4c.25-.85 1.45-.85 1.7 0l1.1 3.7a5 5 0 0 0 3.4 3.4l3.7 1.1c.85.25.85 1.45 0 1.7l-3.7 1.1a5 5 0 0 0-3.4 3.4l-1.1 3.7c-.25.85-1.45.85-1.7 0l-1.1-3.7a5 5 0 0 0-3.4-3.4l-3.7-1.1c-.85-.25-.85-1.45 0-1.7l3.7-1.1a5 5 0 0 0 3.4-3.4Z\"/><path d=\"M18.7 1.8c.1-.35.6-.35.7 0l.4 1.3c.15.5.55.9 1.05 1.05l1.3.4c.35.1.35.6 0 .7l-1.3.4c-.5.15-.9.55-1.05 1.05l-.4 1.3c-.1.35-.6.35-.7 0l-.4-1.3a1.6 1.6 0 0 0-1.05-1.05l-1.3-.4c-.35-.1-.35-.6 0-.7l1.3-.4c.5-.15.9-.55 1.05-1.05Z\" opacity=\".6\"/></svg>", "nft": "<svg class=\"ic i-nft\" viewBox=\"0 0 24 24\" fill=\"currentColor\" aria-hidden=\"true\"><path fill-rule=\"evenodd\" d=\"M7.4 2.5h9.2A2.9 2.9 0 0 1 19.5 5.4v13.2a2.9 2.9 0 0 1-2.9 2.9H7.4a2.9 2.9 0 0 1-2.9-2.9V5.4a2.9 2.9 0 0 1 2.9-2.9Zm1.95 6.2a1 1 0 0 0-.7 1.7L10.24 12l-1.6 1.6a1 1 0 1 0 1.42 1.42L11.66 13.4l1.6 1.62a1 1 0 0 0 1.42-1.42L13.07 12l1.6-1.6a1 1 0 0 0-1.41-1.42l-1.6 1.6-1.6-1.6a1 1 0 0 0-.71-.28Z\"/></svg>"};
 // CAMBIÁ ESTO: menú de arriba → [título, [[grupo, [[icono, opción, link]]]]] (los nombres están en TEXTOS)
 const MENUS = [
   ["m_col", [["g_col", [["inv", "o_inv", "#inventario"], ["ccs", "o_ccs", "#ccs"], ["idx", "o_idx", "#index"]]], ["g_top", [["top", "o_top", "#top"]]]]],
@@ -238,7 +238,7 @@ const MENUS = [
   ["m_res", [["g_about", [["guide", "o_guide", "#comandos"], ["support", "o_support", "#membresias"]]],
              ["g_discord", [["server", "o_server", "#comandos"], ["invite", "o_invite", "#comandos"]]]]]
 ];
-ICO.top = '<svg class="ic i-top" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.5 4h9v5.5a4.5 4.5 0 0 1-9 0z"/><path d="M7.5 6H4.5a3 3 0 0 0 3 4M16.5 6h3a3 3 0 0 1-3 4M12 14v3.5M8.5 20h7"/><path class="ac" d="M9.5 20l.6-2.5h3.8l.6 2.5"/></svg>';
+ICO.top = '<svg class="ic i-top" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 3.2h10a1 1 0 0 1 1 1v1.1h2.2a1 1 0 0 1 1 1.1c-.2 2.6-1.8 4.4-4.1 4.8a6.1 6.1 0 0 1-4.1 3.1v2.4h2.3c1 0 1.8.8 1.8 1.8v1.8a.9.9 0 0 1-.9.9H6.8a.9.9 0 0 1-.9-.9v-1.8c0-1 .8-1.8 1.8-1.8H10v-2.4a6.1 6.1 0 0 1-4.1-3.1c-2.3-.4-3.9-2.2-4.1-4.8a1 1 0 0 1 1-1.1H5V4.2a1 1 0 0 1 1-1Zm-2 4.1H4c.3 1.1 1 1.9 1.9 2.3A6 6 0 0 1 5 7.3Zm14 0h-1a6 6 0 0 1-.4 2.3c.9-.4 1.6-1.2 1.9-2.3Z"/></svg>';
 const cont = document.getElementById("menus");
 function construirMenus() {
   cont.replaceChildren();
@@ -266,6 +266,10 @@ addEventListener("click", e => {
 const acciones = document.getElementById("acciones");
 const abrir = document.getElementById("abrir");
 abrir.addEventListener("click", () => {
+  // en la compu (con mouse) se abre solo al pasar el mouse: el clic no lo deja abierto
+  if (matchMedia("(hover:hover) and (min-width:801px)").matches) { acciones.classList.remove("abierto"); abrir.setAttribute("aria-expanded", "false"); return; }
+  // en el celu (sin mouse) se abre directo la ventana "Tus recompensas"
+  acciones.classList.remove("abierto"); abrir.setAttribute("aria-expanded", "false"); abrir.blur(); accModal(); return;
   const ab = acciones.classList.toggle("abierto");
   abrir.setAttribute("aria-expanded", ab);
   if (!ab) abrir.blur();
@@ -319,7 +323,9 @@ async function cwHacer(cmd) {
   try {
     const r = enPrueba() ? await new Promise(ok => setTimeout(() => ok(cwSimular(cmd)), cmd === "spin" ? 1500 : 600)) : await apPost("/api/comandos/" + cmd, {});
     CW.ocupado = false;
-    if (r.faltan && Object.keys(r.faltan).length) { CW.faltan = r.faltan; CW.desde = Date.now(); cwPintarRelojes(); }
+    if (r.faltan && Object.keys(r.faltan).length) { CW.faltan = r.faltan; CW.desde = Date.now(); }
+    else if (enPrueba()) { const resto = {}; for (const [k, v] of Object.entries(CW.faltan)) resto[k] = Math.max(0, v - (Date.now() - CW.desde)); CW.faltan = { ...resto, [cmd]: { drop: 6e5, work: 6e5, spin: 216e5, daily: 216e5, weekly: 6048e5 }[cmd] }; CW.desde = Date.now(); }
+    cwPintarRelojes();
     cwResultado(r);
     if (!enPrueba() && (r.cartas?.length || r.coins || r.tinkets || r.packs?.length)) cargarYo(true);
   } catch (e) {
@@ -340,25 +346,113 @@ function cwResultado(r) {
   const cartas = r.cartas || [];
   const foto = !cartas.length && r.img ? `<img class="cw-foto" alt="" src="${apEsc(/^data:/.test(r.img) ? r.img : (imgApi(r.img) || r.img))}">` : "";
   const voto = r.votar ? `<a class="ap-boton cw-votar" href="${apEsc(r.votar)}" target="_blank" rel="noopener">${en ? "Vote on top.gg" : "Votar en top.gg"}</a><button type="button" class="ap-boton cw-otra" data-cmd="${cmd}">${en ? "I voted, claim it" : "Ya voté, reclamar"}</button>` : "";
+  if (cartas.length === 1 && !r.votar) return cwUna(r, m, chips);
+  campo("cmd-web").classList.remove("cw-una-d", "cw-work-d");
+  if (cmd === "work" && r.coins > 0 && m.length) return cwWork(r, m);
+  if ((cmd === "daily" || cmd === "weekly") && !r.votar && (cartas.length || r.coins > 0 || (r.packs || []).length)) return cwPremios(r, m);
+  campo("cmd-web").classList.remove("cw-premios-d");
   campo("cmd-web").classList.toggle("cw-con-cartas", !!cartas.length);
   cwCuerpo().innerHTML = cwCab(cmd, titulo.replace(/<a?:\w+:\d+>\s*/g, ""), chips.length ? `<span class="cw-chips">${chips.join("")}</span>` : "") +
     texto + foto + (cartas.length ? `<div class="ap-grilla ap-res"></div>` : "") +
     (voto ? `<footer class="cw-pie">${voto}</footer>` : `<footer class="ap-pie"><button type="button" class="ap-boton cw-listo">${en ? "Done" : "¡Genial!"}</button></footer>`);
   if (cartas.length) cwCuerpo().querySelector(".ap-grilla").append(...cartas.map(c => apCarta(c)));
 }
+// el work ordenadito: lo que hicieron, lo que ganaron grande, el extra y cuánto tienes ahora (con los textos del bot)
+function cwWork(r, m) {
+  const en = cwEn(), d = campo("cmd-web");
+  d.classList.remove("cw-premios-d", "cw-con-cartas", "cw-una-d"); d.classList.add("cw-work-d");
+  const lineas = String(m[0].desc || "").split("\n").map(l => l.trim()).filter(Boolean);
+  const emo = (/<a?:\w+:\d+>/.exec(m[0].desc || "") || ["<:Cowon:1551328807787438141>"])[0];
+  const esTotal = l => /^(total|\*\*total)/i.test(l.replace(/<[^>]+>/g, "").trim());
+  const principal = lineas[0] || "";
+  // "rome y Martin han trabajado tocando un par de beats, han ganado 🪙 +55" → arriba va lo que hicieron, el número va grande abajo
+  const corte = principal.search(/,\s*(han ganado|and earned|e ganharam|ganaron|earned)/i);
+  const titulo = corte > 0 ? principal.slice(0, corte) : principal.replace(/<a?:\w+:\d+>\s*\*\*\+?\d[\d.,]*\*\*/g, "").trim();
+  const base = (/\+(\d[\d.,]*)/.exec(corte > 0 ? principal.slice(corte) : "") || [])[1];
+  const extras = lineas.slice(1).filter(l => !esTotal(l));
+  const t = (m[0].titulo || "").replace(/<a?:\w+:\d+>\s*/g, "").trim();
+  d.querySelector(".ap-cuerpo").innerHTML = `<header class="ap-cab"><div class="ap-mini cw-mini">${cwIco("work")}</div><div class="ap-cab-t"><h3>${apEsc(en ? "Work done!" : "¡Trabajo hecho!")}</h3>${t && !/^work$/i.test(t) ? `<p>${apEsc(t)}</p>` : ""}</div></header>
+  <div class="cw-work">
+    <p class="cw-w-t">${cwTexto(titulo)}</p>
+    ${r.img ? `<img class="cw-foto cw-w-foto" alt="" src="${apEsc(/^data:/.test(r.img) ? r.img : (imgApi(r.img) || r.img))}">` : ""}
+    <div class="cw-w-pill">${cwTexto(emo)}<b>+${r.coins.toLocaleString(en ? "en" : "es")}</b></div>
+    ${base && extras.length ? `<p class="cw-w-s">${cwTexto(emo)} ${apEsc(base)} ${en ? "for working" : "por trabajar"}</p>` : ""}
+    ${extras.map(l => `<p class="cw-w-s">${cwTexto(l)}</p>`).join("")}
+    ${r.total && r.total.coins != null ? `<p class="cw-w-s cw-w-ahora">${en ? "You now have" : "Ahora tienes"} ${cwTexto(emo)} ${Number(r.total.coins).toLocaleString(en ? "en" : "es")}</p>` : ""}
+  </div><footer class="ap-pie"><button type="button" class="ap-boton cw-listo">${en ? "Done" : "¡Genial!"}</button></footer>`;
+}
+// daily y weekly: las cartas en fila y abajo los premios, cada cosa una sola vez
+function cwPremios(r, m) {
+  const en = cwEn(), d = campo("cmd-web"), cartas = r.cartas || [], loc = en ? "en" : "es";
+  const num = x => Number(x).toLocaleString(loc, { useGrouping: "always" });
+  d.classList.remove("cw-con-cartas", "cw-una-d", "cw-work-d"); d.classList.add("cw-premios-d");
+  const desc = m.map(x => x.desc || "").join("\n");
+  const emoDe = re => (re.exec(desc) || [])[0] || "";
+  const eCowon = emoDe(/<a?:cowons?\w*:\d+>/i) || "<:Cowon:1551328807787438141>", eTinket = emoDe(/<a?:tinkets?\w*:\d+>/i) || "<:Tinket:1551332057509007360>";
+  // los packs iguales van juntos con su cantidad (Birthday Pack x2)
+  const packs = new Map();
+  for (const p of r.packs || []) { const k = p.tipo || p.nombre; const x = packs.get(k) || { ...p, n: 0 }; x.n++; packs.set(k, x); }
+  const item = (ico, n, t) => `<div class="cw-p-item"><span class="cw-p-ico">${ico}</span><b>${n}</b><small>${t}</small></div>`;
+  const items = [];
+  if (r.coins > 0) items.push(item(cwTexto(eCowon), "+" + num(r.coins), "Cowons"));
+  if (r.tinkets > 0) items.push(item(cwTexto(eTinket), "+" + num(r.tinkets), "Tinkets"));
+  for (const p of packs.values()) items.push(item(p.img ? `<img src="${apEsc(p.img)}" alt="">` : "📦", "x" + p.n, apEsc(p.nombre || p.tipo)));
+  const titulo = ((m.find(x => x.titulo) || {}).titulo || CW_NOMBRE[r.comando]).replace(/<a?:\w+:\d+>\s*/g, "");
+  const n = cartas.length;
+  d.querySelector(".ap-cuerpo").innerHTML = cwCab(r.comando, titulo, n ? (en ? `${n} new ${n === 1 ? "card" : "cards"}` : `${n} ${n === 1 ? "carta nueva" : "cartas nuevas"}`) : "") +
+    (items.length ? `<h4 class="cw-p-h">${en ? "Rewards" : "Recompensas"}</h4><div class="cw-p-items">${items.join("")}</div>` : "") +
+    (n ? `<h4 class="cw-p-h cw-p-h2">${en ? (n === 1 ? "Card" : "Cards") : (n === 1 ? "Carta" : "Cartas")}</h4><div class="cw-p-cartas" style="--n:${Math.min(n, 4)}"></div>` : "") +
+    `<footer class="ap-pie"><button type="button" class="ap-boton cw-listo">${en ? "Done" : "¡Genial!"}</button></footer>`;
+  if (n) d.querySelector(".cw-p-cartas").append(...cartas.map(c => apCarta(c)));
+}
+// una sola carta (el drop): la carta grande y sus datos al lado
+function cwUna(r, m, chips) {
+  const en = cwEn(), c = r.cartas[0], d = campo("cmd-web");
+  d.classList.remove("cw-premios-d", "cw-con-cartas", "cw-work-d"); d.classList.add("cw-una-d");
+  // del mensaje del bot queda solo lo extra (por ejemplo una insignia nueva); lo demás ya está en la ficha
+  const extra = m.map(x => String(x.desc || "").split(/\n\s*\n/).slice(1).join("\n\n")).map(t => cwTexto(t)).filter(Boolean);
+  const fila = (k, v) => v ? `<div><dt>${k}</dt><dd>${v}</dd></div>` : "";
+  const fecha = new Date(c.obtenida || Date.now()).toLocaleString(en ? "en" : "es", { dateStyle: "short", timeStyle: "short" });
+  cwCuerpo().innerHTML = `<div class="cw-una">
+    <div class="cw-una-carta"></div>
+    <div class="cw-una-info">
+      <span class="cw-nueva">${cwIco(r.comando)}${en ? "New card!" : "¡Carta nueva!"}</span>
+      <p class="cw-grupo">${apEsc(c.grupo)}</p>
+      <h3 class="cw-idol">${apEsc(c.idol)}</h3>
+      <p class="cw-era">${apEsc(c.evento ? tr("d_evento", { x: c.evento }) : tr("d_era", { x: c.era }))}</p>
+      <div class="cw-chips cw-chips-una">${c.copia != null ? `<span class="cw-chip">${apEsc(tr("d_copia", { n: c.copia }))}</span>` : ""}<span class="cw-chip">${apEsc(tr("d_rareza", { r: c.rareza || 1 }))}</span>${chips.join("")}</div>
+      <dl class="cw-datos">${fila(tr("d_id"), c.codigo ? `<code>${apEsc(c.codigo)}</code>` : "")}${fila(en ? "Group" : "Grupo", apEsc(c.grupo))}${fila(c.evento ? (en ? "Event" : "Evento") : "Era", apEsc(c.evento || c.era))}${fila(tr("d_obt"), apEsc(fecha))}</dl>
+      ${extra.length ? `<div class="cw-msj">${extra.join("<br>")}</div>` : ""}
+    </div>
+  </div><footer class="ap-pie"><button type="button" class="ap-boton cw-listo">${en ? "Done" : "¡Genial!"}</button></footer>`;
+  const t = apCarta(c);
+  t.querySelector(".copia-n")?.remove();
+  cwCuerpo().querySelector(".cw-una-carta").append(t);
+}
 // el reloj de cada botón: cuánto falta para poder usarlo otra vez
 function cwPintarRelojes() {
   let alguno = false;
-  for (const b of acciones.querySelectorAll("[data-cmd]")) {
+  const sabe = cwPuede() && (enPrueba() || CW.desde > 0);
+  for (const b of document.querySelectorAll("#acciones [data-cmd], #acc-modal [data-cmd]")) {
     const c = b.dataset.cmd.slice(1), ms = (CW.faltan[c] || 0) - (Date.now() - CW.desde);
-    let s = b.querySelector(".cw-cd");
-    if (ms > 0 && cwPuede()) {
-      alguno = true;
-      if (!s) { s = document.createElement("span"); s.className = "cw-cd"; b.append(s); }
-      s.textContent = cwTiempo(ms);
-      b.classList.add("cw-espera");
-    } else { s?.remove(); b.classList.remove("cw-espera"); }
+    const s = b.querySelector(".cw-est");
+    const espera = sabe && ms > 0;
+    if (espera) alguno = true;
+    // los que todavía no se pueden usar quedan bloqueados (así no se aprieta dos veces ni se bugea)
+    if (b.closest("#acc-modal")) b.disabled = espera; // en la lista se puede tocar igual: abre la ventana
+    b.classList.toggle("cw-espera", espera);
+    b.classList.toggle("cw-lista", sabe && !espera);
+    if (s) { s.hidden = !sabe; s.textContent = espera ? tr("ac_en", { t: cwTiempo(ms) }) : tr("ac_listo"); }
   }
+  // la burbujita en el botón ✦: cuántos comandos ya puedes volver a hacer
+  let n = 0;
+  if (sabe) for (const b of acciones.querySelectorAll("[data-cmd]")) if (b.classList.contains("cw-lista")) n++;
+  let bur = abrir.querySelector(".acc-n");
+  if (n > 0) {
+    if (!bur) { bur = document.createElement("b"); bur.className = "acc-n"; abrir.append(bur); }
+    if (bur.textContent !== String(n)) { bur.textContent = n; bur.classList.remove("acc-n-pop"); void bur.offsetWidth; bur.classList.add("acc-n-pop"); }
+    abrir.setAttribute("aria-label", tr("ac_aria") + " (" + n + ")");
+  } else if (bur) { bur.remove(); abrir.setAttribute("aria-label", tr("ac_aria")); }
   clearTimeout(CW.reloj);
   if (alguno) CW.reloj = setTimeout(cwPintarRelojes, 1000);
 }
@@ -371,12 +465,44 @@ async function cwCopiar(c) {
   try { await navigator.clipboard.writeText("/" + c); avisoAcc = { ok: true, c: "/" + c }; } catch { avisoAcc = { ok: false, c: "/" + c }; }
   pintarAvisoAcc();
 }
-for (const b of acciones.querySelectorAll("[data-cmd]")) {
-  b.addEventListener("click", () => {
-    const c = b.dataset.cmd.slice(1);
-    if (cwPuede()) cwHacer(c); else cwCopiar(c);
-  });
+// la ventana "Tus recompensas": los mismos comandos en horizontal, con lo que hace cada uno y si ya se puede
+function accModal() {
+  const d = document.getElementById("acc-modal"), g = d.querySelector(".acc-m-grilla");
+  g.innerHTML = "";
+  for (const b of acciones.querySelectorAll("[data-cmd]")) {
+    const c = b.dataset.cmd.slice(1), t = document.createElement("button");
+    t.type = "button"; t.dataset.cmd = b.dataset.cmd;
+    t.innerHTML = `${b.querySelector("svg").outerHTML}<b>/${c}</b><span class="cw-est" hidden></span>`;
+    g.append(t);
+  }
+  d.querySelector("h3").textContent = tr("ac_modal");
+  cwPintarRelojes();
+  acciones.classList.remove("abierto");
+  if (!d.open) d.showModal();
+  if (Date.now() - CW.desde > 30e3) cwEstado();
 }
+// en la lista: si tiene el candado (está en cooldown) se abre la ventana; si no, el comando se hace directo
+for (const b of acciones.querySelectorAll("[data-cmd]")) b.addEventListener("click", () => {
+  b.blur();
+  if (b.classList.contains("cw-espera")) return accModal();
+  if (CW.ocupado) return;
+  const c = b.dataset.cmd.slice(1);
+  if (cwPuede()) cwHacer(c); else cwCopiar(c);
+});
+document.getElementById("acc-modal").addEventListener("click", async e => {
+  const d = e.currentTarget;
+  if (e.target.closest(".ap-cerrar") || e.target === d) return d.close();
+  const t = e.target.closest("[data-cmd]");
+  if (!t || t.disabled || CW.ocupado) return;
+  const c = t.dataset.cmd.slice(1);
+  if (cwPuede()) { d.close(); cwHacer(c); }
+  else {
+    const s = t.querySelector(".cw-est");
+    try { await navigator.clipboard.writeText("/" + c); s.textContent = cwEn() ? "Copied! Paste it in Discord" : "¡Copiado! Pégalo en Discord"; }
+    catch { s.textContent = (cwEn() ? "Type /" : "Escribe /") + c + (cwEn() ? " in Discord" : " en Discord"); }
+    s.hidden = false;
+  }
+});
 document.getElementById("cmd-web").addEventListener("click", e => {
   const d = e.currentTarget;
   if (CW.ocupado) return;
@@ -386,6 +512,9 @@ document.getElementById("cmd-web").addEventListener("click", e => {
 });
 document.getElementById("cmd-web").addEventListener("cancel", e => { if (CW.ocupado) e.preventDefault(); });
 acciones.addEventListener("pointerenter", () => { if (Date.now() - CW.desde > 30e3) cwEstado(); });
+// se pregunta solo cada tanto, así la burbujita del botón ✦ está al día sin tener que abrirlo
+setTimeout(cwEstado, 3000); setTimeout(cwEstado, 9000);
+setInterval(() => { if (!document.hidden && Date.now() - CW.desde > 120e3) cwEstado(); }, 30e3);
 abrir.addEventListener("click", () => { if (!avisoAcc) pintarAvisoAcc(); if (Date.now() - CW.desde > 30e3) cwEstado(); });
 acciones.addEventListener("pointerenter", () => { if (!avisoAcc) pintarAvisoAcc(); });
 let avisoAcc = null;
