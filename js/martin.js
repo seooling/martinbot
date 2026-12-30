@@ -34,7 +34,7 @@ const TEXTOS = {
   a_av_sumar:["Sumarte a {n}: todavía no está activo ✿","Join {n}: not active yet ✿"], a_av_regalo:["Regalar {n}: todavía no está activo ✿","Gift {n}: not active yet ✿"],
   s_title:["Búsqueda","Search"], s_ph:["Busca una carta, idol, grupo, era o evento…","Search a card, idol, group, era or event…"], s_aria:["Buscar cartas","Search cards"], s_copia:["Copia #","Copy #"], s_orden:["Ordenar por","Sort by"], o_era:["Era","Era"], o_grupo:["Grupo","Group"], s_copia_ph:["Cualquier copia","Any copy"], s_dueno:["Dueño: {u}","Owner: {u}"],
   nt_title:["Notificaciones","Notifications"], nt_f_todo:["Todas","All"], nt_f_venta:["Ventas","Sales"], nt_f_regalo:["Regalos","Gifts"], nt_f_sigue:["Seguidores","Followers"], n1:["te compró una carta","bought a card from you"], n1t:["hace 5 minutos","5 minutes ago"], n2:["te propuso un intercambio","proposed a trade"], n2t:["hace 1 hora","1 hour ago"], n3:["empezó a seguirte","started following you"], n3t:["hace 3 horas","3 hours ago"], nt_nota:["Son de ejemplo ✿","These are examples ✿"],
-  ac_title:["ACCIONES","ACTIONS"], ac_aria:["Acciones","Actions"], ac_hint:["Toca uno para copiar el comando.","Tap one to copy the command."], ac_ok:["Copiado: {c}. Pégalo en Discord.","Copied: {c}. Paste it in Discord."], ac_no:["Escribe {c} en Discord.","Type {c} in Discord."],
+  ac_title:["ACCIONES","ACTIONS"], ac_aria:["Acciones","Actions"], ac_hint:["Toca uno para copiar el comando.","Tap one to copy the command."], ac_hint_web:["Toca uno y Martin lo hace aquí mismo.","Tap one and Martin does it right here."], ac_ok:["Copiado: {c}. Pégalo en Discord.","Copied: {c}. Paste it in Discord."], ac_no:["Escribe {c} en Discord.","Type {c} in Discord."],
   d_title:["Detalles de la carta","Card details"], d_prev:["Carta anterior","Previous card"], d_next:["Carta siguiente","Next card"], d_cerrar:["Cerrar","Close"],
   d_transferir:["Transferir","Transfer"], d_vender:["Vender","Sell"], d_reembolsar:["Reembolsar","Refund"], d_ver:["Ver detalles de {n}","View details of {n}"], d_rareza_aria:["Rareza {r}","Rarity {r}"],
   d_evento:["Evento: {x}","Event: {x}"], d_era:["Era: {x}","Era: {x}"], d_copia:["✨ Copia #{n}","✨ Copy #{n}"], d_te_falta:["Te falta","Missing"], d_la_tenes:["La tienes","You have it"], d_primera:["La conseguiste el","First obtained"], d_rareza_t:["Rareza","Rarity"],
@@ -277,20 +277,120 @@ document.addEventListener("pointerdown", e => {
     abrir.blur();
   }
 });
+// COMANDOS DESDE LA PÁGINA: Drop, Work, Spin, Daily y Weekly los hace el bot de verdad (lo mismo que en Discord)
+// si el bot todavía no tiene el webapi.js nuevo, se copian como antes
+const CMD_WEB = true;
+const CW = { faltan: {}, desde: 0, ocupado: false, sinWeb: false, reloj: null };
+function cwPuede() { const s = sesionDiscord(); return !CW.sinWeb && (enPrueba() || (CMD_WEB && modoReal && !!(s && s.tok))); }
+const cwEn = () => idioma === "en";
+const cwTiempo = ms => { const s = Math.ceil(ms / 1000), d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60); return d ? `${d}d ${h}h` : h ? `${h}h ${m}m` : m ? `${m}m ${s % 60}s` : `${s % 60}s`; };
+// el texto del bot (con negritas, emojis de Discord, links...) a algo lindo y seguro
+function cwTexto(t) {
+  let h = apEsc(String(t || "").split("\n").filter(l => !/Join Support Server|\]\(https:\/\/ko-fi\.com/i.test(l)).join("\n"));
+  h = h.replace(/&lt;(a?):(\w+):(\d+)&gt;/g, (_, a, n, id) => `<img class="cw-emo" alt="${n}" src="https://cdn.discordapp.com/emojis/${id}.${a ? "gif" : "webp"}?size=48">`)
+    .replace(/&lt;t:(\d+)(?::\w)?&gt;/g, (_, s) => new Date(s * 1000).toLocaleString(cwEn() ? "en" : "es"))
+    .replace(/&lt;[@#][!&amp;]*\d+&gt;/g, "")
+    .replace(/\[([^\]]+)\]\((https:\/\/[^)\s]+)\)/g, (_, x, u) => `<a href="${u}" target="_blank" rel="noopener">${x}</a>`)
+    .replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/__(.+?)__/g, "<u>$1</u>").replace(/(^|[\s(])[*_](\S.*?\S|\S)[*_](?=[\s).,!?]|$)/gm, "$1<i>$2</i>")
+    .replace(/`([^`]+)`/g, "<code>$1</code>").replace(/^-# (.*)$/gm, "<small>$1</small>").replace(/^#{1,3} (.*)$/gm, "<b>$1</b>")
+    .replace(/\n{3,}/g, "\n\n").trim().replace(/\n/g, "<br>");
+  return h;
+}
+function cwIco(cmd) { const b = acciones.querySelector(`[data-cmd="/${cmd}"] svg`); return b ? b.outerHTML : ""; }
+function cwCuerpo() { return campo("cmd-web").querySelector(".ap-cuerpo"); }
+function cwCab(cmd, titulo, sub) {
+  return `<header class="ap-cab"><div class="ap-mini cw-mini">${cwIco(cmd)}</div><div class="ap-cab-t"><h3>${apEsc(titulo)}</h3>${sub ? `<p>${sub}</p>` : ""}</div></header>`;
+}
+const CW_NOMBRE = { drop: "Drop", work: "Work", spin: "Spin", daily: "Daily", weekly: "Weekly" };
+// en el modo prueba no se toca el bot: inventa un resultado con cartas del Índice
+function cwSimular(cmd) {
+  const pool = catalogo.filter(c => c[7]), carta = () => { const c = pool[Math.floor(Math.random() * pool.length)] || catalogo[0]; return { id: c[8], idol: c[0], grupo: c[1], era: c[2], evento: c[4], rareza: c[3], copia: 1 + Math.floor(Math.random() * 40), img: c[7] }; };
+  const r = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+  const x = { drop: { cartas: [carta()], coins: 0, tinkets: 0 }, work: { cartas: [], coins: r(40, 70), tinkets: 0 }, spin: { cartas: [], coins: r(500, 1000), tinkets: 0 },
+    daily: { cartas: [carta()], coins: r(1000, 1500), tinkets: r(15, 40) }, weekly: { cartas: [carta(), carta()], coins: r(1000, 1500), tinkets: r(20, 50) } }[cmd];
+  return { comando: cmd, mensajes: [{ titulo: "", desc: cwEn() ? "(Test mode: nothing was saved in the bot.)" : "(Modo prueba: no se guardó nada en el bot.)" }], packs: [], faltan: {}, ...x };
+}
+async function cwHacer(cmd) {
+  if (CW.ocupado) return;
+  const en = cwEn(), d = campo("cmd-web");
+  CW.ocupado = true; CW.cmd = cmd;
+  cwCuerpo().innerHTML = `<div class="ap-cargando"></div><p class="ap-p">${cmd === "spin" ? (en ? "Spinning the wheel…" : "Girando la ruleta…") : (en ? `Doing /${cmd}…` : `Haciendo /${cmd}…`)}</p>`;
+  if (!d.open) d.showModal();
+  try {
+    const r = enPrueba() ? await new Promise(ok => setTimeout(() => ok(cwSimular(cmd)), cmd === "spin" ? 1500 : 600)) : await apPost("/api/comandos/" + cmd, {});
+    CW.ocupado = false;
+    if (r.faltan && Object.keys(r.faltan).length) { CW.faltan = r.faltan; CW.desde = Date.now(); cwPintarRelojes(); }
+    cwResultado(r);
+    if (!enPrueba() && (r.cartas?.length || r.coins || r.tinkets || r.packs?.length)) cargarYo(true);
+  } catch (e) {
+    CW.ocupado = false;
+    if (e.status === 404 && e.message === "viejo") { CW.sinWeb = true; d.close(); return cwCopiar(cmd); }
+    cwCuerpo().innerHTML = cwCab(cmd, en ? "Something went wrong" : "Algo salió mal", "") + `<p class="ap-p">${apEsc(e.message)}</p><button type="button" class="ap-boton cw-listo">${en ? "Close" : "Cerrar"}</button>`;
+  }
+}
+function cwResultado(r) {
+  const en = cwEn(), cmd = r.comando;
+  const m = (r.mensajes || []).filter(x => x.titulo || x.desc || (x.campos || []).length);
+  const titulo = (m.find(x => x.titulo) || {}).titulo || CW_NOMBRE[cmd];
+  const chips = [];
+  if (r.coins > 0) chips.push(`<span class="cw-chip">+${r.coins.toLocaleString()} Cowons</span>`);
+  if (r.tinkets > 0) chips.push(`<span class="cw-chip">+${r.tinkets.toLocaleString()} Tinkets</span>`);
+  for (const p of r.packs || []) chips.push(`<span class="cw-chip">${p.img ? `<img src="${apEsc(p.img)}" alt="">` : ""}${apEsc(p.nombre || p.tipo)}</span>`);
+  const texto = m.map(x => `<div class="cw-msj">${x.desc ? cwTexto(x.desc) : ""}${(x.campos || []).map(f => `<p><b>${cwTexto(f.n)}</b><br>${cwTexto(f.v)}</p>`).join("")}</div>`).join("");
+  const cartas = r.cartas || [];
+  const foto = !cartas.length && r.img ? `<img class="cw-foto" alt="" src="${apEsc(/^data:/.test(r.img) ? r.img : (imgApi(r.img) || r.img))}">` : "";
+  const voto = r.votar ? `<a class="ap-boton cw-votar" href="${apEsc(r.votar)}" target="_blank" rel="noopener">${en ? "Vote on top.gg" : "Votar en top.gg"}</a><button type="button" class="ap-boton cw-otra" data-cmd="${cmd}">${en ? "I voted, claim it" : "Ya voté, reclamar"}</button>` : "";
+  campo("cmd-web").classList.toggle("cw-con-cartas", !!cartas.length);
+  cwCuerpo().innerHTML = cwCab(cmd, titulo.replace(/<a?:\w+:\d+>\s*/g, ""), chips.length ? `<span class="cw-chips">${chips.join("")}</span>` : "") +
+    texto + foto + (cartas.length ? `<div class="ap-grilla ap-res"></div>` : "") +
+    (voto ? `<footer class="cw-pie">${voto}</footer>` : `<footer class="ap-pie"><button type="button" class="ap-boton cw-listo">${en ? "Done" : "¡Genial!"}</button></footer>`);
+  if (cartas.length) cwCuerpo().querySelector(".ap-grilla").append(...cartas.map(c => apCarta(c)));
+}
+// el reloj de cada botón: cuánto falta para poder usarlo otra vez
+function cwPintarRelojes() {
+  let alguno = false;
+  for (const b of acciones.querySelectorAll("[data-cmd]")) {
+    const c = b.dataset.cmd.slice(1), ms = (CW.faltan[c] || 0) - (Date.now() - CW.desde);
+    let s = b.querySelector(".cw-cd");
+    if (ms > 0 && cwPuede()) {
+      alguno = true;
+      if (!s) { s = document.createElement("span"); s.className = "cw-cd"; b.append(s); }
+      s.textContent = cwTiempo(ms);
+      b.classList.add("cw-espera");
+    } else { s?.remove(); b.classList.remove("cw-espera"); }
+  }
+  clearTimeout(CW.reloj);
+  if (alguno) CW.reloj = setTimeout(cwPintarRelojes, 1000);
+}
+async function cwEstado() {
+  if (!cwPuede() || enPrueba()) return;
+  try { const j = await api("/api/comandos", true); if (j && j.faltan) { CW.faltan = j.faltan; CW.desde = Date.now(); cwPintarRelojes(); } if (!avisoAcc) pintarAvisoAcc(); }
+  catch (e) { if (/ 404$/.test(e.message)) CW.sinWeb = true; }
+}
+async function cwCopiar(c) {
+  try { await navigator.clipboard.writeText("/" + c); avisoAcc = { ok: true, c: "/" + c }; } catch { avisoAcc = { ok: false, c: "/" + c }; }
+  pintarAvisoAcc();
+}
 for (const b of acciones.querySelectorAll("[data-cmd]")) {
-  b.addEventListener("click", async () => {
-    try {
-      await navigator.clipboard.writeText(b.dataset.cmd);
-      avisoAcc = { ok: true, c: b.dataset.cmd };
-    } catch {
-      avisoAcc = { ok: false, c: b.dataset.cmd };
-    }
-    pintarAvisoAcc();
+  b.addEventListener("click", () => {
+    const c = b.dataset.cmd.slice(1);
+    if (cwPuede()) cwHacer(c); else cwCopiar(c);
   });
 }
+document.getElementById("cmd-web").addEventListener("click", e => {
+  const d = e.currentTarget;
+  if (CW.ocupado) return;
+  if (e.target.closest(".ap-cerrar,.cw-listo") || e.target === d) return d.close();
+  const o = e.target.closest(".cw-otra");
+  if (o) cwHacer(o.dataset.cmd);
+});
+document.getElementById("cmd-web").addEventListener("cancel", e => { if (CW.ocupado) e.preventDefault(); });
+acciones.addEventListener("pointerenter", () => { if (Date.now() - CW.desde > 30e3) cwEstado(); });
+abrir.addEventListener("click", () => { if (!avisoAcc) pintarAvisoAcc(); if (Date.now() - CW.desde > 30e3) cwEstado(); });
+acciones.addEventListener("pointerenter", () => { if (!avisoAcc) pintarAvisoAcc(); });
 let avisoAcc = null;
 function pintarAvisoAcc() {
-  document.getElementById("aviso").textContent = !avisoAcc ? tr("ac_hint") : tr(avisoAcc.ok ? "ac_ok" : "ac_no", { c: avisoAcc.c });
+  document.getElementById("aviso").textContent = !avisoAcc ? (cwPuede() ? tr("ac_hint_web") : tr("ac_hint")) : tr(avisoAcc.ok ? "ac_ok" : "ac_no", { c: avisoAcc.c });
 }
 // INVENTARIO. CAMBIÁ ESTO por las cartas reales:
 // [idol, grupo, era, rareza, copia, color1, color2, imagen opcional], de la más nueva a la más vieja
@@ -995,10 +1095,20 @@ campo("perfil-b1").addEventListener("click", () => {
     location.hash = "inventario";
     // su inventario de verdad (no las cartas del perfil, que pueden ser solo sus favoritas): se ve su nombre al toque y la ruedita mientras llega
     if (!enPrueba()) {
+      // ya llegó su perfil completo (todas sus cartas): se muestran al toque y los packs llegan después
+      const completo = o.nCartas == null && o.cartas && o.cartas.length;
       return setTimeout(() => {
-        otroInv = { id: o.id, q, nombre: o.nombre || o.usuario, avatar: o.avatar, cartas: [], items: { packs: [], otros: [] }, cargando: true };
-        tituloInv(); const g = campo("cartas-inv"); g.replaceChildren(); g.classList.add("esperando-fotos"); campo("pag-inv") && (campo("pag-inv").hidden = true);
-        verOtroInv(q, true).finally(() => campo("cartas-inv").classList.remove("esperando-fotos"));
+        otroInv = { id: o.id, q, nombre: o.nombre || o.usuario, avatar: o.avatar, cartas: completo ? o.cartas : [], items: { packs: [], otros: [] }, cargando: !completo };
+        tituloInv();
+        if (completo) { pintar(1); verOtroInv(q, true); return; }
+        const g = campo("cartas-inv"); g.replaceChildren(); g.classList.add("esperando-fotos"); if (campo("pag-inv")) campo("pag-inv").hidden = true;
+        verOtroInv(q, true).then(() => {
+          // si no llegó su inventario, se usan las cartas de su perfil completo
+          if (otroInv && otroInv.cargando && otroInv.q === q) {
+            const p = pedirPerfil(q);
+            if (p) return p.then(d => { if (!otroInv || otroInv.q !== q || !d) return; otroInv.cartas = (d.cartas || []).map(c => { const [a, b] = coloresDe(c.id); return [c.idol, c.grupo, c.era, c.rareza, c.copia, a, b, imgApi(c.img), c.evento, c.nft, c]; }); otroInv.cargando = false; tituloInv(); pintar(1); }).catch(() => {});
+          }
+        }).finally(() => campo("cartas-inv").classList.remove("esperando-fotos"));
       }, 30);
     }
     return setTimeout(() => verOtroInv(q), 80);
@@ -4501,7 +4611,7 @@ const TP_TXT = {
         u: { cowons: "cowons", tinkets: "tickets", packs: "packs", cartas: "cards" }, cargando: "Loading…", nadie: "Nobody here yet.", error: "The bot didn't answer. Try again.", elegi: "Pick a group or an idol.",
         orden: { cartas: "Most cards", progreso: "Progress", primero: "First to complete" }, nadieAll: "Nobody has completed it yet.", ordenPor: "Sort by" },
 };
-let tpTipo = "cowons";
+let tpTipo = "cartas";
 const tpCache = new Map();
 // lo último que viste del Top queda guardado: al volver aparece al toque y se actualiza de fondo
 try { for (const [k, v] of JSON.parse(localStorage.getItem("top_cache") || "[]")) if (v && Date.now() - v.t < 864e5) tpCache.set(k, { l: v.l, t: 0 }); } catch {}

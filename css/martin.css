@@ -2650,3 +2650,26 @@ html.claro select.sel-abierto{background-image:url("data:image/svg+xml,%3Csvg xm
 #top .tp-m2 .dueno>i{box-shadow:0 0 0 2px #d7dde6}
 #top .tp-m3 .dueno>i{box-shadow:0 0 0 2px #e0a070}
 @media(max-width:600px){#top .tp-fecha{font-size:11px;white-space:nowrap;padding-left:0;margin-top:4px}#top.tp-solo-lista .tp-lista li{padding:11px 12px;gap:8px}#top.tp-solo-lista .tp-lista .tp-pos{width:28px}#top.tp-solo-lista .tp-n{flex-direction:column;align-items:flex-end;gap:5px}}
+/* comandos desde la página (drop, work, spin, daily, weekly) */
+.cmd-web{text-align:left}
+.cmd-web.cw-con-cartas{width:min(560px,94vw)}
+.cmd-web .ap-cab{padding-right:40px}
+.cw-mini{display:grid;place-items:center;color:var(--lima)}
+.cw-mini svg{width:30px;height:30px}
+.cw-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.cw-chip{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:99px;background:color-mix(in srgb,var(--lima) 18%,transparent);color:var(--lima);font-size:13px;font-weight:700}
+.cw-chip img{width:18px;height:18px;object-fit:contain}
+.cw-msj{font-size:14.5px;line-height:1.5;color:var(--blanco);margin:0 0 12px;overflow-wrap:anywhere}
+.cw-msj p{margin:8px 0 0}
+.cw-msj a{color:var(--lima)}
+.cw-msj code{font-size:12.5px;padding:1px 6px;border-radius:6px;background:var(--noche)}
+.cw-msj small{font-size:12px;color:var(--gris)}
+.cw-emo{width:1.25em;height:1.25em;vertical-align:-.25em;object-fit:contain}
+.cw-foto{display:block;width:100%;max-height:340px;object-fit:contain;border-radius:14px;margin:0 0 12px;background:var(--noche)}
+.cmd-web .ap-grilla.ap-res{justify-content:center}
+.cw-pie{display:flex;flex-direction:column;gap:8px}
+.cw-pie .ap-boton{margin:0;text-align:center;text-decoration:none}
+.cw-otra{background:var(--noche)!important;color:var(--blanco)!important;border:1px solid var(--l18)!important}
+.caja-acc button .cw-cd{margin-left:auto;padding-left:10px;font-size:11.5px;font-weight:700;color:var(--gris);font-variant-numeric:tabular-nums}
+.caja-acc button.cw-espera{opacity:.75}
+.caja-acc button.cw-espera:hover .cw-cd{color:inherit}

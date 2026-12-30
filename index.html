@@ -10,7 +10,7 @@ if (window.CSS && CSS.supports("-webkit-touch-callout", "none")) document.queryS
 </script>
 <title>Martin Bot</title>
 <meta name="claude:search" content="Sitio web en español del bot de Discord Martin, para coleccionar e intercambiar cartas. Tiene comandos, perfil, inventario, índice de cartas, búsqueda y membresías, con un menú de cuenta para iniciar sesión con Discord. Estilo oscuro con acentos lima y azul.">
-<link rel="stylesheet" href="css/martin.css?v=f91946c545">
+<link rel="stylesheet" href="css/martin.css?v=9e523cdac0">
 <script>
 // ¿ya iniciaste sesión? se sabe antes de dibujar la página, así no aparece un ratito como si no hubieras entrado
 (function () {
@@ -75,6 +75,7 @@ if (window.CSS && CSS.supports("-webkit-touch-callout", "none")) document.queryS
   </div>
 </dialog>
 <dialog id="abrir-pack" class="abrir-pack"><button type="button" class="ap-cerrar" aria-label="Cerrar">✕</button><div class="ap-cuerpo"></div></dialog>
+<dialog id="cmd-web" class="abrir-pack cmd-web"><button type="button" class="ap-cerrar" aria-label="Cerrar">✕</button><div class="ap-cuerpo"></div></dialog>
 
 <div id="cajon-fondo" hidden></div>
 <aside id="cajon" aria-hidden="true" aria-label="Menú">
@@ -376,7 +377,7 @@ if (window.CSS && CSS.supports("-webkit-touch-callout", "none")) document.queryS
 
 <main class="vista" id="top">
   <div class="inv-titulo"><h2 id="tp-titulo">Top</h2><small id="tp-nota"></small></div>
-  <div class="tp-tabs" role="tablist" id="tp-tabs"><button type="button" role="tab" data-tp="cowons" aria-selected="true"></button><button type="button" role="tab" data-tp="tinkets" aria-selected="false"></button><button type="button" role="tab" data-tp="packs" aria-selected="false"></button><button type="button" role="tab" data-tp="cartas" aria-selected="false"></button></div>
+  <div class="tp-tabs" role="tablist" id="tp-tabs"><button type="button" role="tab" data-tp="cartas" aria-selected="true"></button><button type="button" role="tab" data-tp="cowons" aria-selected="false"></button><button type="button" role="tab" data-tp="tinkets" aria-selected="false"></button><button type="button" role="tab" data-tp="packs" aria-selected="false"></button></div>
   <form class="tp-busca" id="tp-busca" hidden autocomplete="off"><div class="tp-c"><small id="tp-l-g">Grupo</small><label><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="tpGrupo" maxlength="60"></label></div><div class="tp-c"><small id="tp-l-i">Idol</small><label><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="tpIdol" maxlength="60"></label></div><div class="tp-c tp-c-o"><small id="tp-l-o">Ordenar por</small><select id="tpOrden" aria-labelledby="tp-l-o"><option value="cartas"></option><option value="progreso"></option><option value="primero"></option></select></div><p class="tp-ayuda" id="tp-ayuda"></p></form>
   <div class="tp-podio" id="tp-podio"></div>
   <ol class="tp-lista" id="tp-lista"></ol>
@@ -686,6 +687,6 @@ if (window.CSS && CSS.supports("-webkit-touch-callout", "none")) document.queryS
   } catch {}
 })();
 </script>
-<script src="js/martin.js?v=a1499a8114"></script>
+<script src="js/martin.js?v=536a702db9"></script>
 </body>
 </html>
