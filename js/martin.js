@@ -16,8 +16,8 @@ const TEXTOS = {
   m_col:["Colección","Collection"], m_com:["Comercio","Trade"], m_games:["Juegos","Games"], m_res:["Recursos","Resources"],
   g_col:["COLECCIÓN","COLLECTION"], g_exp:["EXPLORAR","EXPLORE"], o_desc:["Descubrir","Discover"], g_com:["COMERCIO","TRADE"], g_about:["ACERCA DE","ABOUT"], g_discord:["DISCORD","DISCORD"],
   o_inv:["Inventario","Inventory"], o_ccs:["CCs","CCs"], o_idx:["Index","Index"], o_top:["Rankings","Leaderboards"], g_top:["TOP","TOP"], o_nft:["NFT","NFT"], u_nft:["NFT list","NFT list"], o_trade:["Intercambios","Trades"], o_market:["Mercado","Market"], o_guide:["Guía","Guide"], o_support:["Apoyar","Support"], o_server:["Servidor de soporte","Support server"], o_invite:["Invitar a Martin","Invite Martin"],
-  h_welcome:["Bienvenido a","Welcome to"], h_desc:["Martin es un bot de Discord para coleccionar cartas, intercambiarlas con tus amigos y pasarla bien.","Martin is a Discord bot for collecting cards, trading them with your friends and having a good time."],
-  n_cards:["Cartas","Cards"], n_servers:["Servidores","Servers"], n_players:["Jugadores","Players"], h_invite:["Añadir a Discord","Add to Discord"], h_cmds:["Ver comandos →","See commands →"],
+  h_welcome:["Bienvenido a","Welcome to"], h_desc:["Martin es un bot de Discord para coleccionar cartas de tus idols, intercambiarlas con tus amigos y armar la colección más linda del server.","Martin is a Discord bot for collecting cards of your idols, trading them with your friends and building the best collection in the server."],
+  n_cards:["Cartas","Cards"], n_servers:["Servidores","Servers"], n_players:["Jugadores","Players"], h_invite:["Añadir a Discord","Add to Discord"], h_cmds:["Ver comandos →","See commands →"], ph_cmds:["Ver comandos","See commands"], ph_ceja:["Bot de cartas k-pop","K-pop card bot"], n_groups:["Grupos","Groups"], ph_topgg:["En top.gg ↗","On top.gg ↗"], ph_nuevas:["Nuevas cartas","New cards"],
   c_title:["Comandos","Commands"], c_drop:["Recibe una carta al azar.","Get a random card."], c_inv:["Mira todas tus cartas.","See all your cards."], c_trade:["Cambia cartas con otra persona.","Swap cards with someone else."], c_perfil:["Muestra tu perfil.","Show your profile."],
   p_since:["Empezó a jugar el 1 de enero de 2026","Started playing on January 1, 2026"], p_seguir:["Seguir","Follow"], p_siguiendo:["Siguiendo ✓","Following ✓"],
   p_seguidores:["Seguidores","Followers"], p_sigs:["Siguiendo","Following"], p_amigos:["Amigos","Friends"],
@@ -5201,10 +5201,69 @@ function usarCatalogo(lista) {
   }
   modoReal = true;
   llenarMuro();
+  try { pintarPortada(); } catch {}
   try { pintarInicio(); } catch {}
 }
 // pared de inicio: cartas al azar de todo el bot (eras y eventos), distintas en cada visita.
 // Cada columna repite sus 3 cartas para que el movimiento no se corte. Cada carta aparece cuando su foto ya cargó
+
+// PORTADA: el abanico de adelante (solo cartas de eras) se puede arrastrar para cambiar las cartas de lugar; el cartel dice la del medio
+const phAban = document.getElementById("ph-abanico");
+function phNombreMedio() { const m = phAban && phAban.querySelector(".s2"); if (m) campo("ph-nom").textContent = m.dataset.n || ""; }
+(() => {
+  if (!phAban) return;
+  const cs = [...phAban.querySelectorAll(".ph-c")];
+  cs.forEach(c => c.addEventListener("animationend", () => c.classList.add("listo"), { once: true }));
+  setTimeout(() => cs.forEach(c => c.classList.add("listo")), 1600);
+  const lugar = c => [...c.classList].find(k => /^s\d$/.test(k));
+  let a = null, x0 = 0, y0 = 0, obj = null;
+  cs.forEach(c => c.addEventListener("pointerdown", e => { a = c; x0 = e.clientX; y0 = e.clientY; c.classList.add("listo", "agarrada"); try { c.setPointerCapture(e.pointerId); } catch {} e.preventDefault(); }));
+  addEventListener("pointermove", e => {
+    if (!a) return;
+    const dx = e.clientX - x0, dy = e.clientY - y0;
+    a.style.transform = `translate(${dx}px,${dy}px) var(--t) rotate(${dx / 25}deg)`;
+    a.style.pointerEvents = "none";
+    const d = document.elementsFromPoint(e.clientX, e.clientY).find(el => el !== a && el.classList.contains("ph-c"));
+    a.style.pointerEvents = "";
+    if (d !== obj) { obj && obj.classList.remove("blanco"); obj = d; obj && obj.classList.add("blanco"); }
+  });
+  const soltar = () => {
+    if (!a) return;
+    a.classList.remove("agarrada"); a.style.transform = "";
+    if (obj) { obj.classList.remove("blanco"); const la = lugar(a), lo = lugar(obj); a.classList.replace(la, lo); obj.classList.replace(lo, la); }
+    a = null; obj = null; phNombreMedio();
+  };
+  addEventListener("pointerup", soltar); addEventListener("pointercancel", soltar);
+})();
+// con el catálogo del bot: cuántas cartas y grupos hay, y 5 cartas de eras al azar en el abanico (cambian cuando ya cargaron las fotos)
+{ const p = document.querySelector(".ph-pista"); if (p) p.append(...[...p.children].map(n => n.cloneNode(true))); }
+function pintarPortada() {
+  const pool = catalogo.filter(c => !c[9] && c[7] && String(c[1]).toLowerCase() !== "staff");
+  if (!pool.length) return;
+  campo("ph-cartas").textContent = fmtNum(pool.length);
+  campo("ph-grupos").textContent = fmtNum(new Set(pool.map(c => String(c[1]).trim().toLowerCase())).size);
+  if (!pintarPortada.jug && SIN_DEMO && typeof API === "string") {
+    pintarPortada.jug = true;
+    // jugadores: sale del top del día del bot; si la API vieja no lo tiene, queda "Grupos"
+    fetch(API + "/api/numeros").then(r => r.ok ? r.json() : null).then(d => {
+      if (!d || !(d.jugadores > 0)) return;
+      campo("ph-grupos").textContent = fmtNum(d.jugadores);
+      const et = campo("ph-grupos").nextElementSibling; et.dataset.i18n = "n_players"; et.textContent = tr("n_players");
+    }).catch(() => {});
+  }
+  if (pintarPortada.listo || !SIN_DEMO || !phAban) return;
+  const eras = pool.filter(c => c[2] && !c[4]);
+  if (eras.length < 5) return;
+  pintarPortada.listo = true;
+  const elegidas = [], usadas = new Set();
+  for (let k = 0; k < 60 && elegidas.length < 5; k++) { const c = eras[Math.floor(Math.random() * eras.length)]; if (!usadas.has(c[8])) { usadas.add(c[8]); elegidas.push(c); } }
+  const urls = elegidas.map(c => typeof API === "string" && c[7].startsWith(API + "/img/") && !c[7].includes("?") ? c[7] + "?w=400" : c[7]);
+  Promise.all(urls.map(u => new Promise((ok, mal) => { const im = new Image(); im.onload = ok; im.onerror = mal; im.src = u; }))).then(() => {
+    const porLugar = ["s0", "s1", "s2", "s3", "s4"].map(l => phAban.querySelector(".ph-c." + l));
+    porLugar.forEach((el, k) => { if (!el) return; el.src = urls[k]; el.dataset.n = `${elegidas[k][0]} · ${elegidas[k][2]}`; });
+    phNombreMedio();
+  }).catch(() => {});
+}
 function llenarMuro() {
   if (llenarMuro.listo || muroFijo.length) return; // el muro ya está armado con las cartas que vienen en la página
   const pool = catalogo.filter(c => !c[9] && c[7] && c[1].toLowerCase() !== "staff");
@@ -5826,6 +5885,7 @@ function pintarPasoInicio(k, sinCarta) {
   caja.classList.remove("entra"); void caja.offsetWidth; caja.classList.add("entra");
 }
 function pintarInicio() {
+  try { pintarPortada(); } catch {}
   if (!campo("in-pasos")) return;
   const en = idioma === "en" ? 1 : 0;
   campo("in-como-t").textContent = ntx("Cómo se juega", "How to play");
@@ -5871,9 +5931,9 @@ function pintarInicio() {
   }));
 }
 function inFlechas() { const f = campo("in-fila"); campo("in-ant").disabled = f.scrollLeft < 8; campo("in-sig").disabled = f.scrollLeft + f.clientWidth >= f.scrollWidth - 8; }
-campo("in-fila").addEventListener("scroll", inFlechas, { passive: true });
-campo("in-ant").addEventListener("click", () => { const f = campo("in-fila"); f.scrollBy({ left: -f.clientWidth, behavior: "smooth" }); });
-campo("in-sig").addEventListener("click", () => { const f = campo("in-fila"); f.scrollBy({ left: f.clientWidth, behavior: "smooth" }); });
+campo("in-fila")?.addEventListener("scroll", inFlechas, { passive: true });
+campo("in-ant")?.addEventListener("click", () => { const f = campo("in-fila"); f.scrollBy({ left: -f.clientWidth, behavior: "smooth" }); });
+campo("in-sig")?.addEventListener("click", () => { const f = campo("in-fila"); f.scrollBy({ left: f.clientWidth, behavior: "smooth" }); });
 addEventListener("resize", () => { try { inFlechas(); } catch {} }, { passive: true });
 // color de la barra del navegador en el celu: el del fondo de la página (cambia con el modo claro/oscuro)
 function pintarColorBarra() { try { const m = campo("color-barra"); if (m) m.content = getComputedStyle(document.documentElement).getPropertyValue("--noche").trim() || "#000000"; } catch {} }
