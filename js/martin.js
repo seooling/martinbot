@@ -24,7 +24,7 @@ const TEXTOS = {
   p_fav:["Carta favorita","Favorite card"], p_fav_txt:["Todavía no eligió ninguna.","No card chosen yet."], p_sobre:["Sobre mí","About me"], p_sobre_txt:["Escribe algo aquí ✿","Write something here ✿"], p_ultimas:["Últimas cartas","Latest cards"],
   i_title:["Inventario de usuario","usuario's inventory"], f_tipo:["Tipo","Type"], t_cartas:["Cartas","Cards"], t_items:["Items","Items"], t_customs:["Customs","Customs"], t_pack:["Pack","Pack"], fp_buscar:["Buscar pack","Search pack"], fp_cat:["Categoría","Category"], fp_todo:["Todo","All"], fp_packs:["Packs","Packs"], fp_alb:["Álbumes","Albums"], fp_otros:["Otros items","Other items"], fp_nombre:["Nombre","Name"], fp_mas:["Más cantidad","Most owned"], fp_menos:["Menos cantidad","Least owned"], t_sin_items:["No tienes items todavía.","You don't have any items yet."], f_filtros:["Filtros","Filters"], f_idol:["Idol","Idol"], f_grupo:["Grupo","Group"], f_era:["Era","Era"], f_evento:["Evento","Event"], f_rareza:["Rareza","Rarity"],
   f_copia:["Número de copia","Copy number"], f_orden:["Ordenar","Sort by"], f_todas:["Todas","All"], f_cualquiera:["Cualquiera","Any"],
-  o_new:["Más recientes","Newest"], o_old:["Más antiguas","Oldest"], o_rareza:["Rareza","Rarity"], o_copia:["Número de copia","Copy number"], o_elegir:["Elige un orden","Choose an order"], o_idol:["Idol","Idol"],
+  o_new:["Más recientes","Newest"], o_old:["Más antiguas","Oldest"], o_rareza:["Rareza","Rarity"], o_copia:["Número de copia","Copy number"], o_subida:["Predeterminado","Default"], o_elegir:["Elige un orden","Choose an order"], o_idol:["Idol","Idol"],
   f_limpiar:["Limpiar filtros","Clear filters"], f_ocultar:["Ocultar completadas","Hide completed"], f_ocultar_t:["Mostrar solo las cartas que te faltan","Show only the cards you are missing"],
   x_de_y:["{a} de {b} cartas","{a} of {b} cards"], sin_res:["No hay cartas con esos filtros.","No cards match those filters."],
   idx_title:["Index","Index"], idx_de:["Index de {q}","{q}'s index"], inv_otro_t:["Ver el inventario de otra persona","See someone else's inventory"], nft_otro_t:["Ver los NFT de otra persona","See someone else's NFTs"], nft_viendo:["Estás viendo los NFT de {q}.","You're viewing {q}'s NFTs."], nft_de:["NFT list de {q}","{q}'s NFT list"], inv_viendo:["Estás viendo el inventario de {q}.","You're viewing {q}'s inventory."], idx_otro_t:["Ver la Index de otra persona","See someone else's Index"], idx_ph:["Usuario o ID de Discord","Discord username or ID"], idx_ver:["Ver","View"], idx_mia:["Volver a la mía","Back to mine"], idx_no:["No encontré a ese usuario.","Couldn't find that user."], idx_buscando:["Buscando…","Searching…"], idx_login:["Inicia sesión para ver la Index de otra persona.","Log in to see someone else's Index."], idx_viendo:["Estás viendo lo que tiene {q}: lo gris es lo que le falta.","You're viewing what {q} owns: grey cards are the ones they're missing."], prog:["Progreso","Progress"], prog_en:["Progreso en {q}","Progress in {q}"], pag_aria:["Paginación del Index","Index pagination"], pag_first:["Primera página","First page"], pag_prev:["Página anterior","Previous page"], pag_next:["Página siguiente","Next page"], pag_last:["Última página","Last page"],
@@ -3126,6 +3126,15 @@ function pintarBusquedaSrv() {
     if (!guardado) campo("s-cuenta").textContent = en ? "The bot didn't answer. Try again." : "El bot no respondió. Prueba de nuevo.";
   }), guardado ? 0 : 250);
 }
+// como /search en Discord: las eras en el orden en que salieron (el del catálogo) y después los eventos
+function puestoSubida(c) {
+  if (puestoSubida.de !== catalogo || puestoSubida.n !== catalogo.length) {
+    const m = new Map(), k = x => x[4] ? "ev|" + String(x[4]).toLowerCase() : String(x[1]).toLowerCase() + "|" + String(x[2]).toLowerCase();
+    catalogo.forEach((x, i) => { const kk = k(x); if (!m.has(kk)) m.set(kk, (x[4] ? 1e6 : 0) + i); });
+    puestoSubida.m = m; puestoSubida.k = k; puestoSubida.de = catalogo; puestoSubida.n = catalogo.length;
+  }
+  return puestoSubida.m.get(puestoSubida.k(c)) ?? 2e6;
+}
 function pintarBusqueda(irA) {
   pintarBusqueda.pag = typeof irA === "number" ? irA : 1; // al cambiar un filtro vuelve a la página 1
   if (busquedaServidor()) return pintarBusquedaSrv();
@@ -3150,6 +3159,7 @@ function pintarBusqueda(irA) {
   const texto = (cp, k) => catalogo[cp.i][k] || catalogo[cp.i][4] || "";
   const cmp = {
     abc: (x, y) => ordenAbc(catalogo[x.i], catalogo[y.i], 4),
+    subida: (x, y) => puestoSubida(catalogo[x.i]) - puestoSubida(catalogo[y.i]),
     new: (x, y) => fecha(y) - fecha(x), old: (x, y) => fecha(x) - fecha(y),
     rareza: (x, y) => catalogo[y.i][3] - catalogo[x.i][3], era: (x, y) => texto(x, 2).localeCompare(texto(y, 2)),
     idol: (x, y) => texto(x, 0).localeCompare(texto(y, 0)), grupo: (x, y) => texto(x, 1).localeCompare(texto(y, 1))
@@ -4299,10 +4309,10 @@ for (const [btn, det] of [["cu-saldo", "cu-saldo-det"], ["cu-ajustes", "cu-ajust
 }
 // TEMA: modo claro u oscuro y el color de la página (el que antes era verde neón)
 const COLORES = ["#ef4444", "#f97316", "#fbbf24", "#d8f23c", "#4ade80", "#2dd4bf", "#38bdf8", "#3b82f6", "#8b5cf6", "#d946ef", "#f472b6"];
-const COLOR_BASE = "#d8f23c";
+const COLOR_BASE = "#38bdf8";
 // pareja de cada color: elegida a mano para que combinen (como el verde con el azul de siempre)
 const COMBINA = { "#ef4444": "#1e3a8a", "#f97316": "#6b21a8", "#fbbf24": "#6d28d9", "#d8f23c": "#1c3fb8", "#4ade80": "#1d4ed8", "#2dd4bf": "#6d28d9",
-  "#38bdf8": "#be185d", "#3b82f6": "#9d174d", "#8b5cf6": "#be185d", "#d946ef": "#4338ca", "#f472b6": "#6d28d9" };
+  "#38bdf8": "#16a34a", "#3b82f6": "#9d174d", "#8b5cf6": "#be185d", "#d946ef": "#4338ca", "#f472b6": "#6d28d9" };
 function leerTema() { try { return JSON.parse(localStorage.getItem("tema") || "{}"); } catch { return {}; } }
 // tus ajustes (modo claro/oscuro, color e idioma) se guardan en el bot, así son iguales en la compu y en el celu
 function subirAjustes() {
